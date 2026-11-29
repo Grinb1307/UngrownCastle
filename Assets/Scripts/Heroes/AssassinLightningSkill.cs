@@ -28,6 +28,7 @@ public class AssassinLightningSkill : MonoBehaviour
     // Hàm tự động của Unity: Kích hoạt khi click chuột trái trúng vùng Collider2D của Assasin
     void OnMouseDown()
     {
+        if (Round1Settings.BlocksGameplay) return;
         if (!isCasting && lightningPrefab != null)
         {
             StartCoroutine(CastLightningRoutine());
@@ -40,6 +41,7 @@ public class AssassinLightningSkill : MonoBehaviour
 
         // 1. Tạo tia điện tại điểm xuất phát với kích thước ban đầu bằng 0
         GameObject lightning = Instantiate(lightningPrefab, spawnPoint.position, spawnPoint.rotation);
+        Round1Settings.RegisterEffect(lightning);
         lightning.transform.localScale = Vector3.zero;
 
         // 2. Phóng tia điện ra kích thước tối đa (Expand)

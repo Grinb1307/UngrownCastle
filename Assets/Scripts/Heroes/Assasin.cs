@@ -33,6 +33,7 @@ public class AssassinKnifeAttack : MonoBehaviour
 
     void Update()
     {
+        if (Round1Settings.BlocksGameplay) return;
         if (Input.GetMouseButtonDown(0) && !isAttacking && knife != null)
         {
             StartCoroutine(AttackRoutine());

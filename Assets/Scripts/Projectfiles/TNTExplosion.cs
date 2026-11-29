@@ -7,6 +7,7 @@ public class TNTExplosion : MonoBehaviour
 
     private void Start()
     {
+        Round1Settings.RegisterEffect(gameObject);
         StartCoroutine(DestroyAfterAnimation());
     }
 
