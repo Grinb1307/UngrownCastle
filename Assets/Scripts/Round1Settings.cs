@@ -181,8 +181,11 @@ public sealed class Round1Settings : MonoBehaviour
             ? new[] { "HIỆU ỨNG", "TỰ ĐỘNG LƯU", "LÊN CẤP", "KHÓA BÁN", "NGÔN NGỮ" }
             : new[] { "EFFECT", "AUTO SAVE", "LEVEL UP", "SELL LOCK", "LANGUAGE" };
         for (int i = 0; i < labels.Length; i++) labels[i].text = text[i];
-        availabilityNote.text = vi
-            ? "Tự động lưu, lên cấp và khóa bán: chưa khả dụng.\nNgôn ngữ áp dụng cho bảng cài đặt."
-            : "Auto save, level up and sell lock: not available yet.\nLanguage applies to this settings panel.";
+        if (availabilityNote != null)
+        {
+            availabilityNote.text = vi
+                ? "Tự động lưu, lên cấp và khóa bán: chưa khả dụng.\nNgôn ngữ áp dụng cho bảng cài đặt."
+                : "Auto save, level up and sell lock: not available yet.\nLanguage applies to this settings panel.";
+        }
     }
 }
