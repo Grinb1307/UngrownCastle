@@ -32,6 +32,7 @@ public class AssassinLightningSkill : MonoBehaviour
 
     void Update()
     {
+        if (Round1Settings.BlocksGameplay) return;
         // Kiểm tra khi người chơi nhấn chuột trái
         if (Input.GetMouseButtonDown(0) && !isCasting && lightningPrefab != null)
         {
@@ -55,6 +56,7 @@ public class AssassinLightningSkill : MonoBehaviour
         Vector3 spawnPos = new Vector3(spawnPoint.position.x, spawnPoint.position.y, 0f);
         Quaternion customRot = spawnPoint.rotation * Quaternion.Euler(0, 0, rotationOffsetZ);
         GameObject lightning = Instantiate(lightningPrefab, spawnPos, customRot);
+        Round1Settings.RegisterEffect(lightning);
         lightning.transform.localScale = Vector3.zero;
 
         // Phóng to

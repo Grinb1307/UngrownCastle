@@ -68,6 +68,7 @@ public abstract class Heroes : MonoBehaviour
     // Click chuột vào Hero để sử dụng skill
     private void OnMouseDown()
     {
+        if (Round1Settings.BlocksGameplay) return;
         Debug.Log($"{gameObject.name}: Click detected!");
 
         if (!IsManaFull())
