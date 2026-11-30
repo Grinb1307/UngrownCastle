@@ -614,14 +614,16 @@ MonoBehaviour:
   HammerDuration: 0.15
   recoverDelay: 0.1
   count_timer: 0
-  attackRange: 8
+  attackRange: 6
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
+  targetAllEnemiesInWave: 0
   attackInterval: 1.5
   attackDamage: 15
+  autoAttackMaxTargets: 4
   skillDamage: 35
-  skillRadius: 2.5
+  skillMaxTargets: 4
   cooldownTime: 6
 --- !u!1 &5173086203911008961
 GameObject:

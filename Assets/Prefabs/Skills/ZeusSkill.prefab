@@ -398,3 +398,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duration: 0.2
   hideDelay: 0.3
+  boltYOffset: 0

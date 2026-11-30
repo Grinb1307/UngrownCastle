@@ -23,8 +23,9 @@ public class Zeus : MonoBehaviour
     public float count_timer = 0f;
 
     [Header("Target")]
-    [SerializeField] protected float attackRange = 8f;
+    [SerializeField] protected float attackRange = 6f;
     [SerializeField] protected LayerMask enemyLayer;
+    [SerializeField] private bool targetAllEnemiesInWave = false;
 
     [Header("Combat & Skill")]
     [SerializeField] private float attackInterval = 1.5f;
@@ -111,14 +112,54 @@ public class Zeus : MonoBehaviour
         StartCoroutine(SkillCooldownRoutine());
     }
 
+    private Vector2 GetEnemyAimPosition(Enemy enemy)
+    {
+        if (enemy == null) return Vector2.zero;
+
+        Collider2D col = enemy.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
+        {
+            return col.bounds.center;
+        }
+        return enemy.transform.position;
+    }
+
+    private List<Enemy> GetAliveWaveEnemies()
+    {
+        Enemy[] allEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+        List<Enemy> alive = new List<Enemy>();
+
+        foreach (Enemy e in allEnemies)
+        {
+            if (e == null || !e.gameObject.activeInHierarchy || e.IsDead) continue;
+
+            if (!targetAllEnemiesInWave)
+            {
+                float dist = Vector2.Distance(transform.position, GetEnemyAimPosition(e));
+                if (dist > attackRange) continue;
+            }
+
+            alive.Add(e);
+        }
+
+        alive.Sort((a, b) =>
+        {
+            float distA = Vector2.Distance(transform.position, GetEnemyAimPosition(a));
+            float distB = Vector2.Distance(transform.position, GetEnemyAimPosition(b));
+            return distA.CompareTo(distB);
+        });
+
+        return alive;
+    }
+
     protected void FindTarget()
     {
         // Giữ nguyên mục tiêu hiện tại cho đến khi Enemy chết hoặc ra khỏi tầm đánh
         if (target != null)
         {
             Enemy currentEnemy = target.GetComponentInParent<Enemy>();
-            if (currentEnemy != null && !currentEnemy.IsDead &&
-                Vector2.Distance(transform.position, target.position) <= attackRange)
+            if (currentEnemy != null && currentEnemy.gameObject.activeInHierarchy && !currentEnemy.IsDead &&
+                (targetAllEnemiesInWave || Vector2.Distance(transform.position, GetEnemyAimPosition(currentEnemy)) <= attackRange))
             {
                 return;
             }
@@ -130,61 +171,20 @@ public class Zeus : MonoBehaviour
         if (targetTimer < 0.25f) return;
         targetTimer = 0f;
 
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            transform.position,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead) continue;
-
-            float distance = Vector2.Distance(transform.position, enemyComp.transform.position);
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemyComp.transform;
-            }
-        }
-
-        target = nearest;
+        List<Enemy> aliveEnemies = GetAliveWaveEnemies();
+        target = aliveEnemies.Count > 0 ? aliveEnemies[0].transform : null;
     }
 
     private List<Transform> FindNearestEnemies(int maxCount)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, attackRange, enemyLayer);
-        HashSet<Enemy> seen = new HashSet<Enemy>();
-        List<Enemy> candidates = new List<Enemy>();
-
-        foreach (Collider2D col in hits)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead || seen.Contains(enemyComp)) continue;
-            seen.Add(enemyComp);
-            candidates.Add(enemyComp);
-        }
-
-        candidates.Sort((a, b) =>
-        {
-            float distA = Vector2.Distance(transform.position, a.transform.position);
-            float distB = Vector2.Distance(transform.position, b.transform.position);
-            return distA.CompareTo(distB);
-        });
-
+        List<Enemy> candidates = GetAliveWaveEnemies();
         List<Transform> result = new List<Transform>();
 
         // Ưu tiên đặt target đang khóa lên đầu
         if (target != null)
         {
             Enemy locked = target.GetComponentInParent<Enemy>();
-            if (locked != null && !locked.IsDead && seen.Contains(locked))
+            if (locked != null && !locked.IsDead && candidates.Contains(locked))
             {
                 result.Add(locked.transform);
                 candidates.Remove(locked);
@@ -295,4 +295,5 @@ public class Zeus : MonoBehaviour
         yield return new WaitForSeconds(cooldownTime);
         isReadyToUse = true;
     }
+
 }

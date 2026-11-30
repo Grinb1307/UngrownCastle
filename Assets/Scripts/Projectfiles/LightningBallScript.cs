@@ -10,10 +10,12 @@ public class LightningBallScript : MonoBehaviour
 
     public Transform SpawnPoint;
     public Vector2 diagonalDirection = new Vector2(1f, -1f);
-    private Vector2 direction;
+    [SerializeField] private float rotationOffset = 0f;
 
+    private Vector2 direction;
     private float damage = 15f;
     private Transform targetEnemy;
+    private Vector2 lastKnownTargetPos;
     private bool isClone = false;
     private bool hasHit = false;
 
@@ -25,19 +27,49 @@ public class LightningBallScript : MonoBehaviour
         }
     }
 
+    private Vector2 GetTargetAimPoint(Transform t)
+    {
+        if (t == null) return lastKnownTargetPos;
+
+        Collider2D col = t.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
+        {
+            return col.bounds.center;
+        }
+        return t.position;
+    }
+
+    private void AlignToDirection(Vector2 dir)
+    {
+        if (dir.sqrMagnitude < 0.00001f)
+            return;
+
+        float rotZ = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + rotationOffset;
+        transform.rotation = Quaternion.Euler(0f, 0f, rotZ);
+    }
+
     public void Initialize(Transform target, Vector3 spawnPos, float attackDamage)
     {
         isClone = true;
         targetEnemy = target;
         damage = attackDamage;
-        transform.position = spawnPos;
+        transform.position = new Vector3(spawnPos.x, spawnPos.y, 0f);
         start = 0f;
         hasHit = false;
 
-        if (targetEnemy != null)
+        SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>(true);
+        if (sr != null)
         {
-            diagonalDirection = ((Vector2)targetEnemy.position - (Vector2)spawnPos).normalized;
+            sr.enabled = true;
+            if (sr.sortingOrder < 5) sr.sortingOrder = 5;
         }
+
+        lastKnownTargetPos = targetEnemy != null
+            ? GetTargetAimPoint(targetEnemy)
+            : (Vector2)transform.position + Vector2.right * 4f;
+
+        diagonalDirection = (lastKnownTargetPos - (Vector2)transform.position).normalized;
+        AlignToDirection(diagonalDirection);
     }
 
     private void Update()
@@ -59,40 +91,88 @@ public class LightningBallScript : MonoBehaviour
             start = 0f;
         }
 
-        if (isClone && targetEnemy != null)
+        if (!isClone)
         {
-            diagonalDirection = ((Vector2)targetEnemy.position - (Vector2)transform.position).normalized;
+            Vector3 moveDir = new Vector2(diagonalDirection.x, diagonalDirection.y).normalized;
+            gameObject.transform.position += moveDir * speed * Time.deltaTime;
+            return;
         }
 
-        Vector3 moveDir = new Vector2(diagonalDirection.x, diagonalDirection.y).normalized;
+        if (hasHit)
+            return;
 
-        // Di chuyển object
-        gameObject.transform.position += moveDir * speed * Time.deltaTime;
-
-        if (isClone && !hasHit && targetEnemy != null)
+        if (targetEnemy != null)
         {
-            if (Vector2.Distance(transform.position, targetEnemy.position) <= 0.6f)
+            Enemy e = targetEnemy.GetComponentInParent<Enemy>();
+            if (e != null && !e.IsDead)
             {
-                Enemy enemy = targetEnemy.GetComponentInParent<Enemy>();
-                if (enemy != null && !enemy.IsDead)
-                {
-                    enemy.TakeDamage(damage);
-                }
-                hasHit = true;
-                Destroy(gameObject);
+                lastKnownTargetPos = GetTargetAimPoint(targetEnemy);
             }
         }
+
+        Vector2 currentPos = transform.position;
+        Vector2 dir = lastKnownTargetPos - currentPos;
+        if (dir.sqrMagnitude > 0.00001f)
+        {
+            diagonalDirection = dir.normalized;
+            AlignToDirection(diagonalDirection);
+        }
+
+        Vector2 nextPos = Vector2.MoveTowards(currentPos, lastKnownTargetPos, speed * Time.deltaTime);
+        transform.position = new Vector3(nextPos.x, nextPos.y, 0f);
+
+        if (Vector2.Distance(nextPos, lastKnownTargetPos) <= 0.15f)
+        {
+            HitTargetAndDestroy();
+        }
+    }
+
+    private void HitTargetAndDestroy()
+    {
+        if (hasHit) return;
+        hasHit = true;
+
+        if (targetEnemy != null)
+        {
+            Enemy enemy = targetEnemy.GetComponentInParent<Enemy>();
+            if (enemy != null && !enemy.IsDead)
+            {
+                enemy.TakeDamage(damage);
+            }
+            else
+            {
+                DummyTarget dummy = targetEnemy.GetComponentInParent<DummyTarget>();
+                if (dummy != null) dummy.TakeDamage(damage);
+            }
+        }
+
+        Destroy(gameObject);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!isClone || hasHit || other == null) return;
 
+        if (targetEnemy != null)
+        {
+            Transform hitT = other.transform;
+            bool isLockedTarget =
+                hitT == targetEnemy ||
+                hitT.IsChildOf(targetEnemy) ||
+                targetEnemy.IsChildOf(hitT);
+
+            if (!isLockedTarget)
+                return;
+
+            HitTargetAndDestroy();
+            return;
+        }
+
         Enemy enemy = other.GetComponentInParent<Enemy>();
         if (enemy != null && !enemy.IsDead)
         {
-            enemy.TakeDamage(damage);
             hasHit = true;
+            enemy.TakeDamage(damage);
             Destroy(gameObject);
         }
     }

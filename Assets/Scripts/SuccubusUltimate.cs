@@ -20,8 +20,11 @@ public class SuccubusUltimate : MonoBehaviour
     [Header("Target & Damage")]
     [SerializeField] protected float attackRange = 8f;
     [SerializeField] protected LayerMask enemyLayer;
-    [SerializeField] private float skillDamage = 30f;
-    [SerializeField] private float skillRadius = 3f;
+
+    [Header("Ultimate Charm")]
+    [SerializeField] private int charmTargetCount = 4;
+    [SerializeField] private float charmDuration = 3f;
+    [SerializeField] private float enemyHeartScaleMultiplier = 0.7f;
 
     protected Transform target;
     private float targetTimer;
@@ -29,6 +32,8 @@ public class SuccubusUltimate : MonoBehaviour
     private Vector3 ultimateTargetPos;
     private Vector3 ultimateTargetScale;
     private Vector3 heartTargetScale;
+    private Quaternion heartTargetRotation = Quaternion.identity;
+    private SpriteRenderer heartRenderer;
     private bool isReadyToUse = true;
     private bool isExecuting = false;
 
@@ -49,6 +54,8 @@ public class SuccubusUltimate : MonoBehaviour
         if (heartTransform != null)
         {
             heartTargetScale = heartTransform.localScale;
+            heartTargetRotation = heartTransform.localRotation;
+            heartRenderer = heartTransform.GetComponent<SpriteRenderer>();
             heartTransform.gameObject.SetActive(false);
         }
 
@@ -89,6 +96,16 @@ public class SuccubusUltimate : MonoBehaviour
     void Update()
     {
         FindTarget();
+
+        if (isReadyToUse && !isExecuting && Input.GetMouseButtonDown(0) && Camera.main != null)
+        {
+            Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Collider2D selfCol = GetComponent<Collider2D>();
+            if (selfCol != null && selfCol.OverlapPoint(worldPos))
+            {
+                TriggerUltimateSequence();
+            }
+        }
     }
 
     void OnMouseDown()
@@ -140,17 +157,38 @@ public class SuccubusUltimate : MonoBehaviour
         target = nearest;
     }
 
-    private void DealAreaDamage(Vector2 center, float radius, float dmg)
+    private void CharmRandomEnemies(int maxTargets, float duration)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(center, radius, enemyLayer);
-        HashSet<Enemy> affectedEnemies = new HashSet<Enemy>();
-        foreach (Collider2D hit in hits)
+        Enemy[] allEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+        List<Enemy> candidates = new List<Enemy>();
+
+        foreach (Enemy enemy in allEnemies)
         {
-            if (hit == null) continue;
-            Enemy enemy = hit.GetComponentInParent<Enemy>();
-            if (enemy == null || enemy.IsDead || affectedEnemies.Contains(enemy)) continue;
-            affectedEnemies.Add(enemy);
-            enemy.TakeDamage(dmg);
+            if (enemy == null || !enemy.gameObject.activeInHierarchy || enemy.IsDead || enemy.IsTrainingDummy)
+                continue;
+            candidates.Add(enemy);
+        }
+
+        if (candidates.Count == 0) return;
+
+        // Fisher-Yates shuffle to pick random enemies without duplicates
+        for (int i = candidates.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            Enemy temp = candidates[i];
+            candidates[i] = candidates[j];
+            candidates[j] = temp;
+        }
+
+        Sprite heartSprite = heartRenderer != null ? heartRenderer.sprite : null;
+        Material heartMat = heartRenderer != null ? heartRenderer.sharedMaterial : null;
+        Color heartColor = heartRenderer != null ? heartRenderer.color : Color.white;
+        Vector3 enemyHeartScale = heartTargetScale * enemyHeartScaleMultiplier;
+
+        int count = Mathf.Min(maxTargets, candidates.Count);
+        for (int i = 0; i < count; i++)
+        {
+            candidates[i].ApplyCharm(duration, heartSprite, heartTargetRotation, enemyHeartScale, heartMat, heartColor);
         }
     }
 
@@ -198,11 +236,8 @@ public class SuccubusUltimate : MonoBehaviour
             ultimateTransform.localScale = ultimateTargetScale;
         }
 
-        // Gây sát thương vùng lên Enemy gần nhất (hoặc tại vị trí Ultimate)
-        Vector2 damageCenter = target != null
-            ? (Vector2)target.position
-            : (ultimateTransform != null ? (Vector2)ultimateTransform.position : (Vector2)transform.position);
-        DealAreaDamage(damageCenter, skillRadius, skillDamage);
+        // Mê hoặc tối đa 4 Enemy ngẫu nhiên trên sân trong 3 giây (kèm icon Heart trên đầu)
+        CharmRandomEnemies(charmTargetCount, charmDuration);
 
         // ==========================================
         // BƯỚC 2: HEART BUNG TO DẦN TẠI VỊ TRÍ ĐÓ

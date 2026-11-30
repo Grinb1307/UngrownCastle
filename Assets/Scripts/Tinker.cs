@@ -19,14 +19,25 @@ public class Tinker : MonoBehaviour
     [SerializeField] protected LayerMask enemyLayer;
     [SerializeField] private float bombDamage = 25f;
     [SerializeField] private float bombExplosionRadius = 1.5f;
+    [SerializeField] private int maxBombs = 7;
+    [SerializeField] private float bombDropInterval = 0.08f;
+
+    [Header("Bay trên không trung")]
+    [SerializeField] private float hoverDuration = 0.25f;
+    [SerializeField] private bool rotateTowardTarget = false;
+    [SerializeField] private float bombSpriteAngleOffset = 90f;
 
     protected Transform target;
     private float targetTimer;
 
-    private Transform[] bombs;             // Mảng chứa 7 quả bom
-    private Vector3[] initialLocalPositions; // Lưu vị trí gốc của các quả bom
-    private bool isReadyToUse = true;      // Mặc định ban đầu vào game xài được luôn
+    private Transform[] bombs;                 // Mảng chứa 7 quả bom
+    private Vector3[] initialLocalPositions;   // Lưu vị trí gốc của các quả bom
+    private Quaternion[] initialLocalRotations;
+    private Vector3[] formationOffsets;        // Độ lệch từng quả bom quanh tâm cụm gốc trong prefab
+    private Transform castleTransform;
+    private bool isReadyToUse = true;          // Mặc định ban đầu vào game xài được luôn
     private bool isFalling = false;
+    private Collider2D selfCollider;
 
     void Awake()
     {
@@ -44,12 +55,39 @@ public class Tinker : MonoBehaviour
 
         bombs = bombList.ToArray();
         initialLocalPositions = new Vector3[bombs.Length];
+        initialLocalRotations = new Quaternion[bombs.Length];
+        formationOffsets = new Vector3[bombs.Length];
 
-        // Lưu vị trí gốc và ẩn tất cả bom đi lúc đầu (SetActive(false))
+        Vector3 formationCenter = Vector3.zero;
+
+        // Lưu vị trí/góc gốc và ẩn tất cả bom đi lúc đầu (SetActive(false))
         for (int i = 0; i < bombs.Length; i++)
         {
             initialLocalPositions[i] = bombs[i].localPosition;
+            initialLocalRotations[i] = bombs[i].localRotation;
+            formationCenter += initialLocalPositions[i];
+
+            SpriteRenderer sr = bombs[i].GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                sr.sortingOrder = Mathf.Max(sr.sortingOrder, 15);
+            }
             bombs[i].gameObject.SetActive(false);
+        }
+
+        if (bombs.Length > 0)
+        {
+            formationCenter /= bombs.Length;
+            for (int i = 0; i < bombs.Length; i++)
+            {
+                formationOffsets[i] = initialLocalPositions[i] - formationCenter;
+            }
+        }
+
+        GameObject castleObj = GameObject.Find("Castle");
+        if (castleObj != null)
+        {
+            castleTransform = castleObj.transform;
         }
 
         if (enemyLayer.value == 0)
@@ -59,6 +97,7 @@ public class Tinker : MonoBehaviour
         }
 
         EnsureBoxCollider2D();
+        selfCollider = GetComponent<Collider2D>();
     }
 
     private void EnsureBoxCollider2D()
@@ -89,6 +128,16 @@ public class Tinker : MonoBehaviour
     void Update()
     {
         FindTarget();
+
+        if (isReadyToUse && !isFalling && Input.GetMouseButtonDown(0) && Camera.main != null)
+        {
+            if (selfCollider == null) selfCollider = GetComponent<Collider2D>();
+            Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            if (selfCollider != null && selfCollider.OverlapPoint(worldPos))
+            {
+                TriggerBombSkill();
+            }
+        }
     }
 
     // Sự kiện khi người chơi nhấn chuột vào Tinker
@@ -97,6 +146,16 @@ public class Tinker : MonoBehaviour
         // Nếu chưa hồi xong hoặc bom đang rơi thì không nhận click
         if (!isReadyToUse || isFalling) return;
 
+        TriggerBombSkill();
+    }
+
+    private void TriggerBombSkill()
+    {
+        if (!isReadyToUse || isFalling) return;
+
+        isReadyToUse = false; // Khóa skill, bắt đầu đếm hồi chiêu 6s ngay khi kích hoạt
+        isFalling = true;
+        StartCoroutine(CooldownRoutine());
         StartCoroutine(TriggerBombSkillSequence());
     }
 
@@ -142,10 +201,51 @@ public class Tinker : MonoBehaviour
         target = nearest;
     }
 
-    private void DealAreaDamage(Vector2 center, float radius, float dmg)
+    private Vector3 GetEnemyCenterPosition(Enemy enemy)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(center, radius, enemyLayer);
+        if (enemy == null) return Vector3.zero;
+
+        Collider2D col = enemy.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
+        {
+            return col.bounds.center;
+        }
+        return enemy.transform.position;
+    }
+
+    private List<Enemy> GetNearestAliveEnemies()
+    {
+        Enemy[] allEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+        List<Enemy> alive = new List<Enemy>();
+
+        foreach (Enemy e in allEnemies)
+        {
+            if (e == null || !e.gameObject.activeInHierarchy || e.IsDead || e.IsTrainingDummy)
+                continue;
+            alive.Add(e);
+        }
+
+        alive.Sort((a, b) =>
+        {
+            float distA = Vector2.Distance(transform.position, GetEnemyCenterPosition(a));
+            float distB = Vector2.Distance(transform.position, GetEnemyCenterPosition(b));
+            return distA.CompareTo(distB);
+        });
+
+        return alive;
+    }
+
+    private void DealAreaDamage(Vector2 center, float radius, float dmg, Enemy directHitEnemy = null)
+    {
         HashSet<Enemy> affectedEnemies = new HashSet<Enemy>();
+
+        if (directHitEnemy != null && !directHitEnemy.IsDead)
+        {
+            affectedEnemies.Add(directHitEnemy);
+            directHitEnemy.TakeDamage(dmg);
+        }
+
+        Collider2D[] hits = Physics2D.OverlapCircleAll(center, radius, enemyLayer);
         foreach (Collider2D hit in hits)
         {
             if (hit == null) continue;
@@ -156,71 +256,129 @@ public class Tinker : MonoBehaviour
         }
     }
 
+    private void OrientBombToward(Transform bomb, Vector3 fromPos, Vector3 toPos)
+    {
+        if (!rotateTowardTarget) return;
+
+        Vector2 dir = toPos - fromPos;
+        if (dir.sqrMagnitude > 0.0001f)
+        {
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + bombSpriteAngleOffset;
+            bomb.rotation = Quaternion.Euler(0f, 0f, angle);
+        }
+    }
+
     IEnumerator TriggerBombSkillSequence()
     {
-        isReadyToUse = false; // Khóa skill, bắt đầu tính cooldown sau khi dùng
-        isFalling = true;
+        if (bombs == null || bombs.Length == 0)
+        {
+            isFalling = false;
+            yield break;
+        }
 
-        Vector3 tinkerPos = transform.position;
-        float centerX = target != null ? target.position.x : (tinkerPos.x + spawnOffsetX);
-        float targetGroundY = target != null ? target.position.y : groundLevelY;
+        if (castleTransform == null)
+        {
+            GameObject castleObj = GameObject.Find("Castle");
+            if (castleObj != null) castleTransform = castleObj.transform;
+        }
 
-        // 1. Đặt 7 quả bom xuất hiện trên cao (rải quanh vị trí Enemy gần nhất hoặc offset mặc định)
-        for (int i = 0; i < bombs.Length; i++)
+        List<Enemy> nearestEnemies = GetNearestAliveEnemies();
+        int bombCount = Mathf.Min(maxBombs, bombs.Length);
+
+        Vector3 anchorPos = castleTransform != null ? castleTransform.position : transform.position;
+        Vector3 clusterCenter = new Vector3(anchorPos.x + spawnOffsetX, anchorPos.y + spawnOffsetY, transform.position.z);
+
+        int activeBombsRemaining = 0;
+
+        for (int i = 0; i < bombCount; i++)
         {
             if (bombs[i] == null) continue;
 
-            float randomOffsetX = Random.Range(-1.5f, 1.5f);
-            Vector3 spawnWorldPos = new Vector3(centerX + randomOffsetX, tinkerPos.y + spawnOffsetY, tinkerPos.z);
+            Vector3 offset = (formationOffsets != null && i < formationOffsets.Length) ? formationOffsets[i] : Vector3.zero;
+            Vector3 airSpawnPos = clusterCenter + new Vector3(offset.x, offset.y, 0f);
 
-            bombs[i].position = spawnWorldPos;
-            bombs[i].gameObject.SetActive(true); // Bật bom lên
-        }
+            Enemy assignedEnemy = nearestEnemies.Count > 0 ? nearestEnemies[i % nearestEnemies.Count] : null;
+            Vector3 fallbackPos = new Vector3(
+                anchorPos.x + spawnOffsetX + offset.x,
+                groundLevelY,
+                transform.position.z
+            );
 
-        // 2. Vòng lặp cho bom rơi xuống đất theo từng khung hình
-        bool allLanded = false;
-        while (!allLanded)
-        {
-            allLanded = true;
-
-            for (int i = 0; i < bombs.Length; i++)
+            Vector3 initialTargetPos = fallbackPos;
+            if (assignedEnemy != null && !assignedEnemy.IsDead && assignedEnemy.gameObject.activeInHierarchy)
             {
-                if (bombs[i] == null || !bombs[i].gameObject.activeSelf) continue;
-
-                // Giảm dần độ cao Y theo khung hình
-                Vector3 currentPos = bombs[i].position;
-                currentPos.y -= fallSpeed * Time.deltaTime;
-                bombs[i].position = currentPos;
-
-                // Kiểm tra nếu rơi chạm mặt đất
-                if (currentPos.y <= targetGroundY)
-                {
-                    DealAreaDamage(currentPos, bombExplosionRadius, bombDamage);
-                    bombs[i].gameObject.SetActive(false); // Chạm đất thì nổ gây damage rồi biến mất
-                }
-                else
-                {
-                    // Nếu vẫn còn ít nhất 1 quả chưa chạm đất thì tiếp tục chạy vòng lặp
-                    allLanded = false;
-                }
+                initialTargetPos = GetEnemyCenterPosition(assignedEnemy);
+                initialTargetPos.z = transform.position.z;
             }
 
-            yield return null; // Chờ sang frame tiếp theo
+            bombs[i].position = airSpawnPos;
+            bombs[i].localRotation = (initialLocalRotations != null && i < initialLocalRotations.Length)
+                ? initialLocalRotations[i]
+                : Quaternion.identity;
+            OrientBombToward(bombs[i], airSpawnPos, initialTargetPos);
+            bombs[i].gameObject.SetActive(true);
+
+            activeBombsRemaining++;
+            float launchDelay = hoverDuration + i * bombDropInterval;
+            StartCoroutine(DropSingleBombRoutine(
+                bombs[i],
+                assignedEnemy,
+                initialTargetPos,
+                launchDelay,
+                bombs[i].localRotation,
+                () => activeBombsRemaining--
+            ));
         }
 
-        isFalling = false;
-
-        // ==========================================
-        // BẮT ĐẦU ĐẾM NGƯỢC 6 GIÂY (COOLDOWN)
-        // ==========================================
-        float timer = 0f;
-        while (timer < cooldownTime)
+        while (activeBombsRemaining > 0)
         {
-            timer += Time.deltaTime;
             yield return null;
         }
 
-        // Hết 6 giây, skill sẵn sàng được bấm lại
+        isFalling = false;
+    }
+
+    private IEnumerator DropSingleBombRoutine(Transform bomb, Enemy assignedEnemy, Vector3 targetPos, float launchDelay, Quaternion restLocalRot, System.Action onComplete)
+    {
+        float waitElapsed = 0f;
+        while (waitElapsed < launchDelay)
+        {
+            if (assignedEnemy != null && !assignedEnemy.IsDead && assignedEnemy.gameObject.activeInHierarchy)
+            {
+                targetPos = GetEnemyCenterPosition(assignedEnemy);
+                targetPos.z = transform.position.z;
+            }
+            OrientBombToward(bomb, bomb.position, targetPos);
+            waitElapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        Vector3 currentPos = bomb.position;
+        while (Vector2.Distance(currentPos, targetPos) > 0.12f)
+        {
+            if (assignedEnemy != null && !assignedEnemy.IsDead && assignedEnemy.gameObject.activeInHierarchy)
+            {
+                targetPos = GetEnemyCenterPosition(assignedEnemy);
+                targetPos.z = transform.position.z;
+            }
+
+            currentPos = Vector3.MoveTowards(currentPos, targetPos, fallSpeed * Time.deltaTime);
+            bomb.position = currentPos;
+            OrientBombToward(bomb, currentPos, targetPos);
+            yield return null;
+        }
+
+        Vector2 impactPos = new Vector2(targetPos.x, targetPos.y);
+        DealAreaDamage(impactPos, bombExplosionRadius, bombDamage, assignedEnemy);
+        bomb.localRotation = restLocalRot;
+        bomb.gameObject.SetActive(false);
+
+        onComplete?.Invoke();
+    }
+
+    private IEnumerator CooldownRoutine()
+    {
+        yield return new WaitForSeconds(cooldownTime);
         isReadyToUse = true;
     }
 }

@@ -30,6 +30,7 @@ public class Succubus : MonoBehaviour
     private float attackTimer = 0f;
     private float animTimer = 0f;
     private bool isSlashing = false;
+    private Enemy slashingTarget;
 
     void Awake()
     {
@@ -40,6 +41,11 @@ public class Succubus : MonoBehaviour
         if (clawTransform != null)
         {
             baseScale = clawTransform.localScale;
+            SpriteRenderer clawRenderer = clawTransform.GetComponent<SpriteRenderer>();
+            if (clawRenderer != null)
+            {
+                clawRenderer.sortingOrder = Mathf.Max(clawRenderer.sortingOrder, 15);
+            }
             clawTransform.gameObject.SetActive(false);
         }
 
@@ -101,6 +107,15 @@ public class Succubus : MonoBehaviour
             animTimer += Time.deltaTime;
             float progress = Mathf.Clamp01(animTimer / slashDuration);
 
+            if (slashingTarget != null && !slashingTarget.IsDead)
+            {
+                Vector3 centerPos = GetEnemyCenterPosition(slashingTarget);
+                centerPos.z = clawTransform.position.z;
+                Vector3 slashDirection = -clawTransform.up;
+                startWorldPos = centerPos - slashDirection * (slashDistance * 0.5f);
+                endWorldPos = centerPos + slashDirection * (slashDistance * 0.5f);
+            }
+
             // Trượt vị trí dọc theo góc nghiêng 70 độ (từ trái-trên sang phải-dưới)
             clawTransform.position = Vector3.Lerp(startWorldPos, endWorldPos, progress);
 
@@ -112,9 +127,47 @@ public class Succubus : MonoBehaviour
             if (progress >= 1f)
             {
                 isSlashing = false;
+                slashingTarget = null;
                 clawTransform.gameObject.SetActive(false);
             }
         }
+    }
+
+    private Vector3 GetEnemyCenterPosition(Enemy enemy)
+    {
+        if (enemy == null) return Vector3.zero;
+
+        Collider2D col = enemy.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
+        {
+            return col.bounds.center;
+        }
+
+        SpriteRenderer[] renderers = enemy.GetComponentsInChildren<SpriteRenderer>(false);
+        if (renderers != null && renderers.Length > 0)
+        {
+            bool hasBounds = false;
+            Bounds combined = default;
+            foreach (SpriteRenderer sr in renderers)
+            {
+                if (sr == null || !sr.enabled) continue;
+                if (!hasBounds)
+                {
+                    combined = sr.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    combined.Encapsulate(sr.bounds);
+                }
+            }
+            if (hasBounds)
+            {
+                return combined.center;
+            }
+        }
+
+        return enemy.transform.position;
     }
 
     protected void FindTarget()
@@ -124,7 +177,7 @@ public class Succubus : MonoBehaviour
         {
             Enemy currentEnemy = target.GetComponentInParent<Enemy>();
             if (currentEnemy != null && !currentEnemy.IsDead &&
-                Vector2.Distance(transform.position, target.position) <= attackRange)
+                Vector2.Distance(transform.position, GetEnemyCenterPosition(currentEnemy)) <= attackRange)
             {
                 return;
             }
@@ -151,7 +204,7 @@ public class Succubus : MonoBehaviour
             Enemy enemyComp = col.GetComponentInParent<Enemy>();
             if (enemyComp == null || enemyComp.IsDead) continue;
 
-            float distance = Vector2.Distance(transform.position, enemyComp.transform.position);
+            float distance = Vector2.Distance(transform.position, GetEnemyCenterPosition(enemyComp));
             if (distance < minDistance)
             {
                 minDistance = distance;
@@ -168,8 +221,12 @@ public class Succubus : MonoBehaviour
         clawTransform.gameObject.SetActive(true);
         clawTransform.localRotation = Quaternion.Euler(0f, 0f, slashAngle);
 
-        // Lấy vị trí của Enemy gần nhất làm điểm giữa của vết cào (hoặc fallback về body)
-        Vector3 centerPos = target != null ? target.position : bodyTransform.position;
+        Enemy enemy = target != null ? target.GetComponentInParent<Enemy>() : null;
+        slashingTarget = enemy;
+
+        // Lấy đúng tâm Collider/Sprite của Enemy làm điểm giữa của vết cào
+        Vector3 centerPos = enemy != null ? GetEnemyCenterPosition(enemy) : bodyTransform.position;
+        centerPos.z = clawTransform.position.z;
 
         // Tính hướng trượt theo góc xoay hiện tại của vết cào (từ trên-trái xuống dưới-phải)
         Vector3 slashDirection = -clawTransform.up;
@@ -181,14 +238,10 @@ public class Succubus : MonoBehaviour
         clawTransform.position = startWorldPos;
         clawTransform.localScale = baseScale;
 
-        // Gây sát thương lên Enemy mục tiêu
-        if (target != null)
+        // Gây sát thương lên đúng 1 Enemy mục tiêu
+        if (enemy != null && !enemy.IsDead)
         {
-            Enemy enemy = target.GetComponentInParent<Enemy>();
-            if (enemy != null && !enemy.IsDead)
-            {
-                enemy.TakeDamage(attackDamage);
-            }
+            enemy.TakeDamage(attackDamage);
         }
 
         animTimer = 0f;

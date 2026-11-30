@@ -37,6 +37,12 @@ namespace UngrownCastle.Enemies
         private Coroutine slowCoroutine;
         private Coroutine freezeCoroutine;
 
+        [Header("Charm Effects")]
+        private bool isCharmed;
+        private Coroutine charmCoroutine;
+        private GameObject charmHeartInstance;
+        private const float charmHeartYOffset = 0.35f;
+
         private bool isFrozen;
         private bool isFlashing;
 
@@ -51,6 +57,7 @@ namespace UngrownCastle.Enemies
         private EnemyState state = EnemyState.Moving;
         private float nextAttackTime;
         private Collider2D enemyCollider;
+        private Collider2D castleCollider;
         private Coroutine flashCoroutine;
         private bool isTouchingCastle = false;
         private float baseScaleX = 1f;
@@ -62,6 +69,8 @@ namespace UngrownCastle.Enemies
         public EnemyState State => state;
         public bool IsDead => state == EnemyState.Dead;
         public bool IsFlying => isFlying;
+        public bool IsCharmed => isCharmed;
+        public bool IsTrainingDummy => isTrainingDummy;
         [Header("Training Dummy")]
         [SerializeField] private bool isTrainingDummy = false;
 
@@ -69,6 +78,10 @@ namespace UngrownCastle.Enemies
         {
             currentHp = maxHp;
             enemyCollider = GetComponent<Collider2D>();
+            if (enemyCollider == null)
+            {
+                enemyCollider = GetComponentInChildren<Collider2D>();
+            }
             baseScaleX = Mathf.Abs(transform.localScale.x);
             if (baseScaleX < 0.0001f) baseScaleX = 1f;
 
@@ -100,16 +113,26 @@ namespace UngrownCastle.Enemies
 
         private void FindCastle()
         {
-            if (targetCastle != null) return;
-
-            GameObject castleObj = GameObject.Find("Castle");
-            if (castleObj != null)
+            if (targetCastle == null)
             {
-                targetCastle = castleObj.transform;
+                GameObject castleObj = GameObject.Find("Castle");
+                if (castleObj != null)
+                {
+                    targetCastle = castleObj.transform;
+                }
+                else
+                {
+                    Debug.LogWarning($"[{enemyName}] No GameObject named 'Castle' found. Using castleStopX={castleStopX} as target.");
+                }
             }
-            else
+
+            if (targetCastle != null && castleCollider == null)
             {
-                Debug.LogWarning($"[{enemyName}] No GameObject named 'Castle' found. Using castleStopX={castleStopX} as target.");
+                castleCollider = targetCastle.GetComponent<Collider2D>();
+                if (castleCollider == null)
+                {
+                    castleCollider = targetCastle.GetComponentInChildren<Collider2D>();
+                }
             }
         }
 
@@ -145,12 +168,17 @@ namespace UngrownCastle.Enemies
             if (state == EnemyState.Dead || isTrainingDummy || isFrozen)
                 return;
 
+            if (isCharmed)
+            {
+                UpdateCharmedBehavior();
+                return;
+            }
+
             float targetX = targetCastle != null ? targetCastle.position.x : castleStopX;
             float dx = targetX - transform.position.x;
-            float distanceToCastle = Mathf.Abs(dx);
             UpdateFacingDirection(dx >= 0f ? 1f : -1f);
 
-            if (distanceToCastle <= attackRange || isTouchingCastle)
+            if (IsCollidingWithCastle())
             {
                 // Reached Castle - switch to attack
                 if (state != EnemyState.Attacking)
@@ -219,8 +247,17 @@ namespace UngrownCastle.Enemies
             }
         }
 
+        private void LateUpdate()
+        {
+            if (charmHeartInstance != null && state != EnemyState.Dead)
+            {
+                charmHeartInstance.transform.position = GetHeartWorldPosition();
+            }
+        }
+
         private void Die()
         {
+            ClearCharm();
             state = EnemyState.Dead;
 
             if (enemyCollider != null)
@@ -292,6 +329,208 @@ namespace UngrownCastle.Enemies
             isFlying = flying;
             spriteFacesRight = facesRight;
         }
+        public void ApplyCharm(float duration, Sprite heartSprite, Quaternion heartRotation, Vector3 heartScale, Material heartMaterial = null, Color? heartColor = null)
+        {
+            if (state == EnemyState.Dead || isTrainingDummy)
+                return;
+
+            if (charmCoroutine != null)
+                StopCoroutine(charmCoroutine);
+
+            if (charmHeartInstance == null)
+            {
+                charmHeartInstance = new GameObject($"{name}_CharmHeart");
+            }
+
+            SpriteRenderer sr = charmHeartInstance.GetComponent<SpriteRenderer>();
+            if (sr == null)
+            {
+                sr = charmHeartInstance.AddComponent<SpriteRenderer>();
+            }
+
+            if (heartSprite != null)
+                sr.sprite = heartSprite;
+            if (heartMaterial != null)
+                sr.sharedMaterial = heartMaterial;
+
+            sr.color = heartColor ?? Color.white;
+            sr.sortingOrder = 20;
+
+            charmHeartInstance.transform.position = GetHeartWorldPosition();
+            charmHeartInstance.transform.rotation = heartRotation;
+            charmHeartInstance.transform.localScale = heartScale;
+            charmHeartInstance.SetActive(true);
+
+            charmCoroutine = StartCoroutine(CharmRoutine(duration));
+        }
+
+        private IEnumerator CharmRoutine(float duration)
+        {
+            isCharmed = true;
+            yield return new WaitForSeconds(duration);
+            ClearCharm();
+        }
+
+        private void ClearCharm()
+        {
+            if (charmCoroutine != null)
+            {
+                StopCoroutine(charmCoroutine);
+                charmCoroutine = null;
+            }
+
+            isCharmed = false;
+
+            if (charmHeartInstance != null)
+            {
+                Destroy(charmHeartInstance);
+                charmHeartInstance = null;
+            }
+
+            if (walkAnimation != null)
+            {
+                walkAnimation.SetIdle(false);
+                walkAnimation.SetAttacking(false);
+            }
+        }
+
+        private void UpdateCharmedBehavior()
+        {
+            float targetX = targetCastle != null ? targetCastle.position.x : castleStopX;
+            float castleDir = (targetX - transform.position.x) >= 0f ? 1f : -1f;
+            Enemy allyTarget = FindNearestTeammate();
+
+            if (allyTarget == null)
+            {
+                UpdateFacingDirection(-castleDir);
+                state = EnemyState.Moving;
+                if (walkAnimation != null)
+                {
+                    walkAnimation.SetAttacking(false);
+                    walkAnimation.SetIdle(true);
+                }
+                return;
+            }
+
+            if (walkAnimation != null)
+            {
+                walkAnimation.SetIdle(false);
+            }
+
+            float allyDx = allyTarget.transform.position.x - transform.position.x;
+            if (Mathf.Abs(allyDx) > 0.01f)
+            {
+                UpdateFacingDirection(allyDx >= 0f ? 1f : -1f);
+            }
+            else
+            {
+                UpdateFacingDirection(-castleDir);
+            }
+
+            float charmAttackRange = Mathf.Max(attackRange, 0.8f);
+            if (Mathf.Abs(allyDx) <= charmAttackRange)
+            {
+                if (state != EnemyState.Attacking)
+                {
+                    state = EnemyState.Attacking;
+                    if (walkAnimation != null)
+                    {
+                        walkAnimation.SetAttacking(true);
+                    }
+                }
+
+                if (Time.time >= nextAttackTime)
+                {
+                    if (walkAnimation != null)
+                    {
+                        walkAnimation.TriggerAttackSwing();
+                    }
+                    allyTarget.TakeDamage(attackDamage);
+                    nextAttackTime = Time.time + attackSpeed;
+                }
+            }
+            else
+            {
+                if (state != EnemyState.Moving)
+                {
+                    state = EnemyState.Moving;
+                    if (walkAnimation != null)
+                    {
+                        walkAnimation.SetAttacking(false);
+                    }
+                }
+
+                float moveDir = allyDx >= 0f ? 1f : -1f;
+                transform.position += new Vector3(moveDir, 0f, 0f) * (moveSpeed * slowMultiplier * Time.deltaTime);
+            }
+        }
+
+        private Enemy FindNearestTeammate()
+        {
+            Enemy[] allEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+            Enemy nearest = null;
+            float minDist = Mathf.Infinity;
+
+            foreach (Enemy other in allEnemies)
+            {
+                if (other == null || other == this || !other.gameObject.activeInHierarchy || other.IsDead || other.isTrainingDummy)
+                    continue;
+
+                float dist = Vector2.Distance(transform.position, other.transform.position);
+                if (dist < minDist)
+                {
+                    minDist = dist;
+                    nearest = other;
+                }
+            }
+
+            return nearest;
+        }
+
+        private Vector3 GetHeartWorldPosition()
+        {
+            if (enemyCollider != null && enemyCollider.enabled)
+            {
+                Bounds b = enemyCollider.bounds;
+                return new Vector3(b.center.x, b.max.y + charmHeartYOffset, 0f);
+            }
+
+            if (renderersToFlash != null && renderersToFlash.Length > 0)
+            {
+                bool hasBounds = false;
+                Bounds combined = default;
+                foreach (SpriteRenderer sr in renderersToFlash)
+                {
+                    if (sr == null || !sr.enabled) continue;
+                    if (!hasBounds)
+                    {
+                        combined = sr.bounds;
+                        hasBounds = true;
+                    }
+                    else
+                    {
+                        combined.Encapsulate(sr.bounds);
+                    }
+                }
+
+                if (hasBounds)
+                {
+                    return new Vector3(combined.center.x, combined.max.y + charmHeartYOffset, 0f);
+                }
+            }
+
+            return new Vector3(transform.position.x, transform.position.y + 0.8f + charmHeartYOffset, 0f);
+        }
+
+        private void OnDestroy()
+        {
+            if (charmHeartInstance != null)
+            {
+                Destroy(charmHeartInstance);
+                charmHeartInstance = null;
+            }
+        }
+
         // Áp dụng hiệu ứng làm chậm
         // Chỉ làm chậm, không đóng băng hoàn toàn
         public void ApplySlow(float multiplier, float duration)
@@ -377,9 +616,38 @@ namespace UngrownCastle.Enemies
             }
         }
 
+        private bool IsCollidingWithCastle()
+        {
+            if (castleCollider == null)
+            {
+                FindCastle();
+            }
+
+            if (isTouchingCastle)
+            {
+                return true;
+            }
+
+            if (enemyCollider != null && enemyCollider.enabled && castleCollider != null && castleCollider.enabled)
+            {
+                ColliderDistance2D colDist = Physics2D.Distance(enemyCollider, castleCollider);
+                return colDist.isValid && (colDist.isOverlapped || colDist.distance <= 0.02f);
+            }
+
+            return false;
+        }
+
+        private bool IsCastleCollider(Collider2D other)
+        {
+            if (other == null) return false;
+            return other == castleCollider ||
+                   other.gameObject.name == "Castle" ||
+                   (targetCastle != null && other.transform.IsChildOf(targetCastle));
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (other != null && other.gameObject.name == "Castle")
+            if (IsCastleCollider(other))
             {
                 isTouchingCastle = true;
             }
@@ -387,7 +655,7 @@ namespace UngrownCastle.Enemies
 
         private void OnTriggerExit2D(Collider2D other)
         {
-            if (other != null && other.gameObject.name == "Castle")
+            if (IsCastleCollider(other))
             {
                 isTouchingCastle = false;
             }
@@ -395,7 +663,7 @@ namespace UngrownCastle.Enemies
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
-            if (collision != null && collision.gameObject != null && collision.gameObject.name == "Castle")
+            if (collision != null && IsCastleCollider(collision.collider))
             {
                 isTouchingCastle = true;
             }
@@ -403,7 +671,7 @@ namespace UngrownCastle.Enemies
 
         private void OnCollisionExit2D(Collision2D collision)
         {
-            if (collision != null && collision.gameObject != null && collision.gameObject.name == "Castle")
+            if (collision != null && IsCastleCollider(collision.collider))
             {
                 isTouchingCastle = false;
             }

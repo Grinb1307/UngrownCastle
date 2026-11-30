@@ -37,6 +37,7 @@ public class LightningMage : MonoBehaviour
     [Header("Skill Targeting")]
     [SerializeField] private GameObject targetingCirclePrefab;
     [SerializeField] private GameObject targetingCircleObject;
+    [SerializeField] private float targetingCircleScaleMultiplier = 0.7f;
 
     [Header("Ultimate Dim Effect")]
     [SerializeField] private float dimAlpha = 0.65f;
@@ -333,7 +334,7 @@ public class LightningMage : MonoBehaviour
             }
 
             targetingCircleObject.SetActive(true);
-            targetingCircleObject.transform.localScale = Vector3.one * (skillRadius * 0.5f);
+            targetingCircleObject.transform.localScale = Vector3.one * (skillRadius * targetingCircleScaleMultiplier);
             UpdateTargetingPosition();
         }
     }
