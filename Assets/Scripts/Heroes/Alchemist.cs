@@ -1,8 +1,16 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UngrownCastle.Enemies;
 
-public class Alchemist : MonoBehaviour
+public class Alchemist : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Poison;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     [Header("Tham chiếu các Object con")]
     public Transform firstExplosion;   // Kéo object 'FirstExplosion' vào đây
     public Transform secondExplosion;  // Kéo object 'SecondExplosion' vào đây
@@ -10,6 +18,7 @@ public class Alchemist : MonoBehaviour
     [Header("Cài đặt vị trí xuất hiện")]
     public float spawnOffsetX = 2.0f;  // Khoảng cách theo chiều ngang so với Alchemist
     public float spawnOffsetY = -0.5f; // Thấp hơn một chút so với Alchemist
+    public float explosionHitRadius = 4.0f; // Phạm vi áp hiệu ứng độc của vụ nổ
 
     [Header("Cài đặt hiệu ứng & Hồi chiêu")]
     public float growDuration = 0.3f;    // Thời gian phình to từ nhỏ lên kích thước chuẩn
@@ -69,6 +78,7 @@ public class Alchemist : MonoBehaviour
         {
             firstExplosion.position = targetPos1;
             firstExplosion.gameObject.SetActive(true);
+            ApplyExplosionOnHit(targetPos1);
             StartCoroutine(ScaleAndFadeExplosion(firstExplosion, firstTargetScale));
         }
 
@@ -79,6 +89,7 @@ public class Alchemist : MonoBehaviour
         {
             secondExplosion.position = targetPos2;
             secondExplosion.gameObject.SetActive(true);
+            ApplyExplosionOnHit(targetPos2);
             StartCoroutine(ScaleAndFadeExplosion(secondExplosion, secondTargetScale));
         }
 
@@ -87,17 +98,37 @@ public class Alchemist : MonoBehaviour
         isExecuting = false;
 
         // ==========================================
-        // BẮT ĐẦU ĐẾM NGƯỢC 6 GIÂY (COOLDOWN)
+        // BẮT ĐẦU ĐẾM NGƯỢC COOLDOWN
         // ==========================================
+        float cdMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elements)
+            : 1f;
+        float effectiveCooldown = cooldownTime * cdMult;
+
         float timer = 0f;
-        while (timer < cooldownTime)
+        while (timer < effectiveCooldown)
         {
             timer += Time.deltaTime;
             yield return null;
         }
 
-        // Hết 6 giây, skill sẵn sàng được bấm lại
+        // Hết cooldown, skill sẵn sàng được bấm lại
         isReadyToUse = true;
+    }
+
+    private void ApplyExplosionOnHit(Vector3 position)
+    {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(position, explosionHitRadius);
+        HashSet<Enemy> affected = new HashSet<Enemy>();
+
+        foreach (Collider2D col in hits)
+        {
+            Enemy enemy = col.GetComponentInParent<Enemy>();
+            if (enemy == null || enemy.IsDead || !affected.Add(enemy))
+                continue;
+
+            ElementSynergyManager.NotifyEnemyHit(enemy, elements);
+        }
     }
 
     IEnumerator ScaleAndFadeExplosion(Transform explosion, Vector3 targetScale)

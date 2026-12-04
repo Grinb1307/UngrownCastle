@@ -1,8 +1,11 @@
 
 using UnityEngine;
 
-public abstract class Heroes : MonoBehaviour
+public abstract class Heroes : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] protected HeroElement elements = HeroElement.None;
+
     [Header("Combat Stats")]
     [SerializeField] protected float damage = 10f;
     [SerializeField] protected float attackSpeed = 1f;
@@ -22,6 +25,20 @@ public abstract class Heroes : MonoBehaviour
 
     private float attackTimer;
     private float targetTimer;
+
+    public HeroElement Elements => elements;
+
+    public bool HasElement(HeroElement element)
+    {
+        return elements.HasElement(element);
+    }
+
+    protected virtual HeroElement DefaultElements => HeroElement.None;
+
+    protected virtual void Reset()
+    {
+        elements = DefaultElements;
+    }
 
     protected virtual void Awake()
     {
@@ -52,16 +69,36 @@ public abstract class Heroes : MonoBehaviour
         // Có Enemy thì xoay hướng tấn công
         UpdateAim();
 
-        if (attackSpeed <= 0)
+        float effectiveAttackSpeed = GetEffectiveAttackSpeed();
+        if (effectiveAttackSpeed <= 0f)
             return;
 
         attackTimer += Time.deltaTime;
 
-        if (attackTimer >= 1f / attackSpeed)
+        if (attackTimer >= 1f / effectiveAttackSpeed)
         {
             PerformAttack();
             attackTimer = 0f;
         }
+    }
+
+    protected float GetEffectiveAttackSpeed()
+    {
+        if (attackSpeed <= 0f)
+            return 0f;
+
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
+            : 1f;
+
+        return attackSpeed * speedMult;
+    }
+
+    protected float GetEffectiveCooldownMultiplier()
+    {
+        return ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elements)
+            : 1f;
     }
 
 
@@ -71,23 +108,30 @@ public abstract class Heroes : MonoBehaviour
         if (Round1Settings.BlocksGameplay) return;
         Debug.Log($"{gameObject.name}: Click detected!");
 
+        TryActivateSkill();
+    }
+
+    // Kích hoạt skill từ bên ngoài (vd: nhóm TownArcherGroup hoặc nút UI)
+    public bool TryActivateSkill()
+    {
         if (!IsManaFull())
         {
             Debug.Log("Mana chưa đầy!");
-            return;
+            return false;
         }
 
         if (!CanUseSkill())
         {
             Debug.Log("Không đủ điều kiện sử dụng skill!");
-            return;
+            return false;
         }
 
         currentMana = 0f;
 
-        Debug.Log("Skill activated!");
+        Debug.Log($"{gameObject.name}: Skill activated!");
 
         UseSkill();
+        return true;
     }
 
     // Điều kiện sử dụng skill riêng của từng Hero
@@ -96,10 +140,13 @@ public abstract class Heroes : MonoBehaviour
         return true;
     }
 
-    // Hồi mana
+    // Hồi mana (tăng tốc hồi mana tương ứng giảm hồi chiêu từ hệ Điện)
     protected virtual void RegenerateMana()
     {
-        currentMana += manaRegen * Time.deltaTime;
+        float cdMultiplier = Mathf.Max(0.1f, GetEffectiveCooldownMultiplier());
+        float effectiveManaRegen = manaRegen / cdMultiplier;
+
+        currentMana += effectiveManaRegen * Time.deltaTime;
 
         currentMana = Mathf.Clamp(
             currentMana, 0f, maxMana
@@ -145,11 +192,26 @@ public abstract class Heroes : MonoBehaviour
 
     protected float CalculateDamage()
     {
+        return CalculateDamageFromBase(damage);
+    }
+
+    protected float CalculateDamageFromBase(float baseDamage)
+    {
+        if (ElementSynergyManager.Instance != null)
+        {
+            return ElementSynergyManager.Instance.CalculateDamageWithSynergy(
+                baseDamage,
+                critChance,
+                critMultiplier,
+                elements
+            );
+        }
+
         bool critical = Random.value < critChance;
 
         return critical
-            ? damage * critMultiplier
-            : damage;
+            ? baseDamage * critMultiplier
+            : baseDamage;
     }
     protected virtual void UpdateAim()
     {

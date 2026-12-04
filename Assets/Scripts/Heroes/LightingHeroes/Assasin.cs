@@ -1,8 +1,14 @@
 using System.Collections;
 using UnityEngine;
 
-public class AssassinKnifeAttack : MonoBehaviour
+public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     private Transform knife;
 
     [Header("Thông số từ Inspector của Knife")]
@@ -50,18 +56,24 @@ public class AssassinKnifeAttack : MonoBehaviour
         Quaternion endSlashRot = Quaternion.Euler(readyAttackEulerAngles.x, readyAttackEulerAngles.y, slashEndZ);
         knife.localRotation = startSlashRot;
 
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
+            : 1f;
+        float effectiveSlashDuration = slashDuration / Mathf.Max(0.1f, speedMult);
+        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult);
+
         // 2. Vung dao chém xuống mượt mà bằng Quaternion.Slerp
         float elapsed = 0f;
-        while (elapsed < slashDuration)
+        while (elapsed < effectiveSlashDuration)
         {
             elapsed += Time.deltaTime;
-            knife.localRotation = Quaternion.Slerp(startSlashRot, endSlashRot, elapsed / slashDuration);
+            knife.localRotation = Quaternion.Slerp(startSlashRot, endSlashRot, elapsed / effectiveSlashDuration);
             yield return null;
         }
         knife.localRotation = endSlashRot;
 
         // Chờ một nhịp ngắn ở cuối đòn chém
-        yield return new WaitForSeconds(recoverDelay);
+        yield return new WaitForSeconds(effectiveRecoverDelay);
 
         // 3. Thu dao về lại vị trí nghỉ ban đầu (Ảnh 1)
         knife.localPosition = idleLocalPos;

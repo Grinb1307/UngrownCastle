@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UngrownCastle.Enemies;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class TNTProjectile : MonoBehaviour
@@ -14,17 +16,29 @@ public class TNTProjectile : MonoBehaviour
 
     private Rigidbody2D rb;
     private Transform target;
+    private HeroElement sourceElements = HeroElement.Fire;
 
     private bool exploded;
+
+    public float BaseDamage => damage;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
-    public void Launch(Transform targetTransform)
+    public void Launch(
+        Transform targetTransform,
+        float overrideDamage = -1f,
+        HeroElement attackerElements = HeroElement.Fire)
     {
         target = targetTransform;
+        sourceElements = attackerElements;
+
+        if (overrideDamage >= 0f)
+        {
+            damage = overrideDamage;
+        }
 
         if (target == null)
             return;
@@ -57,18 +71,12 @@ public class TNTProjectile : MonoBehaviour
 
     private void CheckHit(Collider2D other)
     {
-        if (exploded || target == null)
+        if (exploded || other == null)
             return;
 
-        Transform hit = other.transform;
+        Enemy hitEnemy = other.GetComponentInParent<Enemy>();
 
-        // Kiểm tra có va chạm đúng mục tiêu không
-        bool isTarget =
-            hit == target ||
-            hit.IsChildOf(target) ||
-            target.IsChildOf(hit);
-
-        if (!isTarget)
+        if (hitEnemy == null || hitEnemy.IsDead)
             return;
 
         Explode();
@@ -94,25 +102,41 @@ public class TNTProjectile : MonoBehaviour
             explosionRadius
         );
 
+        HashSet<Enemy> damagedEnemies = new HashSet<Enemy>();
+
         foreach (Collider2D col in enemies)
         {
-            DummyTarget dummy =
-                col.GetComponentInParent<DummyTarget>();
+            Enemy enemy =
+                col.GetComponentInParent<Enemy>();
 
-            if (dummy != null)
-            {
-                dummy.TakeDamage(damage);
-            }
+            if (enemy == null || enemy.IsDead || damagedEnemies.Contains(enemy))
+                continue;
+
+            damagedEnemies.Add(enemy);
+            enemy.TakeDamage(damage);
+            ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
         }
 
-        // Tạo hiệu ứng nổ
+        // Tạo hiệu ứng nổ khớp đúng kích thước vùng gây sát thương (đường kính = 2 * explosionRadius)
         if (explosionPrefab != null)
         {
-            Instantiate(
+            GameObject explosion = Instantiate(
                 explosionPrefab,
                 explosionPosition,
                 explosionPrefab.transform.rotation
             );
+
+            TNTExplosion tntExplosion = explosion.GetComponent<TNTExplosion>();
+
+            if (tntExplosion != null)
+            {
+                tntExplosion.SetExplosionRadius(explosionRadius);
+            }
+            else
+            {
+                float scale = (explosionRadius * 2f) / 1.89f;
+                explosion.transform.localScale = new Vector3(scale, scale, 1f);
+            }
         }
         else
         {
@@ -121,5 +145,11 @@ public class TNTProjectile : MonoBehaviour
 
         // Hủy TNT ngay lập tức
         Destroy(gameObject);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, explosionRadius);
     }
 }

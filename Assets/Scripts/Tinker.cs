@@ -1,13 +1,22 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UngrownCastle.Enemies;
 
-public class Tinker : MonoBehaviour
+public class Tinker : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Poison;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     [Header("Cài đặt vị trí xuất hiện trên cao")]
     public float spawnOffsetX = 4.0f;      // Khoảng cách ngang so với Tinker để bom xuất hiện
     public float spawnOffsetY = 3.5f;      // Độ cao xuất hiện ở trên trời so với Tinker
     public float fallSpeed = 8.0f;         // Tốc độ rơi của bom theo trục Y mỗi giây
     public float groundLevelY = -1.5f;     // Độ cao mặt đất (khi rơi đến đây bom sẽ biến mất)
+    public float bombHitRadius = 3.0f;     // Phạm vi áp hiệu ứng độc khi bom chạm đất
 
     [Header("Hồi chiêu")]
     public float cooldownTime = 6.0f;      // Thời gian hồi chiêu (6 giây)
@@ -89,6 +98,7 @@ public class Tinker : MonoBehaviour
                 // Kiểm tra nếu rơi chạm mặt đất (groundLevelY)
                 if (currentPos.y <= groundLevelY)
                 {
+                    ApplyBombOnHit(currentPos);
                     bombs[i].gameObject.SetActive(false); // Chạm đất thì biến mất
                 }
                 else
@@ -104,16 +114,36 @@ public class Tinker : MonoBehaviour
         isFalling = false;
 
         // ==========================================
-        // BẮT ĐẦU ĐẾM NGƯỢC 6 GIÂY (COOLDOWN)
+        // BẮT ĐẦU ĐẾM NGƯỢC COOLDOWN
         // ==========================================
+        float cdMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elements)
+            : 1f;
+        float effectiveCooldown = cooldownTime * cdMult;
+
         float timer = 0f;
-        while (timer < cooldownTime)
+        while (timer < effectiveCooldown)
         {
             timer += Time.deltaTime;
             yield return null;
         }
 
-        // Hết 6 giây, skill sẵn sàng được bấm lại
+        // Hết cooldown, skill sẵn sàng được bấm lại
         isReadyToUse = true;
+    }
+
+    private void ApplyBombOnHit(Vector3 position)
+    {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(position, bombHitRadius);
+        HashSet<Enemy> affected = new HashSet<Enemy>();
+
+        foreach (Collider2D col in hits)
+        {
+            Enemy enemy = col.GetComponentInParent<Enemy>();
+            if (enemy == null || enemy.IsDead || !affected.Add(enemy))
+                continue;
+
+            ElementSynergyManager.NotifyEnemyHit(enemy, elements);
+        }
     }
 }

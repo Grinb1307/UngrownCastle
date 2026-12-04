@@ -18,6 +18,7 @@ public class SpearProjectile : MonoBehaviour
 
     private Rigidbody2D rb;
     private float damage;
+    private HeroElement sourceElements = HeroElement.None;
     private bool initialized;
     private bool hasHit;
 
@@ -46,9 +47,14 @@ public class SpearProjectile : MonoBehaviour
     }
 
     // Ném ngọn giáo theo quỹ đạo parabol vật lý rơi đúng vị trí mục tiêu
-    public void Initialize(Vector2 targetPosition, float spearDamage, float angleOffset = 0f)
+    public void Initialize(
+        Vector2 targetPosition,
+        float spearDamage,
+        float angleOffset = 0f,
+        HeroElement attackerElements = HeroElement.None)
     {
         damage = spearDamage;
+        sourceElements = attackerElements;
 
         if (rb == null)
         {
@@ -124,6 +130,7 @@ public class SpearProjectile : MonoBehaviour
 
             hasHit = true;
             enemy.TakeDamage(damage);
+            ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
             Destroy(gameObject);
             return;
         }

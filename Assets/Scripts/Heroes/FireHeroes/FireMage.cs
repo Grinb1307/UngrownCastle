@@ -73,7 +73,8 @@ public class FireMage : FireHeroes
             {
                 meteorScript.Initialize(
                     impactPosition,
-                    CalculateDamage() * meteorDamageMultiplier
+                    CalculateDamage() * meteorDamageMultiplier,
+                    Elements
                 );
             }
 

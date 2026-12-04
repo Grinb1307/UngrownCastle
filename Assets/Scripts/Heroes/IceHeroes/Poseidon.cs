@@ -88,7 +88,10 @@ public class Poseidon : IceHeroes
             enemy.TakeDamage(CalculateDamage());
 
             // Hủy hiệu ứng sau một khoảng thời gian
-            Destroy(slash, slashLifetime);
+            float durationMult = ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
+                : 1f;
+            Destroy(slash, slashLifetime * durationMult);
         }
     }
 }

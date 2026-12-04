@@ -219,6 +219,7 @@ GameObject:
   - component: {fileID: 2680266403567715737}
   - component: {fileID: 8227805135003737242}
   - component: {fileID: 5029993207833925761}
+  - component: {fileID: 7710000000020000060}
   m_Layer: 0
   m_Name: Elizabeth
   m_TagString: Untagged
@@ -668,3 +669,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &7710000000020000060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5281154199002547997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []

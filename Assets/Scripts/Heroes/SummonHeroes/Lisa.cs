@@ -2,6 +2,13 @@ using UnityEngine;
 
 public class Lisa : SummonHeroes
 {
+    protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Ice | HeroElement.Fire;
+
+    public Lisa()
+    {
+        elements = HeroElement.Summon | HeroElement.Ice | HeroElement.Fire;
+    }
+
     [Header("Lisa Auto Summon")]
     [SerializeField] private int skeletonCount = 2;
     [SerializeField] private float autoSummonInterval = 12f;
@@ -34,7 +41,7 @@ public class Lisa : SummonHeroes
         if (autoSummonTimer <= 0f)
         {
             UseSkill();
-            autoSummonTimer = autoSummonInterval;
+            autoSummonTimer = autoSummonInterval * GetEffectiveCooldownMultiplier();
         }
     }
 
@@ -57,8 +64,17 @@ public class Lisa : SummonHeroes
         }
 
         Vector3 spawnOrigin = GetLisaSpawnOrigin();
-        int count = Mathf.Max(1, skeletonCount);
-        float skeletonDamage = damage * skeletonDamageMultiplier;
+        int count = GetSummonCount(skeletonCount);
+
+        float iceSkillDmgMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetSkillDamageMultiplier(Elements)
+            : 1f;
+        float iceSkillDurMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
+            : 1f;
+
+        float skeletonDamage = damage * skeletonDamageMultiplier * iceSkillDmgMult;
+        float effectiveDuration = GetSummonDuration(skeletonDuration) * iceSkillDurMult;
         Vector3 lisaScale = transform.lossyScale;
         float scaleRatio = Mathf.Max(0.05f, skeletonScaleMultiplier);
 
@@ -90,11 +106,12 @@ public class Lisa : SummonHeroes
             if (skeletonAI != null)
             {
                 float approachOffsetY = normalizedIndex * 0.2f;
-                skeletonAI.Initialize(skeletonDamage, skeletonDuration, enemyLayer, approachOffsetY);
+                skeletonAI.Initialize(skeletonDamage, effectiveDuration, enemyLayer, approachOffsetY);
+                skeletonAI.SetOwnerCombatInfo(Elements, critChance, critMultiplier);
             }
         }
 
-        Debug.Log($"Lisa summoned {count} Skeletons! Damage: {skeletonDamage}, Duration: {skeletonDuration}s");
+        Debug.Log($"Lisa summoned {count} Skeletons! Damage: {skeletonDamage:F1}, Duration: {effectiveDuration:F1}s");
     }
 
     private Vector3 GetLisaSpawnOrigin()

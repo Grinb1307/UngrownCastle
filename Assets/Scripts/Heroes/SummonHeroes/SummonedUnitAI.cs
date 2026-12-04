@@ -35,6 +35,10 @@ public abstract class SummonedUnitAI : MonoBehaviour
 
     protected Enemy targetEnemy;
     protected bool isAttacking;
+    protected HeroElement ownerElements = HeroElement.None;
+    protected float ownerCritChance = 0f;
+    protected float ownerCritMultiplier = 2f;
+    protected bool useOwnerSynergyCombat = false;
 
     private bool isWalking;
     private bool hasDealtDamageThisAttack;
@@ -55,6 +59,17 @@ public abstract class SummonedUnitAI : MonoBehaviour
     public void SetDamage(float newDamage)
     {
         damage = Mathf.Max(0f, newDamage);
+    }
+
+    public void SetOwnerCombatInfo(
+        HeroElement elements,
+        float critChance = 0f,
+        float critMultiplier = 2f)
+    {
+        ownerElements = elements;
+        ownerCritChance = Mathf.Clamp01(critChance);
+        ownerCritMultiplier = Mathf.Max(1f, critMultiplier);
+        useOwnerSynergyCombat = true;
     }
 
     protected virtual void Reset()
@@ -304,7 +319,11 @@ public abstract class SummonedUnitAI : MonoBehaviour
         isAttacking = true;
         hasDealtDamageThisAttack = false;
 
-        float attackInterval = attackSpeed > 0f ? 1f / attackSpeed : 1.5f;
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(ownerElements)
+            : 1f;
+        float effectiveAttackSpeed = attackSpeed * speedMult;
+        float attackInterval = effectiveAttackSpeed > 0f ? 1f / effectiveAttackSpeed : 1.5f;
         nextAttackTime = Time.time + attackInterval;
 
         SetWalking(false);
@@ -359,9 +378,36 @@ public abstract class SummonedUnitAI : MonoBehaviour
         OnAttackEnded();
     }
 
+    protected float ComputeFinalAttackDamage(float baseAttackDamage)
+    {
+        float summonMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetSummonDamageMultiplier()
+            : 1f;
+
+        float scaledBaseDamage = baseAttackDamage * summonMult;
+
+        if (useOwnerSynergyCombat && ElementSynergyManager.Instance != null)
+        {
+            return ElementSynergyManager.Instance.CalculateDamageWithSynergy(
+                scaledBaseDamage,
+                ownerCritChance,
+                ownerCritMultiplier,
+                ownerElements
+            );
+        }
+
+        return scaledBaseDamage;
+    }
+
     protected virtual void DealAttackDamage(Enemy target)
     {
-        target.TakeDamage(damage);
+        float finalDamage = ComputeFinalAttackDamage(damage);
+        target.TakeDamage(finalDamage);
+
+        if (ownerElements != HeroElement.None)
+        {
+            ElementSynergyManager.NotifyEnemyHit(target, ownerElements);
+        }
     }
 
     protected virtual void OnAttackStarted()

@@ -3,6 +3,13 @@ using UngrownCastle.Enemies;
 
 public class Slinger : SummonHeroes
 {
+    protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Poison;
+
+    public Slinger()
+    {
+        elements = HeroElement.Summon | HeroElement.Poison;
+    }
+
     [Header("Slinger Spear Attack")]
     [SerializeField] private GameObject spearPrefab;
     [SerializeField] private Sprite spearSprite;
@@ -81,7 +88,7 @@ public class Slinger : SummonHeroes
         if (spear != null)
         {
             spear.SetSprite(spearSprite);
-            spear.Initialize(target.position, CalculateDamage());
+            spear.Initialize(target.position, CalculateDamage(), 0f, Elements);
         }
     }
 
@@ -108,7 +115,8 @@ public class Slinger : SummonHeroes
             ? summonPoint.position
             : transform.position;
 
-        int count = Mathf.Max(1, cloneCount);
+        int count = GetSummonCount(cloneCount);
+        float effectiveDuration = GetSummonDuration(cloneDuration);
 
         for (int i = 0; i < count; i++)
         {
@@ -145,11 +153,12 @@ public class Slinger : SummonHeroes
                     enemyLayer,
                     spearPrefab,
                     spearSprite,
-                    cloneDuration
+                    effectiveDuration,
+                    Elements
                 );
             }
         }
 
-        Debug.Log($"Slinger summoned {count} Slinger clones!");
+        Debug.Log($"Slinger summoned {count} Slinger clones (Duration: {effectiveDuration:F1}s)!");
     }
 }

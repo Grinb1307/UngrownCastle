@@ -4,6 +4,8 @@ public class GolemMaster : SummonHeroes
 {
     private GolemAI golem;
 
+    protected override bool MaintainPermanentSummonCount => true;
+
     protected override void Start()
     {
         base.Start();
@@ -23,7 +25,7 @@ public class GolemMaster : SummonHeroes
             golem = summonedUnit.GetComponent<GolemAI>();
         }
 
-        Debug.Log("Golem Master summoned Golem!");
+        Debug.Log($"Golem Master summoned {spawnedUnits.Count} Golem(s)!");
     }
 
     protected override bool CanUseSkill()

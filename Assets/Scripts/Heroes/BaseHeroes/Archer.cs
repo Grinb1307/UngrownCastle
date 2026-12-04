@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -9,39 +8,88 @@ public class Archer : BaseHeroes
     [SerializeField] private float attackDamageMultiplier = 5f;
     [SerializeField] private float skillDuration = 5f;
 
-    private float originalAttackSpeed;
-    private float originalDamage;
+    private float baseAttackSpeed;
+    private float baseDamage;
+    private bool isOwnSkillActive;
+    private float externalAttackSpeedMultiplier = 1f;
+
     private Coroutine skillCoroutine;
+    private Coroutine externalBuffCoroutine;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        baseAttackSpeed = attackSpeed;
+        baseDamage = damage;
+    }
+
+    protected override bool CanUseSkill()
+    {
+        return skillCoroutine == null;
+    }
 
     public override void UseSkill()
     {
-        // Không cho kích hoạt chồng skill
-        if (skillCoroutine != null)
+        if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
             return;
 
-        // Lưu tốc độ bắn ban đầu
-        originalAttackSpeed = attackSpeed;
-        originalDamage = damage;
+        // Không cho kích hoạt chồng skill của chính mình
+        if (skillCoroutine != null)
+            return;
 
         skillCoroutine = StartCoroutine(RapidFire());
     }
 
     private IEnumerator RapidFire()
     {
-        Debug.Log("Archer activated Rapid Fire!");
+        Debug.Log($"{gameObject.name} activated Rapid Fire!");
 
-        // Tăng tốc độ bắn
-        attackSpeed = originalAttackSpeed *
-                      attackSpeedMultiplier;
-        damage *= attackDamageMultiplier;
-        // Duy trì skill trong 6 giây
+        isOwnSkillActive = true;
+        RecalculateStats();
+
         yield return new WaitForSeconds(skillDuration);
 
-        // Khôi phục tốc độ bắn
-        attackSpeed = originalAttackSpeed;
-        damage = originalDamage;
-
+        isOwnSkillActive = false;
         skillCoroutine = null;
+        RecalculateStats();
+    }
 
+    // Nhận buff tốc đánh từ Hunter (không cộng dồn với skill của Town Archer)
+    public void ApplyExternalAttackSpeedBuff(float speedMultiplier, float duration)
+    {
+        if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
+            return;
+
+        if (speedMultiplier <= 1f || duration <= 0f)
+            return;
+
+        if (externalBuffCoroutine != null)
+        {
+            StopCoroutine(externalBuffCoroutine);
+        }
+
+        externalBuffCoroutine = StartCoroutine(ExternalAttackSpeedBuffRoutine(speedMultiplier, duration));
+    }
+
+    private IEnumerator ExternalAttackSpeedBuffRoutine(float speedMultiplier, float duration)
+    {
+        externalAttackSpeedMultiplier = speedMultiplier;
+        RecalculateStats();
+
+        yield return new WaitForSeconds(duration);
+
+        externalAttackSpeedMultiplier = 1f;
+        externalBuffCoroutine = null;
+        RecalculateStats();
+    }
+
+    private void RecalculateStats()
+    {
+        float ownSpeedMult = isOwnSkillActive ? attackSpeedMultiplier : 1f;
+        // Dùng được cùng lúc nhưng không cộng dồn tốc đánh -> lấy hệ số cao nhất
+        float finalSpeedMult = Mathf.Max(ownSpeedMult, externalAttackSpeedMultiplier);
+
+        attackSpeed = baseAttackSpeed * finalSpeedMult;
+        damage = isOwnSkillActive ? baseDamage * attackDamageMultiplier : baseDamage;
     }
 }

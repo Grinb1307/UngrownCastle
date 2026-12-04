@@ -17,12 +17,18 @@ public class AssassinLightningSkill : MonoBehaviour
     // Tại hàm Instantiate trong CastLightningRoutine(), sửa thành:
 
 
+    [Header("Hồi chiêu")]
+    public float skillCooldown = 0f;
+
     private bool isCasting = false;
+    private float nextReadyTime = 0f;
     private Collider2D myCollider;
+    private IHeroElement ownerElement;
 
     void Start()
     {
         myCollider = GetComponent<Collider2D>();
+        ownerElement = GetComponent<IHeroElement>();
         if (spawnPoint == null)
         {
             Transform knife = transform.Find("Knife");
@@ -34,7 +40,7 @@ public class AssassinLightningSkill : MonoBehaviour
     {
         if (Round1Settings.BlocksGameplay) return;
         // Kiểm tra khi người chơi nhấn chuột trái
-        if (Input.GetMouseButtonDown(0) && !isCasting && lightningPrefab != null)
+        if (Input.GetMouseButtonDown(0) && !isCasting && Time.time >= nextReadyTime && lightningPrefab != null)
         {
             // Bắn một tia Raycast từ vị trí chuột ngoài màn hình vào không gian 2D trong Scene
             Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
@@ -52,6 +58,13 @@ public class AssassinLightningSkill : MonoBehaviour
     {
         isCasting = true;
 
+        HeroElement elem = ownerElement != null ? ownerElement.Elements : HeroElement.Lightning;
+        float cdMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elem)
+            : 1f;
+        float effectiveExpand = expandDuration * cdMult;
+        float effectiveShrink = shrinkDuration * cdMult;
+
         // Ép tọa độ Z về 0 để chắc chắn tia sét không bị ẩn sau Camera
         Vector3 spawnPos = new Vector3(spawnPoint.position.x, spawnPoint.position.y, 0f);
         Quaternion customRot = spawnPoint.rotation * Quaternion.Euler(0, 0, rotationOffsetZ);
@@ -61,10 +74,10 @@ public class AssassinLightningSkill : MonoBehaviour
 
         // Phóng to
         float elapsed = 0f;
-        while (elapsed < expandDuration)
+        while (elapsed < effectiveExpand)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed / expandDuration;
+            float t = elapsed / Mathf.Max(0.01f, effectiveExpand);
             lightning.transform.localScale = Vector3.Lerp(Vector3.zero, maxScale, t);
             yield return null;
         }
@@ -72,15 +85,19 @@ public class AssassinLightningSkill : MonoBehaviour
 
         // Thu nhỏ
         elapsed = 0f;
-        while (elapsed < shrinkDuration)
+        while (elapsed < effectiveShrink)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed / shrinkDuration;
+            float t = elapsed / Mathf.Max(0.01f, effectiveShrink);
             lightning.transform.localScale = Vector3.Lerp(maxScale, Vector3.zero, t);
             yield return null;
         }
 
         Destroy(lightning);
+        if (skillCooldown > 0f)
+        {
+            nextReadyTime = Time.time + skillCooldown * cdMult;
+        }
         isCasting = false;
     }
 }

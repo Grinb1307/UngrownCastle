@@ -11,16 +11,19 @@ public class Meteor : MonoBehaviour
 
     private Vector2 targetPosition;
     private float damage;
+    private HeroElement sourceElements = HeroElement.Fire;
 
     private bool initialized;
     private bool hasExploded;
 
     public void Initialize(
         Vector2 targetPosition,
-        float damage)
+        float damage,
+        HeroElement attackerElements = HeroElement.Fire)
     {
         this.targetPosition = targetPosition;
         this.damage = damage;
+        this.sourceElements = attackerElements;
 
         initialized = true;
     }
@@ -79,6 +82,7 @@ public class Meteor : MonoBehaviour
 
             // Gây sát thương
             enemy.TakeDamage(damage);
+            ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
 
             Debug.Log(
                 $"Meteor hit {enemy.EnemyName} for {damage} damage!"

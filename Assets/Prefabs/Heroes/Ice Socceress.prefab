@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 240389600790192392}
   - component: {fileID: 4119082767859023814}
   - component: {fileID: 2992328605303391066}
+  - component: {fileID: 7710000000019000057}
   m_Layer: 0
   m_Name: Ice Socceress
   m_TagString: Untagged
@@ -122,6 +123,8 @@ MonoBehaviour:
   sortingOrder: 1
   iceScaleRange: {x: 2, y: 2.5}
   randomRotation: 15
+  basicAttackFreezeChance: 0.2
+  basicAttackFreezeDuration: 2
   skillRadius: 1
   skillDamage: 50
   freezeDuration: 3
@@ -513,3 +516,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3789723754412918792, guid: cc7f9fa7ed8d8854caa45484f3877242, type: 3}
   m_PrefabInstance: {fileID: 420691236668138093}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7710000000019000057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87912305344387621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []

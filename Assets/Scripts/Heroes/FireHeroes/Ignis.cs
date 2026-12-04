@@ -54,7 +54,7 @@ public class Ignis : FireHeroes
 
         if (arrow != null)
         {
-            arrow.Launch(targetPosition, 0.7f);
+            arrow.Launch(targetPosition, 0.7f, CalculateDamage(), Elements);
         }
         else
         {

@@ -4,6 +4,8 @@ public class Druid : SummonHeroes
 {
     private EntAI ent;
 
+    protected override bool MaintainPermanentSummonCount => true;
+
     protected override void Start()
     {
         base.Start();
@@ -23,7 +25,7 @@ public class Druid : SummonHeroes
             ent = summonedUnit.GetComponent<EntAI>();
         }
 
-        Debug.Log("Druid summoned Ent!");
+        Debug.Log($"Druid summoned {spawnedUnits.Count} Ent(s)!");
     }
 
     protected override bool CanUseSkill()

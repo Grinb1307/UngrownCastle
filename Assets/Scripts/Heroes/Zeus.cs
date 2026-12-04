@@ -1,8 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-public class Zeus : MonoBehaviour
+public class Zeus : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     private bool isAttacking = false;
 
     public Transform Hammer;
@@ -54,18 +60,27 @@ public class Zeus : MonoBehaviour
         Quaternion endSlashRot = Quaternion.Euler(isAttackingEulerAngles.x, isAttackingEulerAngles.y, HammerEndZ);
         Hammer.localRotation = startSlashRot;
 
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
+            : 1f;
+        float cdMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elements)
+            : 1f;
+        float effectiveHammerDuration = HammerDuration / Mathf.Max(0.1f, speedMult);
+        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult);
+
         // 2. Vung dao chém xuống mượt mà bằng Quaternion.Slerp
         float elapsed = 0f;
-        while (elapsed < HammerDuration)
+        while (elapsed < effectiveHammerDuration)
         {
             elapsed += Time.deltaTime;
-            Hammer.localRotation = Quaternion.Slerp(startSlashRot, endSlashRot, elapsed / HammerDuration);
+            Hammer.localRotation = Quaternion.Slerp(startSlashRot, endSlashRot, elapsed / effectiveHammerDuration);
             yield return null;
         }
         Hammer.localRotation = endSlashRot;
 
 
-        if(count_timer < 2f)
+        if (count_timer < 2f * cdMult && Skill != null)
         {
             ZeusSkill controller = Skill.GetComponent<ZeusSkill>();
             if (controller != null)
@@ -74,9 +89,9 @@ public class Zeus : MonoBehaviour
             }
             count_timer += Time.deltaTime;
         }
-        count_timer = 0f; 
+        count_timer = 0f;
         // Chờ một nhịp ngắn ở cuối đòn chém
-        yield return new WaitForSeconds(recoverDelay);
+        yield return new WaitForSeconds(effectiveRecoverDelay);
 
         // 3. Thu dao về lại vị trí nghỉ ban đầu (Ảnh 1)
         Hammer.localPosition = idleLocalPos;

@@ -1,8 +1,14 @@
 using UnityEngine;
 using System.Collections;
 
-public class LightningMage : MonoBehaviour
+public class LightningMage : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private bool isAttacking = false;
 
@@ -52,12 +58,18 @@ public class LightningMage : MonoBehaviour
         Quaternion endSlashRot = Quaternion.Euler(isAttackingEulerAngles.x, isAttackingEulerAngles.y, StickEndZ);
         Stick.localRotation = startSlashRot;
 
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
+            : 1f;
+        float effectiveStickDuration = StickDuration / Mathf.Max(0.1f, speedMult);
+        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult);
+
         // 2. Vung dao chém xuống mượt mà bằng Quaternion.Slerp
         float elapsed = 0f;
-        while (elapsed < StickDuration)
+        while (elapsed < effectiveStickDuration)
         {
             elapsed += Time.deltaTime;
-            Stick.localRotation = Quaternion.Slerp(startSlashRot, endSlashRot, elapsed / StickDuration);
+            Stick.localRotation = Quaternion.Slerp(startSlashRot, endSlashRot, elapsed / effectiveStickDuration);
             yield return null;
         }
         Stick.localRotation = endSlashRot;
@@ -73,7 +85,7 @@ public class LightningMage : MonoBehaviour
         }
 
         // Chờ một nhịp ngắn ở cuối đòn chém
-        yield return new WaitForSeconds(recoverDelay);
+        yield return new WaitForSeconds(effectiveRecoverDelay);
 
         // 3. Thu dao về lại vị trí nghỉ ban đầu (Ảnh 1)
         Stick.localPosition = idleLocalPos;

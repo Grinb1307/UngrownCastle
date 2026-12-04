@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class IceMage : IceHeroes
 {
@@ -22,8 +23,8 @@ public class IceMage : IceHeroes
     [Header("Skill Stats")]
     [SerializeField] private float skillRadius = 3f;
     [SerializeField] private float skillDamage = 30f;
-    [SerializeField] private float slowMultiplier = 0.5f;
-    [SerializeField] private float slowDuration = 3f;
+    [FormerlySerializedAs("slowDuration")]
+    [SerializeField] private float freezeDuration = 3f;
     [SerializeField] private float skillLifetime = 2f;
 
     [Header("Skill Targeting")]
@@ -146,12 +147,18 @@ public class IceMage : IceHeroes
 
         if (iceZone != null)
         {
+            float damageMult = ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.GetSkillDamageMultiplier(Elements)
+                : 1f;
+            float durationMult = ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
+                : 1f;
+
             iceZone.Initialize(
                 skillRadius,
-                skillDamage,
-                slowMultiplier,
-                slowDuration,
-                skillLifetime,
+                skillDamage * damageMult,
+                freezeDuration * durationMult,
+                skillLifetime * durationMult,
                 enemyLayer
             );
         }

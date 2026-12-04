@@ -7,17 +7,20 @@ public class Fireball : MonoBehaviour
     private Transform target;
     private float damage;
     private float speed;
+    private HeroElement sourceElements = HeroElement.Fire;
 
     private bool hasHit;
 
     public void Initialize(
         Transform target,
         float damage,
-        float speed)
+        float speed,
+        HeroElement attackerElements = HeroElement.Fire)
     {
         this.target = target;
         this.damage = damage;
         this.speed = speed;
+        this.sourceElements = attackerElements;
     }
 
     private void Update()
@@ -71,6 +74,7 @@ public class Fireball : MonoBehaviour
 
                 // Gây sát thương trực tiếp
                 enemy.TakeDamage(damage);
+                ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
 
                 Debug.Log(
                     $"Fireball hit {enemy.EnemyName} " +

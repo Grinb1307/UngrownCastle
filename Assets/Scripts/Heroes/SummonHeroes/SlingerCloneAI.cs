@@ -27,6 +27,7 @@ public class SlingerCloneAI : MonoBehaviour
     [SerializeField] private float sortingYOffset = -0.6f;
 
     private Enemy targetEnemy;
+    private HeroElement ownerElements = HeroElement.Summon | HeroElement.Poison;
     private float attackTimer;
     private float retargetTimer;
     private float remainingDuration;
@@ -39,12 +40,14 @@ public class SlingerCloneAI : MonoBehaviour
         LayerMask targetEnemyLayer,
         GameObject projectilePrefab,
         Sprite projectileSprite,
-        float lifeDuration)
+        float lifeDuration,
+        HeroElement sourceElements = HeroElement.Summon | HeroElement.Poison)
     {
         damage = Mathf.Max(0f, cloneDamage);
         attackSpeed = Mathf.Max(0.1f, cloneAttackSpeed);
         attackRange = Mathf.Max(0.5f, cloneAttackRange);
         enemyLayer = targetEnemyLayer;
+        ownerElements = sourceElements;
 
         if (projectilePrefab != null)
         {
@@ -142,9 +145,14 @@ public class SlingerCloneAI : MonoBehaviour
         if (attackSpeed <= 0f)
             return;
 
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(ownerElements)
+            : 1f;
+        float effectiveAttackSpeed = attackSpeed * speedMult;
+
         attackTimer += Time.deltaTime;
 
-        if (attackTimer >= 1f / attackSpeed)
+        if (attackTimer >= 1f / effectiveAttackSpeed)
         {
             ThrowSpear();
             attackTimer = 0f;
@@ -235,8 +243,17 @@ public class SlingerCloneAI : MonoBehaviour
         SpearProjectile spear = spearObj.GetComponent<SpearProjectile>();
         if (spear != null)
         {
+            float summonDmgMult = ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.GetSummonDamageMultiplier()
+                : 1f;
+
             spear.SetSprite(spearSprite);
-            spear.Initialize(targetEnemy.transform.position, damage);
+            spear.Initialize(
+                targetEnemy.transform.position,
+                damage * summonDmgMult,
+                0f,
+                ownerElements
+            );
         }
     }
 

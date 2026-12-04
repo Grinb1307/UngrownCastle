@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 7165794498228448387}
   - component: {fileID: 823931622230909202}
   - component: {fileID: 2119123902085036588}
+  - component: {fileID: 7710000000012000036}
   m_Layer: 0
   m_Name: Slinger
   m_TagString: Untagged
@@ -453,3 +454,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3789723754412918792, guid: cc7f9fa7ed8d8854caa45484f3877242, type: 3}
   m_PrefabInstance: {fileID: 6487094616139336002}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7710000000012000036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6494254161916259213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []

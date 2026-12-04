@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UngrownCastle.Enemies;
 
 public class SuccubusUltimate : MonoBehaviour
 {
@@ -14,15 +16,18 @@ public class SuccubusUltimate : MonoBehaviour
     public float heartDuration = 0.25f;  // Thời gian Heart bung to ra
     public float holdDuration = 0.5f;    // Thời gian giữ cả 2 hiển thị trước khi tắt hoàn toàn
     public float dropOffset = 1.0f;      // Khoảng cách thụt xuống bên dưới body để mọc lên
+    public float skillHitRadius = 8f;    // Phạm vi áp hiệu ứng độc khi kích hoạt Ultimate
 
     private Vector3 ultimateTargetPos;
     private Vector3 ultimateTargetScale;
     private Vector3 heartTargetScale;
     private float timer = 0f;
+    private IHeroElement ownerElement;
 
     void Awake()
     {
         Application.targetFrameRate = 60;
+        ownerElement = GetComponent<IHeroElement>();
         if (ultimateTransform == null) ultimateTransform = transform.Find("Ultimate");
         if (heartTransform == null) heartTransform = transform.Find("Heart");
         if (bodyTransform == null) bodyTransform = transform.Find("body");
@@ -43,8 +48,13 @@ public class SuccubusUltimate : MonoBehaviour
 
     void Update()
     {
+        HeroElement elem = ownerElement != null ? ownerElement.Elements : HeroElement.Poison;
+        float cdMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elem)
+            : 1f;
+
         timer += Time.deltaTime;
-        if (timer >= ultimateCooldown)
+        if (timer >= ultimateCooldown * cdMult)
         {
             timer = 0f;
             TriggerUltimateSequence();
@@ -54,7 +64,25 @@ public class SuccubusUltimate : MonoBehaviour
     void TriggerUltimateSequence()
     {
         StopAllCoroutines();
+        ApplyUltimateOnHit();
         StartCoroutine(RunUltimateAnimation());
+    }
+
+    private void ApplyUltimateOnHit()
+    {
+        HeroElement elem = ownerElement != null ? ownerElement.Elements : HeroElement.Poison;
+        Vector2 origin = ultimateTransform != null ? (Vector2)ultimateTransform.position : (Vector2)transform.position;
+        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, skillHitRadius);
+        HashSet<Enemy> affected = new HashSet<Enemy>();
+
+        foreach (Collider2D col in hits)
+        {
+            Enemy enemy = col.GetComponentInParent<Enemy>();
+            if (enemy == null || enemy.IsDead || !affected.Add(enemy))
+                continue;
+
+            ElementSynergyManager.NotifyEnemyHit(enemy, elem);
+        }
     }
 
     IEnumerator RunUltimateAnimation()

@@ -390,6 +390,7 @@ GameObject:
   - component: {fileID: 2158202386761592940}
   - component: {fileID: 6528657233429854357}
   - component: {fileID: 6658207033184436149}
+  - component: {fileID: 7710000000023000069}
   m_Layer: 0
   m_Name: Golem Master
   m_TagString: Untagged
@@ -1464,3 +1465,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3789723754412918792, guid: cc7f9fa7ed8d8854caa45484f3877242, type: 3}
   m_PrefabInstance: {fileID: 291506086754317175}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7710000000023000069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2978414117978967099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []

@@ -2,6 +2,13 @@ using UnityEngine;
 
 public class Angel : SummonHeroes
 {
+    protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Lightning;
+
+    public Angel()
+    {
+        elements = HeroElement.Summon | HeroElement.Lightning;
+    }
+
     [Header("Angel Skill - Summon Clones")]
     [SerializeField] private int cloneCount = 5;
     [SerializeField] private float cloneDamageMultiplier = 1.5f;
@@ -35,8 +42,9 @@ public class Angel : SummonHeroes
         }
 
         Vector3 spawnOrigin = GetAngelSpawnOrigin();
-        int count = Mathf.Max(1, cloneCount);
+        int count = GetSummonCount(cloneCount);
         float cloneDamage = damage * cloneDamageMultiplier;
+        float effectiveDuration = GetSummonDuration(cloneDuration);
         Vector3 angelScale = transform.lossyScale;
         float scaleRatio = Mathf.Max(0.05f, cloneScaleMultiplier);
 
@@ -68,11 +76,12 @@ public class Angel : SummonHeroes
             if (cloneAI != null)
             {
                 float approachOffsetY = normalizedIndex * 0.14f;
-                cloneAI.Initialize(cloneDamage, cloneDuration, enemyLayer, approachOffsetY);
+                cloneAI.Initialize(cloneDamage, effectiveDuration, enemyLayer, approachOffsetY);
+                cloneAI.SetOwnerCombatInfo(Elements, critChance, critMultiplier);
             }
         }
 
-        Debug.Log($"Angel summoned {count} Angel clones! Damage: {cloneDamage}, Duration: {cloneDuration}s");
+        Debug.Log($"Angel summoned {count} Angel clones! Damage: {cloneDamage}, Duration: {effectiveDuration:F1}s");
     }
 
     // Ưu tiên vị trí hiển thị thực tế của Angel (tránh lệch khi child sprite có offset so với root)

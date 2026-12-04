@@ -24,11 +24,18 @@ public class EntAI : SummonedUnitAI
 
     protected override void DealAttackDamage(Enemy target)
     {
-        float finalDamage = empowered
+        float baseDamage = empowered
             ? damage * empoweredDamageMultiplier
             : damage;
 
+        float finalDamage = ComputeFinalAttackDamage(baseDamage);
         target.TakeDamage(finalDamage);
+
+        if (ownerElements != HeroElement.None)
+        {
+            ElementSynergyManager.NotifyEnemyHit(target, ownerElements);
+        }
+
         empowered = false;
     }
 

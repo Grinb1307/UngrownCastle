@@ -22,10 +22,17 @@ public class IceSocceress : IceHeroes
 
     [SerializeField] private float randomRotation = 15f;
 
+    [Header("Basic Attack Freeze")]
+    [SerializeField, Range(0f, 1f)] private float basicAttackFreezeChance = 0.2f;
+    [SerializeField] private float basicAttackFreezeDuration = 2f;
+
     [Header("Skill Stats")]
     [SerializeField] private float skillRadius = 3f;
     [SerializeField] private float skillDamage = 30f;
     [SerializeField] private float freezeDuration = 3f;
+
+    protected override float BasicAttackFreezeChance => basicAttackFreezeChance;
+    protected override float BasicAttackFreezeDuration => basicAttackFreezeDuration;
 
     [Header("Skill Targeting")]
     [SerializeField] private GameObject targetingCircleObject;
@@ -147,6 +154,16 @@ public class IceSocceress : IceHeroes
         // Tránh gây sát thương nhiều lần cho Enemy có nhiều Collider
         HashSet<Enemy> affectedEnemies = new HashSet<Enemy>();
 
+        float damageMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetSkillDamageMultiplier(Elements)
+            : 1f;
+        float durationMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
+            : 1f;
+
+        float finalSkillDamage = skillDamage * damageMult;
+        float finalFreezeDuration = freezeDuration * durationMult;
+
         foreach (Collider2D hit in hits)
         {
             Enemy enemy = hit.GetComponentInParent<Enemy>();
@@ -159,8 +176,8 @@ public class IceSocceress : IceHeroes
 
             affectedEnemies.Add(enemy);
 
-            enemy.TakeDamage(skillDamage);
-            enemy.Freeze(freezeDuration);
+            enemy.TakeDamage(finalSkillDamage);
+            enemy.Freeze(finalFreezeDuration);
         }
 
         Debug.Log($"Mưa Băng trúng {affectedEnemies.Count} Enemy!");
@@ -169,7 +186,10 @@ public class IceSocceress : IceHeroes
     // Tạo các sprite băng rơi từ trên trời
     private IEnumerator SpawnIceRain(Vector2 center)
     {
-        float delay = rainDuration / Mathf.Max(rainDropCount, 1);
+        float durationMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
+            : 1f;
+        float delay = (rainDuration * durationMult) / Mathf.Max(rainDropCount, 1);
 
         for (int i = 0; i < rainDropCount; i++)
         {

@@ -480,6 +480,7 @@ GameObject:
   - component: {fileID: 2849255520177782345}
   - component: {fileID: 7376173789683118690}
   - component: {fileID: 6112577302694164046}
+  - component: {fileID: 7710000000021000063}
   m_Layer: 0
   m_Name: Druid
   m_TagString: Untagged
@@ -643,3 +644,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1686961504525233233, guid: c09d38f74bb4a9b4a83781d0df61ef74, type: 3}
   m_PrefabInstance: {fileID: 505145620012149590}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7710000000021000063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7104080318104678357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []

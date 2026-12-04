@@ -28,18 +28,26 @@ public class TinyGiant : SummonHeroes
     {
         base.Summon();
 
-        if (summonedUnit == null)
+        if (spawnedUnits.Count == 0)
             return;
 
-        giant = summonedUnit.GetComponent<GiantAI>();
-
         float giantDamage = damage * giantDamageMultiplier;
+        float effectiveDuration = GetSummonDuration(giantDuration);
 
-        if (giant != null)
+        foreach (GameObject unit in spawnedUnits)
         {
-            giant.Initialize(giantDamage, giantDuration);
+            if (unit == null)
+                continue;
+
+            GiantAI unitGiant = unit.GetComponent<GiantAI>();
+            if (unitGiant != null)
+            {
+                giant = unitGiant;
+                unitGiant.Initialize(giantDamage, effectiveDuration);
+                unitGiant.SetOwnerCombatInfo(Elements, critChance, critMultiplier);
+            }
         }
 
-        Debug.Log($"Tiny Giant summoned Giant! Damage: {giantDamage}, Duration: {giantDuration}s");
+        Debug.Log($"Tiny Giant summoned {spawnedUnits.Count} Giant(s)! Damage: {giantDamage}, Duration: {effectiveDuration:F1}s");
     }
 }
