@@ -1,25 +1,41 @@
-using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UngrownCastle.Enemies;
+
 public class ZeusSkill : MonoBehaviour
 {
-
     [Header("Cài đặt hiệu ứng")]
     public float duration = 0.2f;      // Thời gian hoàn thành hiệu ứng sét đánh (giây)
     public float hideDelay = 0.3f;     // Thời gian lưu lại trên màn hình trước khi tắt
+    public float boltYOffset = 0f;     // Độ lệch Y bổ sung nếu muốn tinh chỉnh thêm
 
     private Transform[] childTransforms;
     private Vector3[] targetLocalPositions; // Lưu vị trí gốc của các con
-    private Vector3[] targetScales;        // Lưu kích thước gốc của các con
+    private Vector3[] targetScales;         // Lưu kích thước gốc của các con
+    private Vector3[] animStartLocalPositions;
+    private Vector3[] animEndLocalPositions;
+    private float[] animEndScaleY;
 
     private float timer = 0f;
     private bool isAnimating = false;
 
     void Awake()
     {
+        EnsureInitialized();
+    }
+
+    private void EnsureInitialized()
+    {
+        if (childTransforms != null) return;
+
         int childCount = transform.childCount;
         childTransforms = new Transform[childCount];
         targetLocalPositions = new Vector3[childCount];
         targetScales = new Vector3[childCount];
+        animStartLocalPositions = new Vector3[childCount];
+        animEndLocalPositions = new Vector3[childCount];
+        animEndScaleY = new float[childCount];
 
         for (int i = 0; i < childCount; i++)
         {
@@ -27,79 +43,163 @@ public class ZeusSkill : MonoBehaviour
             childTransforms[i] = child;
             targetLocalPositions[i] = child.localPosition;
             targetScales[i] = child.localScale;
+            animEndLocalPositions[i] = targetLocalPositions[i];
+            animStartLocalPositions[i] = targetLocalPositions[i] + new Vector3(0f, targetScales[i].y, 0f);
+            animEndScaleY[i] = targetScales[i].y;
         }
+    }
+
+    private Vector2 GetColliderCenter(Transform target)
+    {
+        if (target == null) return Vector2.zero;
+
+        Collider2D col = target.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
+        {
+            return col.bounds.center;
+        }
+        return target.position;
     }
 
     public void TriggerSkill()
     {
-        // Dừng coroutine ẩn trước đó nếu có
         StopAllCoroutines();
-
-        // Bật GameObject cha lên
         gameObject.SetActive(true);
+        EnsureInitialized();
+
+        if (childTransforms == null || childTransforms.Length == 0) return;
 
         for (int i = 0; i < childTransforms.Length; i++)
         {
             if (childTransforms[i] == null) continue;
 
-            // Bật từng con lên
             childTransforms[i].gameObject.SetActive(true);
 
-            // THIẾT LẬP TRẠNG THÁI BAN ĐẦU (Biến mất / Lệch lên trên)
-            // Dịch vị trí Y ban đầu cao hơn vị trí gốc một đoạn bằng đúng chiều cao của nó (hoặc tùy chỉnh hệ số)
-            Vector3 startPos = targetLocalPositions[i];
-            startPos.y += targetScales[i].y; // Đẩy điểm xuất phát dịch lên trên theo chiều cao tia sét
-            childTransforms[i].localPosition = startPos;
+            Vector3 endPos = targetLocalPositions[i];
+            Vector3 startPos = endPos + new Vector3(0f, targetScales[i].y, 0f);
 
-            // Scale Y ban đầu bằng 0 (chưa xuất hiện)
+            animEndLocalPositions[i] = endPos;
+            animStartLocalPositions[i] = startPos;
+            animEndScaleY[i] = targetScales[i].y;
+
+            childTransforms[i].localPosition = startPos;
             childTransforms[i].localScale = new Vector3(targetScales[i].x, 0f, targetScales[i].z);
         }
 
-        // Bắt đầu chạy hiệu ứng
+        timer = 0f;
+        isAnimating = true;
+    }
+
+    public void TriggerSkillOnTargets(List<Transform> targets)
+    {
+        StopAllCoroutines();
+        gameObject.SetActive(true);
+        EnsureInitialized();
+
+        if (childTransforms == null || childTransforms.Length == 0) return;
+
+        // Lọc trùng để mỗi Enemy còn sống chỉ nhận tối đa 1 tia sét
+        List<Transform> uniqueTargets = new List<Transform>();
+        HashSet<Enemy> seenEnemies = new HashSet<Enemy>();
+        HashSet<Transform> seenTransforms = new HashSet<Transform>();
+
+        if (targets != null)
+        {
+            foreach (Transform t in targets)
+            {
+                if (t == null) continue;
+                Enemy enemy = t.GetComponentInParent<Enemy>();
+                if (enemy != null)
+                {
+                    if (enemy.IsDead || seenEnemies.Contains(enemy)) continue;
+                    seenEnemies.Add(enemy);
+                    uniqueTargets.Add(enemy.transform);
+                }
+                else
+                {
+                    if (seenTransforms.Contains(t)) continue;
+                    seenTransforms.Add(t);
+                    uniqueTargets.Add(t);
+                }
+            }
+        }
+
+        Camera cam = Camera.main;
+        float parentLossyY = Mathf.Abs(transform.lossyScale.y);
+        if (parentLossyY < 0.0001f) parentLossyY = 1f;
+
+        for (int i = 0; i < childTransforms.Length; i++)
+        {
+            if (childTransforms[i] == null) continue;
+
+            if (i < uniqueTargets.Count && uniqueTargets[i] != null)
+            {
+                childTransforms[i].gameObject.SetActive(true);
+
+                Vector2 colliderCenter = GetColliderCenter(uniqueTargets[i]);
+
+                float skyTopY = (cam != null && cam.orthographic)
+                    ? cam.transform.position.y + cam.orthographicSize + 0.5f
+                    : colliderCenter.y + 6f;
+
+                float desiredWorldHeight = Mathf.Max(skyTopY - (colliderCenter.y + boltYOffset), 1.5f);
+
+                SpriteRenderer sr = childTransforms[i].GetComponent<SpriteRenderer>();
+                float spriteHeight = (sr != null && sr.sprite != null) ? sr.sprite.bounds.size.y : 1f;
+                float finalScaleY = desiredWorldHeight / Mathf.Max(spriteHeight * parentLossyY, 0.001f);
+                animEndScaleY[i] = finalScaleY;
+
+                // Giữ đầu trên của tia sét cố định trên trời và kéo thẳng xuống tâm Collider của Enemy
+                Vector3 worldStart = new Vector3(colliderCenter.x, skyTopY, 0f);
+                Vector3 worldEnd = new Vector3(colliderCenter.x, skyTopY - desiredWorldHeight * 0.5f, 0f);
+
+                animStartLocalPositions[i] = transform.InverseTransformPoint(worldStart);
+                animEndLocalPositions[i] = transform.InverseTransformPoint(worldEnd);
+
+                childTransforms[i].rotation = Quaternion.identity;
+                childTransforms[i].localPosition = animStartLocalPositions[i];
+                childTransforms[i].localScale = new Vector3(targetScales[i].x, 0f, targetScales[i].z);
+            }
+            else
+            {
+                childTransforms[i].gameObject.SetActive(false);
+            }
+        }
+
         timer = 0f;
         isAnimating = true;
     }
 
     void Update()
     {
-        if (!isAnimating) return;
+        if (!isAnimating || childTransforms == null) return;
 
         timer += Time.deltaTime;
-        float progress = Mathf.Clamp01(timer / duration); // Chạy từ 0 đến 1
+        float progress = Mathf.Clamp01(timer / Mathf.Max(duration, 0.001f));
 
-        // Nội suy đồng loạt vị trí và kích thước của các tia sét con
         for (int i = 0; i < childTransforms.Length; i++)
         {
-            if (childTransforms[i] == null) continue;
+            if (childTransforms[i] == null || !childTransforms[i].gameObject.activeSelf) continue;
 
-            // 1. Tính toán vị trí xuất phát lệch lên trên so với vị trí đích
-            Vector3 startPos = targetLocalPositions[i];
-            startPos.y += targetScales[i].y;
+            childTransforms[i].localPosition = Vector3.Lerp(animStartLocalPositions[i], animEndLocalPositions[i], progress);
 
-            // Dịch chuyển vị trí từ trên xuống vị trí đích gốc
-            childTransforms[i].localPosition = Vector3.Lerp(startPos, targetLocalPositions[i], progress);
-
-            // 2. Kéo dài kích thước Y từ 0 lên kích thước gốc để hiện toàn bộ
-            float currentY = Mathf.Lerp(0f, targetScales[i].y, progress);
+            float currentY = Mathf.Lerp(0f, animEndScaleY[i], progress);
             childTransforms[i].localScale = new Vector3(targetScales[i].x, currentY, targetScales[i].z);
         }
 
-        // Khi hiệu ứng chạy xong
         if (progress >= 1f)
         {
             isAnimating = false;
 
-            // Đảm bảo các con khớp chính xác 100% vị trí và scale gốc
             for (int i = 0; i < childTransforms.Length; i++)
             {
-                if (childTransforms[i] != null)
+                if (childTransforms[i] != null && childTransforms[i].gameObject.activeSelf)
                 {
-                    childTransforms[i].localPosition = targetLocalPositions[i];
-                    childTransforms[i].localScale = targetScales[i];
+                    childTransforms[i].localPosition = animEndLocalPositions[i];
+                    childTransforms[i].localScale = new Vector3(targetScales[i].x, animEndScaleY[i], targetScales[i].z);
                 }
             }
 
-            // Chờ một chút rồi ẩn đi để tái sử dụng hoặc dùng Destroy(gameObject) nếu muốn xóa luôn
             StartCoroutine(HideAfterDelay());
         }
     }
@@ -108,9 +208,12 @@ public class ZeusSkill : MonoBehaviour
     {
         yield return new WaitForSeconds(hideDelay);
 
-        foreach (Transform child in childTransforms)
+        if (childTransforms != null)
         {
-            if (child != null) child.gameObject.SetActive(false);
+            foreach (Transform child in childTransforms)
+            {
+                if (child != null) child.gameObject.SetActive(false);
+            }
         }
         gameObject.SetActive(false);
     }

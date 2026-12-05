@@ -58,6 +58,7 @@ namespace UngrownCastle.Enemies
         private Vector3 initialScale;
 
         private bool isAttacking = false;
+        private bool isIdle = false;
         private bool isDead = false;
         private float walkTimer = 0f;
         private Coroutine attackSwingCoroutine;
@@ -88,7 +89,7 @@ namespace UngrownCastle.Enemies
 
             walkTimer += Time.deltaTime;
 
-            if (!isAttacking)
+            if (!isAttacking && !isIdle)
             {
                 switch (style)
                 {
@@ -203,18 +204,32 @@ namespace UngrownCastle.Enemies
             }
         }
 
+        private void ResetToRestPose()
+        {
+            bodyTransform.localPosition = initialBodyPos;
+            bodyTransform.localRotation = Quaternion.identity;
+            bodyTransform.localScale = initialScale;
+            if (leftLegTransform != null) leftLegTransform.localRotation = initialLeftLegRot;
+            if (rightLegTransform != null) rightLegTransform.localRotation = initialRightLegRot;
+            if (leftArmTransform != null) leftArmTransform.localRotation = initialLeftArmRot;
+            if (rightArmTransform != null) rightArmTransform.localRotation = initialRightArmRot;
+        }
+
         public void SetAttacking(bool attacking)
         {
             isAttacking = attacking;
             if (!attacking)
             {
-                bodyTransform.localPosition = initialBodyPos;
-                bodyTransform.localRotation = Quaternion.identity;
-                bodyTransform.localScale = initialScale;
-                if (leftLegTransform != null) leftLegTransform.localRotation = initialLeftLegRot;
-                if (rightLegTransform != null) rightLegTransform.localRotation = initialRightLegRot;
-                if (leftArmTransform != null) leftArmTransform.localRotation = initialLeftArmRot;
-                if (rightArmTransform != null) rightArmTransform.localRotation = initialRightArmRot;
+                ResetToRestPose();
+            }
+        }
+
+        public void SetIdle(bool idle)
+        {
+            isIdle = idle;
+            if (idle && !isDead)
+            {
+                ResetToRestPose();
             }
         }
 

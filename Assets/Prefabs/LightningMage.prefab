@@ -717,19 +717,16 @@ MonoBehaviour:
   StickEndZ: -100
   StickDuration: 0.15
   recoverDelay: 0.1
---- !u!114 &7710000000001000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8604906395294358948}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  bobHeight: 0.03
-  bobSpeed: 4.5
-  bodyParts: []
-  anchoredLegs: []
+  attackRange: 8
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  attackInterval: 1.5
+  attackDamage: 15
+  skillDamage: 40
+  skillRadius: 3
+  cooldownTime: 6
+  ultimateSkill: {fileID: 0}
+  lightningBoltPrefab: {fileID: 100001, guid: a7b9c4d2e8f14a56b3c2d1e0f9a8b7c6, type: 3}
+  targetingCirclePrefab: {fileID: 100001, guid: b8c9d0e1f2a34b56c7d8e9f0a1b2c3d4, type: 3}
+  targetingCircleObject: {fileID: 0}
