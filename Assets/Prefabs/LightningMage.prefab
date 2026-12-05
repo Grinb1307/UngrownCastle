@@ -659,6 +659,7 @@ MonoBehaviour:
   start: 0
   SpawnPoint: {fileID: 8598007973426335820}
   diagonalDirection: {x: 1, y: -1}
+  rotationOffset: 0
 --- !u!1 &8604906395294358948
 GameObject:
   m_ObjectHideFlags: 0
@@ -669,7 +670,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1163280160735629214}
   - component: {fileID: 8414984032781790897}
-  - component: {fileID: 7710000000001000003}
   m_Layer: 0
   m_Name: LightningMage
   m_TagString: Untagged
@@ -712,6 +712,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2933fc10019ff0c4ca95cb398556950f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  elements: 4
   Stick: {fileID: 1395808756028344827}
   LightningBall: {fileID: 5995489544963210959}
   StickEndZ: -100
@@ -720,7 +721,7 @@ MonoBehaviour:
   attackRange: 8
   enemyLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
   attackInterval: 1.5
   attackDamage: 15
   skillDamage: 40
@@ -730,3 +731,7 @@ MonoBehaviour:
   lightningBoltPrefab: {fileID: 100001, guid: a7b9c4d2e8f14a56b3c2d1e0f9a8b7c6, type: 3}
   targetingCirclePrefab: {fileID: 100001, guid: b8c9d0e1f2a34b56c7d8e9f0a1b2c3d4, type: 3}
   targetingCircleObject: {fileID: 0}
+  targetingCircleScaleMultiplier: 0.7
+  dimAlpha: 0.65
+  dimFadeOutDuration: 0.25
+  dimSortingOrder: 9
