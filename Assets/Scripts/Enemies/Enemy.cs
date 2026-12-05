@@ -43,6 +43,20 @@ namespace UngrownCastle.Enemies
         private GameObject charmHeartInstance;
         private const float charmHeartYOffset = 0.35f;
 
+        [Header("Frog Polymorph")]
+        private bool isFrog;
+        private Coroutine frogCoroutine;
+        private GameObject frogVisualRoot;
+        private bool[] savedRendererStates;
+        private float frogHopOriginX;
+        private float frogBaseY;
+        private float frogHopDir = 1f;
+        private float frogHopTimer = 0f;
+        private const float frogHopRange = 1.2f;
+        private const float frogHopSpeed = 1.6f;
+        private const float frogHopArcHeight = 0.45f;
+        private const float frogHopFrequency = 6f;
+
         private bool isFrozen;
         private bool isFlashing;
 
@@ -70,6 +84,7 @@ namespace UngrownCastle.Enemies
         public bool IsDead => state == EnemyState.Dead;
         public bool IsFlying => isFlying;
         public bool IsCharmed => isCharmed;
+        public bool IsFrog => isFrog;
         public bool IsTrainingDummy => isTrainingDummy;
         [Header("Training Dummy")]
         [SerializeField] private bool isTrainingDummy = false;
@@ -168,6 +183,12 @@ namespace UngrownCastle.Enemies
             if (state == EnemyState.Dead || isTrainingDummy || isFrozen)
                 return;
 
+            if (isFrog)
+            {
+                UpdateFrogBehavior();
+                return;
+            }
+
             if (isCharmed)
             {
                 UpdateCharmedBehavior();
@@ -258,6 +279,7 @@ namespace UngrownCastle.Enemies
         private void Die()
         {
             ClearCharm();
+            ClearFrogTransform();
             state = EnemyState.Dead;
 
             if (enemyCollider != null)
@@ -522,12 +544,164 @@ namespace UngrownCastle.Enemies
             return new Vector3(transform.position.x, transform.position.y + 0.8f + charmHeartYOffset, 0f);
         }
 
+        public void ApplyFrogTransform(float duration, Transform frogTemplate)
+        {
+            if (state == EnemyState.Dead || isTrainingDummy)
+                return;
+
+            if (isCharmed)
+                ClearCharm();
+
+            if (frogCoroutine != null)
+                StopCoroutine(frogCoroutine);
+
+            if (!isFrog)
+            {
+                if (renderersToFlash != null && renderersToFlash.Length > 0)
+                {
+                    savedRendererStates = new bool[renderersToFlash.Length];
+                    for (int i = 0; i < renderersToFlash.Length; i++)
+                    {
+                        if (renderersToFlash[i] != null)
+                        {
+                            savedRendererStates[i] = renderersToFlash[i].enabled;
+                            renderersToFlash[i].enabled = false;
+                        }
+                    }
+                }
+
+                if (walkAnimation != null)
+                {
+                    walkAnimation.SetAttacking(false);
+                    walkAnimation.SetIdle(true);
+                }
+
+                frogHopOriginX = transform.position.x;
+                frogBaseY = transform.position.y;
+                frogHopDir = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+                frogHopTimer = 0f;
+
+                if (frogVisualRoot == null)
+                {
+                    frogVisualRoot = new GameObject($"{name}_FrogVisual");
+                    frogVisualRoot.transform.position = new Vector3(transform.position.x, frogBaseY, transform.position.z);
+
+                    if (frogTemplate != null)
+                    {
+                        SpriteRenderer templateSr = frogTemplate.GetComponent<SpriteRenderer>();
+                        if (templateSr != null)
+                        {
+                            GameObject spriteChild = new GameObject("FrogSprite");
+                            spriteChild.transform.SetParent(frogVisualRoot.transform, false);
+                            spriteChild.transform.localPosition = Vector3.zero;
+                            spriteChild.transform.localRotation = frogTemplate.localRotation;
+                            spriteChild.transform.localScale = frogTemplate.localScale;
+
+                            SpriteRenderer sr = spriteChild.AddComponent<SpriteRenderer>();
+                            sr.sprite = templateSr.sprite;
+                            sr.sharedMaterial = templateSr.sharedMaterial;
+                            sr.color = templateSr.color;
+                            sr.flipX = templateSr.flipX;
+                            sr.flipY = templateSr.flipY;
+                            sr.sortingLayerID = templateSr.sortingLayerID;
+                            sr.sortingOrder = Mathf.Max(templateSr.sortingOrder, 10);
+                        }
+                    }
+                }
+            }
+
+            frogCoroutine = StartCoroutine(FrogTransformRoutine(duration));
+        }
+
+        private IEnumerator FrogTransformRoutine(float duration)
+        {
+            isFrog = true;
+            yield return new WaitForSeconds(duration);
+            ClearFrogTransform();
+        }
+
+        private void UpdateFrogBehavior()
+        {
+            frogHopTimer += Time.deltaTime;
+
+            float newX = transform.position.x + frogHopDir * frogHopSpeed * slowMultiplier * Time.deltaTime;
+            if (newX >= frogHopOriginX + frogHopRange)
+            {
+                newX = frogHopOriginX + frogHopRange;
+                frogHopDir = -1f;
+            }
+            else if (newX <= frogHopOriginX - frogHopRange)
+            {
+                newX = frogHopOriginX - frogHopRange;
+                frogHopDir = 1f;
+            }
+
+            transform.position = new Vector3(newX, frogBaseY, transform.position.z);
+
+            if (frogVisualRoot != null)
+            {
+                float hopY = Mathf.Abs(Mathf.Sin(frogHopTimer * frogHopFrequency)) * frogHopArcHeight;
+                frogVisualRoot.transform.position = new Vector3(newX, frogBaseY + hopY, transform.position.z);
+                frogVisualRoot.transform.localScale = new Vector3(frogHopDir >= 0f ? 1f : -1f, 1f, 1f);
+            }
+        }
+
+        private void ClearFrogTransform()
+        {
+            bool wasFrog = isFrog;
+
+            if (frogCoroutine != null)
+            {
+                StopCoroutine(frogCoroutine);
+                frogCoroutine = null;
+            }
+
+            isFrog = false;
+
+            if (frogVisualRoot != null)
+            {
+                Destroy(frogVisualRoot);
+                frogVisualRoot = null;
+            }
+
+            if (!wasFrog)
+                return;
+
+            if (renderersToFlash != null && savedRendererStates != null)
+            {
+                int count = Mathf.Min(renderersToFlash.Length, savedRendererStates.Length);
+                for (int i = 0; i < count; i++)
+                {
+                    if (renderersToFlash[i] != null)
+                    {
+                        renderersToFlash[i].enabled = savedRendererStates[i];
+                    }
+                }
+                UpdateEnemyColor();
+            }
+            savedRendererStates = null;
+
+            transform.position = new Vector3(transform.position.x, frogBaseY, transform.position.z);
+
+            if (walkAnimation != null)
+            {
+                walkAnimation.SetIdle(false);
+                walkAnimation.SetAttacking(false);
+            }
+        }
+
         private void OnDestroy()
         {
             if (charmHeartInstance != null)
             {
                 Destroy(charmHeartInstance);
                 charmHeartInstance = null;
+            }
+
+            if (frogVisualRoot != null)
+            {
+                Destroy(frogVisualRoot);
+                frogVisualRoot = null;
             }
         }
 

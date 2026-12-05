@@ -286,13 +286,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4467565061955647254}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.7117185, w: 0.7024649}
-  m_LocalPosition: {x: -0.243, y: 0.244, z: -0.025948687}
-  m_LocalScale: {x: 1.1768, y: 0.9558, z: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.03, y: 0.15, z: -0.025948687}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3323806414808552466}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90.75}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1477981363221756665
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -336,7 +336,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 4
   m_Sprite: {fileID: -931282313, guid: d208924b6a911a142846fadc82cd2ff7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -461,7 +461,7 @@ Transform:
   m_GameObject: {fileID: 8666304645566425324}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.7474935, y: 3.3016613, z: -0.025948687}
+  m_LocalPosition: {x: 1.82, y: 0.72, z: -0.025948687}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -554,8 +554,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3882631900212565774}
-  - {fileID: 4554236788589793759}
   - {fileID: 2873309015176216676}
+  - {fileID: 4554236788589793759}
   - {fileID: 3324674168470062698}
   - {fileID: 4560700645849859917}
   - {fileID: 24195994923355583}
@@ -619,17 +619,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 683c17439f2092043afbfac755ececed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  knifeTransform: {fileID: 0}
+  knifeTransform: {fileID: 4554236788589793759}
   attackRange: 8
   enemyLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
+  idleLocalPos: {x: -0.03, y: 0.15, z: -0.025948687}
+  idleEulerAngles: {x: 0, y: 0, z: 0}
+  readyAttackLocalPos: {x: -0.2377, y: 0.2817, z: -0.025948687}
+  readyAttackEulerAngles: {x: 0, y: 0, z: 90}
+  AttackPos: {x: -0.08, y: 0.2, z: -0.025948687}
+  slashEndZ: 41.67
+  slashDuration: 0.15
+  recoverDelay: 0.1
   attackDamage: 12
   attackInterval: 1.2
   critChance: 0.3
   critMultiplier: 2
-  slashDuration: 0.15
-  slashAngle: -90
   cooldownTime: 6
   skillDamageMultiplier: 3
   skillRadius: 2.5
+  knifeProjectilePrefab: {fileID: 8666304645566425324}
+  knifeHorizontalSpeed: 8

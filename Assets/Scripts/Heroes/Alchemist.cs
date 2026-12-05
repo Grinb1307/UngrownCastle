@@ -8,6 +8,7 @@ public class Alchemist : MonoBehaviour
     [Header("Tham chiếu các Object con")]
     public Transform firstExplosion;   // Kéo object 'FirstExplosion' vào đây
     public Transform secondExplosion;  // Kéo object 'SecondExplosion' vào đây
+    public Transform frogTemplate;     // Kéo object 'frog' vào đây
 
     [Header("Cài đặt vị trí xuất hiện")]
     public float spawnOffsetX = 2.0f;  // Khoảng cách theo chiều ngang so với Alchemist
@@ -18,12 +19,16 @@ public class Alchemist : MonoBehaviour
     public float holdDuration = 0.5f;    // Thời gian giữ vụ nổ hiển thị
     public float delayBetween = 0.15f;   // Độ trễ giữa 2 vụ nổ
     public float cooldownTime = 6f;      // Thời gian hồi chiêu (6 giây)
+    [SerializeField] private float explosionBottomYOffset = 0f; // Độ lệch Y so với đáy dưới collider Enemy
+    [SerializeField] private float explosionRiseHeight = 0.35f; // Quãng đường trồi lên từ đáy dưới collider
 
     [Header("Target & Damage")]
     [SerializeField] protected float attackRange = 10f;
     [SerializeField] protected LayerMask enemyLayer;
-    [SerializeField] private float explosionDamage = 30f;
-    [SerializeField] private float explosionRadius = 2.0f;
+
+    [Header("Ultimate Frog Transform")]
+    [SerializeField] private int frogTargetCount = 2;
+    [SerializeField] private float frogDuration = 15f;
 
     protected Transform target;
     private float targetTimer;
@@ -33,23 +38,34 @@ public class Alchemist : MonoBehaviour
 
     private bool isReadyToUse = true;    // Mặc định ban đầu vừa vào game là bấm xài được luôn
     private bool isExecuting = false;
+    private Collider2D selfCollider;
 
     void Awake()
     {
         Application.targetFrameRate = 60;
         if (firstExplosion == null) firstExplosion = transform.Find("FirstExplosion");
         if (secondExplosion == null) secondExplosion = transform.Find("SecondExplosion");
+        if (frogTemplate == null) frogTemplate = transform.Find("frog");
 
         if (firstExplosion != null)
         {
             firstTargetScale = firstExplosion.localScale;
+            SpriteRenderer sr = firstExplosion.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.sortingOrder = Mathf.Max(sr.sortingOrder, 15);
             firstExplosion.gameObject.SetActive(false);
         }
 
         if (secondExplosion != null)
         {
             secondTargetScale = secondExplosion.localScale;
+            SpriteRenderer sr = secondExplosion.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.sortingOrder = Mathf.Max(sr.sortingOrder, 15);
             secondExplosion.gameObject.SetActive(false);
+        }
+
+        if (frogTemplate != null)
+        {
+            frogTemplate.gameObject.SetActive(false);
         }
 
         if (enemyLayer.value == 0)
@@ -59,6 +75,7 @@ public class Alchemist : MonoBehaviour
         }
 
         EnsureBoxCollider2D();
+        selfCollider = GetComponent<Collider2D>();
     }
 
     private void EnsureBoxCollider2D()
@@ -89,6 +106,16 @@ public class Alchemist : MonoBehaviour
     void Update()
     {
         FindTarget();
+
+        if (isReadyToUse && !isExecuting && Input.GetMouseButtonDown(0) && Camera.main != null)
+        {
+            if (selfCollider == null) selfCollider = GetComponent<Collider2D>();
+            Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            if (selfCollider != null && selfCollider.OverlapPoint(worldPos))
+            {
+                TriggerUltimate();
+            }
+        }
     }
 
     // ==========================================
@@ -96,11 +123,18 @@ public class Alchemist : MonoBehaviour
     // ==========================================
     void OnMouseDown()
     {
-        Debug.Log("Oke");
+        TriggerUltimate();
+    }
+
+    private void TriggerUltimate()
+    {
         // Nếu skill chưa hồi xong (đang cooldown) hoặc đang chạy hiệu ứng thì không làm gì cả
         if (!isReadyToUse || isExecuting) return;
 
-        StartCoroutine(TriggerExplosionUltimateSequence());
+        isReadyToUse = false; // Đánh dấu là skill đang trong trạng thái chờ hồi chiêu
+        isExecuting = true;
+        StartCoroutine(CooldownRoutine());
+        StartCoroutine(TriggerFrogUltimateSequence());
     }
 
     protected void FindTarget()
@@ -145,76 +179,113 @@ public class Alchemist : MonoBehaviour
         target = nearest;
     }
 
-    private void DealAreaDamage(Vector2 center, float radius, float dmg)
+    private Vector3 GetEnemyBottomPosition(Enemy enemy)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(center, radius, enemyLayer);
-        HashSet<Enemy> affectedEnemies = new HashSet<Enemy>();
-        foreach (Collider2D hit in hits)
+        if (enemy == null) return Vector3.zero;
+
+        Collider2D col = enemy.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
         {
-            if (hit == null) continue;
-            Enemy enemy = hit.GetComponentInParent<Enemy>();
-            if (enemy == null || enemy.IsDead || affectedEnemies.Contains(enemy)) continue;
-            affectedEnemies.Add(enemy);
-            enemy.TakeDamage(dmg);
+            return new Vector3(col.bounds.center.x, col.bounds.min.y, transform.position.z);
+        }
+
+        Vector3 pos = enemy.transform.position;
+        pos.z = transform.position.z;
+        return pos;
+    }
+
+    private static void ShuffleList<T>(List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            T temp = list[i];
+            list[i] = list[j];
+            list[j] = temp;
         }
     }
 
-    IEnumerator TriggerExplosionUltimateSequence()
+    private List<Enemy> PickRandomFrogTargets(int maxTargets)
     {
-        isExecuting = true;
-        isReadyToUse = false; // Đánh dấu là skill đang trong trạng thái chờ hồi chiêu
+        Enemy[] allEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+        List<Enemy> nonFrogCandidates = new List<Enemy>();
+        List<Enemy> alreadyFrogCandidates = new List<Enemy>();
 
-        // Xác định vị trí xuất hiện của 2 vụ nổ (ưu tiên tại Enemy gần nhất)
+        foreach (Enemy e in allEnemies)
+        {
+            if (e == null || !e.gameObject.activeInHierarchy || e.IsDead || e.IsTrainingDummy)
+                continue;
+
+            if (e.IsFrog)
+                alreadyFrogCandidates.Add(e);
+            else
+                nonFrogCandidates.Add(e);
+        }
+
+        ShuffleList(nonFrogCandidates);
+        ShuffleList(alreadyFrogCandidates);
+
+        List<Enemy> selected = new List<Enemy>(maxTargets);
+        for (int i = 0; i < nonFrogCandidates.Count && selected.Count < maxTargets; i++)
+        {
+            selected.Add(nonFrogCandidates[i]);
+        }
+        for (int i = 0; i < alreadyFrogCandidates.Count && selected.Count < maxTargets; i++)
+        {
+            selected.Add(alreadyFrogCandidates[i]);
+        }
+
+        return selected;
+    }
+
+    IEnumerator TriggerFrogUltimateSequence()
+    {
+        List<Enemy> targets = PickRandomFrogTargets(frogTargetCount);
+        Transform[] explosions = { firstExplosion, secondExplosion };
+        Vector3[] explosionScales = { firstTargetScale, secondTargetScale };
+
         Vector3 basePos = transform.position;
-        Vector3 targetPos1;
-        Vector3 targetPos2;
 
-        if (target != null)
+        for (int i = 0; i < explosions.Length; i++)
         {
-            targetPos1 = target.position;
-            targetPos2 = new Vector3(target.position.x + 0.8f, target.position.y - 0.2f, target.position.z);
-        }
-        else
-        {
-            targetPos1 = new Vector3(basePos.x + spawnOffsetX, basePos.y + spawnOffsetY, basePos.z);
-            targetPos2 = new Vector3(basePos.x + spawnOffsetX + 0.8f, basePos.y + spawnOffsetY - 0.2f, basePos.z);
-        }
+            if (i > 0 && delayBetween > 0f)
+            {
+                yield return new WaitForSeconds(delayBetween);
+            }
 
-        // 1. Kích hoạt First Explosion
-        if (firstExplosion != null)
-        {
-            firstExplosion.position = targetPos1;
-            firstExplosion.gameObject.SetActive(true);
-            DealAreaDamage(targetPos1, explosionRadius, explosionDamage);
-            StartCoroutine(ScaleAndFadeExplosion(firstExplosion, firstTargetScale));
-        }
+            Enemy chosenEnemy = i < targets.Count ? targets[i] : null;
+            Vector3 effectPos;
+            if (chosenEnemy != null && !chosenEnemy.IsDead)
+            {
+                effectPos = GetEnemyBottomPosition(chosenEnemy);
+                effectPos.y += explosionBottomYOffset;
+                chosenEnemy.ApplyFrogTransform(frogDuration, frogTemplate);
+            }
+            else
+            {
+                effectPos = new Vector3(
+                    basePos.x + spawnOffsetX + i * 0.8f,
+                    basePos.y + spawnOffsetY - i * 0.2f + explosionBottomYOffset,
+                    basePos.z
+                );
+            }
 
-        yield return new WaitForSeconds(delayBetween);
-
-        // 2. Kích hoạt Second Explosion
-        if (secondExplosion != null)
-        {
-            secondExplosion.position = targetPos2;
-            secondExplosion.gameObject.SetActive(true);
-            DealAreaDamage(targetPos2, explosionRadius, explosionDamage);
-            StartCoroutine(ScaleAndFadeExplosion(secondExplosion, secondTargetScale));
+            if (explosions[i] != null)
+            {
+                explosions[i].position = effectPos;
+                explosions[i].gameObject.SetActive(true);
+                StartCoroutine(ScaleAndFadeExplosion(explosions[i], explosionScales[i]));
+            }
         }
 
         // Chờ cho hiệu ứng nổ chạy xong hoàn toàn
         yield return new WaitForSeconds(growDuration + holdDuration);
         isExecuting = false;
+    }
 
-        // ==========================================
-        // BẮT ĐẦU ĐẾM NGƯỢC 6 GIÂY (COOLDOWN)
-        // ==========================================
-        float timer = 0f;
-        while (timer < cooldownTime)
-        {
-            timer += Time.deltaTime;
-            yield return null;
-        }
-
-        // Hết 6 giây, skill sẵn sàng được bấm lại
+    private IEnumerator CooldownRoutine()
+    {
+        yield return new WaitForSeconds(cooldownTime);
         isReadyToUse = true;
     }
 
@@ -224,13 +295,9 @@ public class Alchemist : MonoBehaviour
 
         float elapsed = 0f;
 
-        // 1. Lưu lại vị trí đích (vị trí gốc trên màn hình)
-        Vector3 targetPos = explosion.position;
-
-        // 2. Thiết lập trạng thái ban đầu: Đặt dịch xuống dưới đất một đoạn và scale về 0
-        float dropOffset = 0.8f; // Khoảng cách trồi lên (có thể tăng giảm tùy ý)
-        Vector3 startPos = targetPos;
-        startPos.y -= dropOffset;
+        // 1. Lấy vị trí đặt ban đầu (ngay đáy dưới collider của Enemy) làm điểm xuất phát trồi lên
+        Vector3 startPos = explosion.position;
+        Vector3 targetPos = startPos + new Vector3(0f, explosionRiseHeight, 0f);
 
         explosion.position = startPos;
         explosion.localScale = Vector3.zero; // Bắt đầu với kích thước nhỏ nhất
