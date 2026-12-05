@@ -22392,10 +22392,10 @@ TextureImporter:
       name: Characters_651
       rect:
         serializedVersion: 2
-        x: 1843
-        y: 1403
-        width: 53
-        height: 32
+        x: 1846
+        y: 1407
+        width: 46
+        height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

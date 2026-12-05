@@ -177,7 +177,8 @@ public class HeroIdleLegAnimation : MonoBehaviour
 
     private static bool IsExcludedEffectOrScriptDriven(string lowerName)
     {
-        return lowerName.Contains("explosion") ||
+        return lowerName.Contains("shadow") ||
+               lowerName.Contains("explosion") ||
                lowerName.Contains("targetingcircle") ||
                lowerName.Contains("lightningball") ||
                lowerName.Contains("skill") ||

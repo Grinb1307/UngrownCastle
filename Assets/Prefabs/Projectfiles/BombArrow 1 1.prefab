@@ -178,6 +178,7 @@ MonoBehaviour:
   gravityScale: 1
   rotationOffset: -90
   explosionPrefab: {fileID: 2268032705332488120, guid: 347d82fa79c47874180a43e44f28c659, type: 3}
+  explosionRadius: 1.5
   targetLayers:
     serializedVersion: 2
     m_Bits: 64

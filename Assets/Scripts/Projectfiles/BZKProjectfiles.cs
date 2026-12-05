@@ -125,34 +125,49 @@ public class BazookaProjectile : MonoBehaviour
 
     private void Explode(Vector2 position)
     {
-        // Tạo hiệu ứng nổ
+        // Tạo hiệu ứng nổ khớp đúng kích thước vùng gây sát thương (đường kính = 2 * explosionRadius)
         if (explosionPrefab != null)
         {
             GameObject explosion = Instantiate(
                 explosionPrefab,
                 position,
-                Quaternion.identity
+                explosionPrefab.transform.rotation
             );
 
-            SpriteRenderer sr = explosion.GetComponent<SpriteRenderer>();
+            TNTExplosion tntExplosion = explosion.GetComponent<TNTExplosion>();
 
-            if (sr != null)
+            if (tntExplosion != null)
             {
-                // Kích thước mong muốn = đường kính vùng damage
-                float targetSize = explosionRadius * 1.5f;
-
-                // Kích thước sprite gốc
-                Vector2 spriteSize = sr.bounds.size;
-
-                // Tính scale để sprite bằng vùng damage
-                explosion.transform.localScale = new Vector3(
-                    explosion.transform.localScale.x * targetSize / spriteSize.x,
-                    explosion.transform.localScale.y * targetSize / spriteSize.y,
-                    1f
-                );
+                tntExplosion.SetExplosionRadius(explosionRadius);
             }
+            else
+            {
+                BombArrowExplosion bombExplosion = explosion.GetComponent<BombArrowExplosion>();
 
-            Destroy(explosion, explosionLifetime);
+                if (bombExplosion != null)
+                {
+                    bombExplosion.SetExplosionRadius(explosionRadius);
+                }
+                else
+                {
+                    SpriteRenderer sr = explosion.GetComponentInChildren<SpriteRenderer>();
+
+                    if (sr != null && sr.sprite != null && explosionRadius > 0f)
+                    {
+                        float targetDiameter = explosionRadius * 2f;
+                        Vector2 spriteSize = sr.sprite.bounds.size;
+                        float baseDiameter = Mathf.Max(spriteSize.x, spriteSize.y);
+
+                        if (baseDiameter > 0f)
+                        {
+                            float scale = targetDiameter / baseDiameter;
+                            explosion.transform.localScale = new Vector3(scale, scale, 1f);
+                        }
+                    }
+
+                    Destroy(explosion, explosionLifetime);
+                }
+            }
         }
 
         // Tính damage trong vùng nổ
