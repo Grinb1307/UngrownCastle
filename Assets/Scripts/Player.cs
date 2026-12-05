@@ -15,6 +15,8 @@ public class PlayerSaveData
 {
     public int coin = 1000;
     public int diamond = 100;
+    public int castlePurchases;
+    public int archerPurchases;
 
     public List<InventoryEntry> inventory =
         new List<InventoryEntry>();
@@ -54,6 +56,9 @@ public class Player : MonoBehaviour
 
     public bool IsReady { get; private set; }
 
+    public event Action EconomyChanged;
+    public int CastlePurchases => data.castlePurchases;
+    public int ArcherPurchases => data.archerPurchases;
     public int Coin => data.coin;
     public int Diamond => data.diamond;
     public int LastClaimDay => data.lastClaimDay;
@@ -84,6 +89,8 @@ public class Player : MonoBehaviour
         if (data.inventory == null)
             data.inventory = new List<InventoryEntry>();
 
+        data.castlePurchases = Math.Max(0, data.castlePurchases);
+        data.archerPurchases = Math.Max(0, data.archerPurchases);
         IsReady = true;
     }
 
@@ -196,10 +203,39 @@ public class Player : MonoBehaviour
         data.claimedDays = dayIndex + 1;
         data.lastClaimDay = today;
 
-        Save();
-        RefreshUI();
+        CommitEconomyChange();
 
         return true;
+    }
+
+    public bool TryUpgradeCastle() =>
+        TryBuyUpgrade(ref data.castlePurchases, DefenseProgression.CastlePrice(data.castlePurchases));
+
+    public bool TryUpgradeArchers() =>
+        TryBuyUpgrade(ref data.archerPurchases, DefenseProgression.ArcherPrice(data.archerPurchases));
+
+    private bool TryBuyUpgrade(ref int purchases, long price)
+    {
+        if (!IsReady || data.coin < price) return false;
+
+        data.coin -= (int)price;
+        purchases++;
+        CommitEconomyChange();
+        return true;
+    }
+
+    public void AwardGold(int amount)
+    {
+        if (!IsReady || amount <= 0) return;
+        data.coin = (int)Math.Min(int.MaxValue, (long)data.coin + amount);
+        CommitEconomyChange();
+    }
+
+    private void CommitEconomyChange()
+    {
+        Save();
+        RefreshUI();
+        EconomyChanged?.Invoke();
     }
 
     private void Save()

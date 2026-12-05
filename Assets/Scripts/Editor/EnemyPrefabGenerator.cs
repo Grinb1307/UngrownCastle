@@ -8,8 +8,8 @@ namespace UngrownCastle.Editor
     public static class EnemyPrefabGenerator
     {
         private const string PrefabOutputDir = "Assets/Prefabs/Enemies";
-        private const string SpriteBaseDir = "Assets/Sprites/Enemies";
-        private const string CommonDir = "Assets/Sprites/Enemies/Common";
+        private const string SpriteBaseDir = "Assets/GrowCastleSprites/Enemies";
+        private const string CommonDir = "Assets/GrowCastleSprites/Enemies/Common";
 
         [MenuItem("Tools/UngrownCastle/Generate All Enemy Prefabs (Full Limbs)")]
 
@@ -361,6 +361,7 @@ namespace UngrownCastle.Editor
         private static void SavePrefab(GameObject root, string name)
         {
             string path = $"{PrefabOutputDir}/{name}.prefab";
+            root.layer = LayerMask.NameToLayer("Enemy");
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
         }

@@ -8,6 +8,17 @@ public class Archer : BaseHeroes
     [SerializeField] private float attackDamageMultiplier = 5f;
     [SerializeField] private float skillDuration = 5f;
 
+    [SerializeField] private SpriteRenderer townHead;
+    private int trainingRank = -1;
+
+    public void SetTownTraining(int rank, Sprite head)
+    {
+        if (trainingRank == rank) return;
+        trainingRank = rank;
+        townHead.sprite = head;
+        RecalculateStats();
+    }
+
     private float baseAttackSpeed;
     private float baseDamage;
     private bool isOwnSkillActive;
@@ -89,7 +100,8 @@ public class Archer : BaseHeroes
         // Dùng được cùng lúc nhưng không cộng dồn tốc đánh -> lấy hệ số cao nhất
         float finalSpeedMult = Mathf.Max(ownSpeedMult, externalAttackSpeedMultiplier);
 
-        attackSpeed = baseAttackSpeed * finalSpeedMult;
-        damage = isOwnSkillActive ? baseDamage * attackDamageMultiplier : baseDamage;
+        int rank = Mathf.Max(0, trainingRank);
+        attackSpeed = (baseAttackSpeed + rank * 0.075f) * finalSpeedMult;
+        damage = (baseDamage + rank * 0.5f) * (isOwnSkillActive ? attackDamageMultiplier : 1f);
     }
 }

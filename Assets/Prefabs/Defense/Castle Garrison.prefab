@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 102}
+  - component: {fileID: 103}
+  m_Layer: 0
+  m_Name: Castle Garrison
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 202}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 202}
+  - component: {fileID: 203}
+  - component: {fileID: 204}
+  m_Layer: 0
+  m_Name: Town Archers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.1, y: -0.58, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f2a001c4b84d2a9e10b2c3d4e50001, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!61 &204
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 201}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 1.08, y: -0.72}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2.7, y: 2.4}
+  m_EdgeRadius: 0
+--- !u!114 &103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59c17b6184fa48f78940c581770d978b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  heroRoster:
+  - {fileID: 9005647780540887537, guid: 0b7afd7d348b1b94aa4881cb0bcec4d0, type: 3}
+  - {fileID: 3144240344067322260, guid: ecd4a4d280d89b24abfc21167eefe03a, type: 3}
+  - {fileID: 1828375445327722214, guid: b297f09fb837d7946b23ad887f67cfac, type: 3}
+  - {fileID: 8550493710734669397, guid: 7afc650ac6f1f39419aa3249685a7603, type: 3}
+  - {fileID: 1665266054621384604, guid: e5c220820157e274983d48c6b519f2c8, type: 3}
+  - {fileID: 7260754026609644040, guid: be4133dac86b2d14fbf881009a710365, type: 3}
+  - {fileID: 5029993207833925761, guid: a04f4f5396e21f14db5f3b29ddf548bc, type: 3}
+  - {fileID: 6112577302694164046, guid: f566879a893e3bf4488f3e6d957eb698, type: 3}
+  - {fileID: 2119123902085036588, guid: 0b3656996dac63f41a2c77960f936dac, type: 3}
+  - {fileID: 429758220300384615, guid: b582b596d7717904caa0144560aa99c5, type: 3}
+  - {fileID: 2992328605303391066, guid: 54953dbfb0afa9d4786e653059ece8ac, type: 3}
+  - {fileID: 5389128267686653282, guid: 9aafd14aafd37da49ba2122d76ec7015, type: 3}
+  townArcher: {fileID: 4948622454501706405, guid: d8e2a001b4c84f2a9e10c2d3e4f50001, type: 3}
+  rankHeads:
+  - {fileID: 21300000, guid: e4f0f6ca1e694a8f861c99d344af9fa9, type: 3}
+  - {fileID: 21300000, guid: bc92cff9467b4588a53a42211295b8b8, type: 3}
+  - {fileID: -1981602864, guid: d208924b6a911a142846fadc82cd2ff7, type: 3}
+  - {fileID: 21300000, guid: ce3637ae286346bd95905e96c5334e07, type: 3}
+  - {fileID: -498460388, guid: d208924b6a911a142846fadc82cd2ff7, type: 3}
+  archerGroup: {fileID: 202}

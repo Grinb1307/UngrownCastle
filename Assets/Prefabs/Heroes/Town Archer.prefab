@@ -48,8 +48,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d978805cc91ace84c9791acf7387a656, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damage: 10
-  attackSpeed: 2.5
+  townHead: {fileID: 6100000000000000023}
+  damage: 2
+  attackSpeed: 0.75
   critChance: 0.2
   critMultiplier: 2
   maxMana: 100

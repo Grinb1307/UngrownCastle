@@ -44,6 +44,10 @@ namespace UngrownCastle.Wave
         [SerializeField] private GameObject harpyPrefab;
         [SerializeField] private GameObject taurenPrefab;
 
+        [Header("Round upgrade board")]
+        [SerializeField] private CastleUpgrades castle;
+        [SerializeField] private GameObject preparationMenu;
+
         private int currentWaveIndex = 0;
         private bool isWaveRunning = false;
         private List<GameObject> activeEnemies = new List<GameObject>();
@@ -118,23 +122,28 @@ namespace UngrownCastle.Wave
         [ContextMenu("Start Next Wave")]
         public void StartNextWave()
         {
-            if (isWaveRunning)
-            {
-                Debug.LogWarning("Wave is already running!");
-                return;
-            }
-
-            if (currentWaveIndex >= waves.Count)
-            {
-                Debug.Log("All waves completed!");
-                return;
-            }
-
-            StartCoroutine(SpawnWaveRoutine(waves[currentWaveIndex]));
+            if (isWaveRunning || waves.Count == 0) return;
+            // After the last configured round, its enemies can still be farmed for upgrades.
+            if (currentWaveIndex >= waves.Count && preparationMenu == null) return;
+            BeginWave(Mathf.Min(currentWaveIndex, waves.Count - 1));
         }
 
-        private IEnumerator SpawnWaveRoutine(WaveData wave)
+        public void ReplayWave()
         {
+            if (isWaveRunning || waves.Count == 0) return;
+            BeginWave(Mathf.Max(0, currentWaveIndex - 1));
+        }
+
+        private void BeginWave(int index)
+        {
+            if (castle != null) castle.RestoreHealth();
+            if (preparationMenu != null) preparationMenu.SetActive(false);
+            StartCoroutine(SpawnWaveRoutine(index));
+        }
+
+        private IEnumerator SpawnWaveRoutine(int index)
+        {
+            WaveData wave = waves[index];
             isWaveRunning = true;
             Debug.Log($"=== Starting {wave.waveName} ===");
 
@@ -144,6 +153,7 @@ namespace UngrownCastle.Wave
 
                 for (int i = 0; i < item.count; i++)
                 {
+                    if (EndDefeatedWave()) yield break;
                     SpawnEnemy(item.enemyPrefab);
                     yield return new WaitForSeconds(item.spawnInterval);
                 }
@@ -152,19 +162,32 @@ namespace UngrownCastle.Wave
             // Wait until all enemies in wave are killed
             while (activeEnemies.Count > 0)
             {
+                if (EndDefeatedWave()) yield break;
                 activeEnemies.RemoveAll(e => e == null);
                 yield return new WaitForSeconds(0.5f);
             }
 
             Debug.Log($"=== {wave.waveName} CLEARED! ===");
             isWaveRunning = false;
-            currentWaveIndex++;
+            currentWaveIndex = Mathf.Max(currentWaveIndex, index + 1);
+            if (preparationMenu != null) preparationMenu.SetActive(true);
 
             if (autoStartNextWave && currentWaveIndex < waves.Count)
             {
                 yield return new WaitForSeconds(wave.delayBeforeNextWave);
                 StartNextWave();
             }
+        }
+
+        private bool EndDefeatedWave()
+        {
+            if (castle == null || castle.Health > 0) return false;
+            foreach (GameObject enemy in activeEnemies)
+                if (enemy != null) Destroy(enemy);
+            activeEnemies.Clear();
+            isWaveRunning = false;
+            if (preparationMenu != null) preparationMenu.SetActive(true);
+            return true;
         }
 
         private void SpawnEnemy(GameObject prefab)

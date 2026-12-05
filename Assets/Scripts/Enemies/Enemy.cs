@@ -82,6 +82,8 @@ namespace UngrownCastle.Enemies
 
 
         // Current runtime stats
+        private CastleUpgrades castleDefense;
+        private Player rewardOwner;
         private float currentHp;
         private EnemyState state = EnemyState.Moving;
         private float nextAttackTime;
@@ -151,19 +153,12 @@ namespace UngrownCastle.Enemies
 
             if (isTrainingDummy)
                 return;
-            // If target castle is not explicitly assigned, find by tag or default to X = 0
-            if (targetCastle == null)
-            {
-                GameObject castleObj = GameObject.FindGameObjectWithTag("Castle");
-                if (castleObj != null)
-                {
-                    targetCastle = castleObj.transform;
-                }
-                else
-                {
-                    Debug.LogWarning($"[{enemyName}] No GameObject with tag 'Castle' found. Using castleStopX={castleStopX} as target.");
-                }
-            }
+            castleDefense = targetCastle != null
+                ? targetCastle.GetComponentInParent<CastleUpgrades>()
+                : FindFirstObjectByType<CastleUpgrades>();
+            if (targetCastle == null && castleDefense != null)
+                targetCastle = castleDefense.transform;
+            rewardOwner = FindFirstObjectByType<Player>();
             // NOTE: Facing direction is handled by WaveSpawner on Instantiate
         }
 
@@ -225,8 +220,7 @@ namespace UngrownCastle.Enemies
 
             float finalDamage = EffectiveAttackDamage;
 
-            // In GrowCastle, monsters hit the Castle
-            // You can call Castle.Instance.TakeDamage(finalDamage);
+            if (castleDefense != null) castleDefense.TakeDamage(finalDamage);
             Debug.Log($"[{enemyName}] attacks Castle for {finalDamage:F1} damage!");
         }
 
@@ -318,6 +312,7 @@ namespace UngrownCastle.Enemies
                 walkAnimation.OnDeath();
             }
 
+            if (!isTrainingDummy && rewardOwner != null) rewardOwner.AwardGold(goldReward);
             Debug.Log($"[{enemyName}] died! +{goldReward} Gold, +{expReward} Exp");
             StartCoroutine(FadeAndDestroyRoutine());
         }
