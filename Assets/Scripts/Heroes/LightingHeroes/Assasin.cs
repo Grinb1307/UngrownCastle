@@ -2,8 +2,14 @@ using System.Collections;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class AssassinKnifeAttack : MonoBehaviour
+public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     private Transform knife;
 
     [Header("Thông số từ Inspector của Knife")]

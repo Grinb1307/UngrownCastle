@@ -567,6 +567,7 @@ GameObject:
   m_Component:
   - component: {fileID: 94876688434173272}
   - component: {fileID: 6103630738982890171}
+  - component: {fileID: 7710000000004000012}
   m_Layer: 0
   m_Name: Zeus
   m_TagString: Untagged
@@ -953,3 +954,19 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8628114725456554734, guid: 57323d75dea9c67479be47b7ce8c5a5e, type: 3}
   m_PrefabInstance: {fileID: 1914820417238181667}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7710000000004000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4892105469182869191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []

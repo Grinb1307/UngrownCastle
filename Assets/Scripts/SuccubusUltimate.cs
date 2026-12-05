@@ -16,6 +16,7 @@ public class SuccubusUltimate : MonoBehaviour
     public float heartDuration = 0.25f;  // Thời gian Heart bung to ra
     public float holdDuration = 0.5f;    // Thời gian giữ cả 2 hiển thị trước khi tắt hoàn toàn
     public float dropOffset = 1.0f;      // Khoảng cách thụt xuống bên dưới body để mọc lên
+    public float skillHitRadius = 8f;    // Phạm vi áp hiệu ứng độc khi kích hoạt Ultimate
 
     [Header("Target & Damage")]
     [SerializeField] protected float attackRange = 8f;
@@ -40,6 +41,7 @@ public class SuccubusUltimate : MonoBehaviour
     void Awake()
     {
         Application.targetFrameRate = 60;
+        ownerElement = GetComponent<IHeroElement>();
         if (ultimateTransform == null) ultimateTransform = transform.Find("Ultimate");
         if (heartTransform == null) heartTransform = transform.Find("Heart");
         if (bodyTransform == null) bodyTransform = transform.Find("body");
@@ -197,7 +199,25 @@ public class SuccubusUltimate : MonoBehaviour
         isReadyToUse = false;
         isExecuting = true;
         StopAllCoroutines();
+        ApplyUltimateOnHit();
         StartCoroutine(RunUltimateAnimation());
+    }
+
+    private void ApplyUltimateOnHit()
+    {
+        HeroElement elem = ownerElement != null ? ownerElement.Elements : HeroElement.Poison;
+        Vector2 origin = ultimateTransform != null ? (Vector2)ultimateTransform.position : (Vector2)transform.position;
+        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, skillHitRadius);
+        HashSet<Enemy> affected = new HashSet<Enemy>();
+
+        foreach (Collider2D col in hits)
+        {
+            Enemy enemy = col.GetComponentInParent<Enemy>();
+            if (enemy == null || enemy.IsDead || !affected.Add(enemy))
+                continue;
+
+            ElementSynergyManager.NotifyEnemyHit(enemy, elem);
+        }
     }
 
     IEnumerator RunUltimateAnimation()

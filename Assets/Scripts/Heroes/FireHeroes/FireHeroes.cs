@@ -2,6 +2,13 @@ using UnityEngine;
 
 public abstract class FireHeroes : Heroes
 {
+    protected override HeroElement DefaultElements => HeroElement.Fire;
+
+    protected FireHeroes()
+    {
+        elements = HeroElement.Fire;
+    }
+
     [Header("Fire Settings")]
     [SerializeField] protected GameObject ProjectilePrefab;
     [SerializeField] protected Transform firePoint;
@@ -62,7 +69,8 @@ public abstract class FireHeroes : Heroes
             fireball.Initialize(
                 target,
                 CalculateDamage(),
-                projectileSpeed
+                projectileSpeed,
+                Elements
             );
         }
         else

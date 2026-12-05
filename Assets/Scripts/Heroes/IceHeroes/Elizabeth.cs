@@ -48,8 +48,11 @@ public class Elizabeth : IceHeroes
         if (skillActivated)
             return;
 
-        // Tăng Crit Damage
-        critMultiplier += critDamageBonus;
+        // Tăng Crit Damage (tăng thêm +30% ở mốc 3 Băng)
+        float skillMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetSkillDamageMultiplier(Elements)
+            : 1f;
+        critMultiplier += critDamageBonus * skillMult;
 
         skillActivated = true;
 

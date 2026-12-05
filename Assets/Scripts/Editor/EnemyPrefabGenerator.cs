@@ -361,6 +361,7 @@ namespace UngrownCastle.Editor
         private static void SavePrefab(GameObject root, string name)
         {
             string path = $"{PrefabOutputDir}/{name}.prefab";
+            root.layer = LayerMask.NameToLayer("Enemy");
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
         }

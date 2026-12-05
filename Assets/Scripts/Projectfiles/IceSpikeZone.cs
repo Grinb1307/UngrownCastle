@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
+
 public interface ISlowable
 {
     void ApplySlow(float multiplier, float duration);
@@ -10,8 +12,7 @@ public class IceSpikeZone : MonoBehaviour
 {
     private float explosionRadius;
     private float damage;
-    private float slowMultiplier;
-    private float slowDuration;
+    private float freezeDuration;
     private float lifeTime;
     private LayerMask enemyLayer;
 
@@ -20,15 +21,13 @@ public class IceSpikeZone : MonoBehaviour
     public void Initialize(
         float radius,
         float skillDamage,
-        float slow,
         float duration,
         float lifetime,
         LayerMask layer)
     {
         explosionRadius = radius;
         damage = skillDamage;
-        slowMultiplier = slow;
-        slowDuration = duration;
+        freezeDuration = duration;
         lifeTime = lifetime;
         enemyLayer = layer;
 
@@ -63,7 +62,7 @@ public class IceSpikeZone : MonoBehaviour
         transform.localScale = originalScale;
     }
 
-    // Áp dụng hiệu ứng lên Enemy trong vùng
+    // Áp dụng sát thương và đóng băng lên Enemy trong vùng
     private void ApplyEffect()
     {
         Collider2D[] enemies = Physics2D.OverlapCircleAll(
@@ -72,22 +71,23 @@ public class IceSpikeZone : MonoBehaviour
             enemyLayer
         );
 
+        HashSet<Enemy> affectedEnemies = new HashSet<Enemy>();
+
         foreach (Collider2D enemyCollider in enemies)
         {
-            UngrownCastle.Enemies.Enemy enemyComponent =
-                enemyCollider.GetComponentInParent<UngrownCastle.Enemies.Enemy>();
+            Enemy enemyComponent =
+                enemyCollider.GetComponentInParent<Enemy>();
 
-            if (enemyComponent == null)
+            if (enemyComponent == null || enemyComponent.IsDead || affectedEnemies.Contains(enemyComponent))
                 continue;
+
+            affectedEnemies.Add(enemyComponent);
 
             // Gây sát thương
             enemyComponent.TakeDamage(damage);
 
-            // Làm chậm và đổi màu xanh băng
-            enemyComponent.ApplySlow(
-                slowMultiplier,
-                slowDuration
-            );
+            // Đóng băng Enemy hoàn toàn thay vì làm chậm
+            enemyComponent.Freeze(freezeDuration);
         }
     }
 }

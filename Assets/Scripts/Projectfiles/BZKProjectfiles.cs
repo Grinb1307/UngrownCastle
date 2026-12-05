@@ -26,6 +26,7 @@ public class BazookaProjectile : MonoBehaviour
 
     private Rigidbody2D rb;
     private Transform target;
+    private HeroElement sourceElements = HeroElement.Fire;
 
     private bool initialized;
     private bool hasHit;
@@ -38,10 +39,12 @@ public class BazookaProjectile : MonoBehaviour
     public void Initialize(
         Transform enemy,
         float attackDamage,
-        float explosionMultiplier = 1f)
+        float explosionMultiplier = 1f,
+        HeroElement attackerElements = HeroElement.Fire)
     {
         target = enemy;
         damage = attackDamage;
+        sourceElements = attackerElements;
 
         explosionDamageMultiplier = explosionMultiplier;
 
@@ -169,6 +172,7 @@ public class BazookaProjectile : MonoBehaviour
 
             damagedEnemies.Add(enemy);
             enemy.TakeDamage(damage * explosionDamageMultiplier);
+            ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
         }
     }
 

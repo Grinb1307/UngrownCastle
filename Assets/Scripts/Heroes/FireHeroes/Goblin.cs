@@ -28,7 +28,8 @@ public class Goblin : FireHeroes
 
         if (projectile != null)
         {
-            projectile.Launch(target);
+            float tntDamage = CalculateDamageFromBase(projectile.BaseDamage);
+            projectile.Launch(target, tntDamage, Elements);
         }
     }
 

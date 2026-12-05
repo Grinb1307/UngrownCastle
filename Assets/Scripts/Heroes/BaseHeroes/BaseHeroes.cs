@@ -3,6 +3,13 @@ using UnityEngine;
 
 public abstract class BaseHeroes : Heroes
 {
+    protected override HeroElement DefaultElements => HeroElement.None;
+
+    protected BaseHeroes()
+    {
+        elements = HeroElement.None;
+    }
+
     [Header("Bow Attack")]
     [SerializeField] protected GameObject arrowPrefab;
     [SerializeField] protected Transform bowTransform;

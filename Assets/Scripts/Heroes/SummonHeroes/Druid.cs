@@ -1,9 +1,10 @@
-
 using UnityEngine;
 
 public class Druid : SummonHeroes
 {
     private EntAI ent;
+
+    protected override bool MaintainPermanentSummonCount => true;
 
     protected override void Start()
     {
@@ -19,15 +20,21 @@ public class Druid : SummonHeroes
     {
         base.Summon();
 
-        Debug.Log("Druid summoned Ent!");
+        if (summonedUnit != null)
+        {
+            ent = summonedUnit.GetComponent<EntAI>();
+        }
+
+        Debug.Log($"Druid summoned {spawnedUnits.Count} Ent(s)!");
+    }
+
+    protected override bool CanUseSkill()
+    {
+        return ent != null && !ent.IsEmpowered;
     }
 
     public override void UseSkill()
     {
-        // Skill: Cường hóa đòn đánh tiếp theo của Ent
-        if (ent != null)
-        {
-            ent.EmpowerNextAttack();
-        }
+        
     }
 }

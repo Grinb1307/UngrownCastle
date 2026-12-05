@@ -133,7 +133,8 @@ public class BazookaMan : FireHeroes
         projectileScript.Initialize(
             target,
             projectileDamage,
-            enhanced ? skillExplosionMultiplier : 1f
+            enhanced ? skillExplosionMultiplier : 1f,
+            Elements
         );
 
         // Tính vận tốc bay parabol

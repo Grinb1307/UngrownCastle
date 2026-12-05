@@ -660,7 +660,7 @@ GameObject:
   - component: {fileID: 1002781172166759879}
   - component: {fileID: 2936038345436628693}
   - component: {fileID: 1972547470770050808}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Kobold
   m_TagString: Untagged
   m_Icon: {fileID: 0}

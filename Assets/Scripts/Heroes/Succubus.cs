@@ -1,9 +1,16 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class Succubus : MonoBehaviour
+public class Succubus : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Poison;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     [Header("Tham chiếu Object con")]
     public Transform clawTransform;        // Kéo object 'skill' vào đây
     public Transform bodyTransform;        // Kéo object 'body' vào đây
@@ -13,6 +20,7 @@ public class Succubus : MonoBehaviour
     public float slashDuration = 0.18f;    // Thời gian thực hiện 1 nét cào
     public float slashDistance = 0.6f;     // Quãng đường trượt từ trên-trái xuống dưới-phải
     public float slashAngle = 70f;         // Góc nghiêng chéo bên trái 70 độ
+    public float attackHitRadius = 8f;     // Phạm vi tìm Enemy để áp hiệu ứng đòn đánh thường
 
     [Header("Target")]
     [SerializeField] protected float attackRange = 8f;
@@ -95,7 +103,7 @@ public class Succubus : MonoBehaviour
             if (target == null) return;
 
             attackTimer += Time.deltaTime;
-            if (attackTimer >= attackInterval)
+            if (attackTimer >= effectiveInterval)
             {
                 attackTimer = 0f;
                 PerformClawAttack();
@@ -105,7 +113,7 @@ public class Succubus : MonoBehaviour
         else
         {
             animTimer += Time.deltaTime;
-            float progress = Mathf.Clamp01(animTimer / slashDuration);
+            float progress = Mathf.Clamp01(animTimer / Mathf.Max(0.01f, effectiveSlashDuration));
 
             if (slashingTarget != null && !slashingTarget.IsDead)
             {
@@ -246,5 +254,34 @@ public class Succubus : MonoBehaviour
 
         animTimer = 0f;
         isSlashing = true;
+
+        ApplyBasicAttackOnHit();
+    }
+
+    private void ApplyBasicAttackOnHit()
+    {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, attackHitRadius);
+        Enemy nearest = null;
+        float minSqrDist = Mathf.Infinity;
+        Vector2 selfPos = transform.position;
+
+        foreach (Collider2D col in hits)
+        {
+            Enemy enemy = col.GetComponentInParent<Enemy>();
+            if (enemy == null || enemy.IsDead)
+                continue;
+
+            float sqrDist = ((Vector2)enemy.transform.position - selfPos).sqrMagnitude;
+            if (sqrDist < minSqrDist)
+            {
+                minSqrDist = sqrDist;
+                nearest = enemy;
+            }
+        }
+
+        if (nearest != null)
+        {
+            ElementSynergyManager.NotifyEnemyHit(nearest, elements);
+        }
     }
 }

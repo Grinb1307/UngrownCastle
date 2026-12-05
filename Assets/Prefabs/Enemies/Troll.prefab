@@ -659,7 +659,7 @@ GameObject:
   - component: {fileID: 7636229884933090801}
   - component: {fileID: 5409009503169289616}
   - component: {fileID: 320030736860059672}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Troll
   m_TagString: Untagged
   m_Icon: {fileID: 0}

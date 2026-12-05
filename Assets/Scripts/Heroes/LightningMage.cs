@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class LightningMage : MonoBehaviour
+public class LightningMage : MonoBehaviour, IHeroElement
 {
     private bool isAttacking = false;
 

@@ -2,6 +2,13 @@ using UnityEngine;
 
 public abstract class IceHeroes : Heroes
 {
+    protected override HeroElement DefaultElements => HeroElement.Ice;
+
+    protected IceHeroes()
+    {
+        elements = HeroElement.Ice;
+    }
+
     [Header("Ice Attack")]
     [SerializeField] protected GameObject iceProjectilePrefab;
     [SerializeField] protected Transform firePoint;
@@ -18,6 +25,9 @@ public abstract class IceHeroes : Heroes
         aimDirection =
             ((Vector2)target.position - (Vector2)firePoint.position).normalized;
     }
+
+    protected virtual float BasicAttackFreezeChance => 0f;
+    protected virtual float BasicAttackFreezeDuration => 0f;
 
     // Đánh thường
     protected override void PerformAttack()
@@ -43,10 +53,16 @@ public abstract class IceHeroes : Heroes
 
         if (ice != null)
         {
+            float durationMult = ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
+                : 1f;
+
             ice.Initialize(
                 target,
                 CalculateDamage(),
-                projectileSpeed
+                projectileSpeed,
+                BasicAttackFreezeChance,
+                BasicAttackFreezeDuration * durationMult
             );
         }
         else

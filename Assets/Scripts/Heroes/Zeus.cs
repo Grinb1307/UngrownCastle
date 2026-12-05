@@ -5,6 +5,12 @@ using UngrownCastle.Enemies;
 
 public class Zeus : MonoBehaviour
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     private bool isAttacking = false;
 
     public Transform Hammer;
@@ -277,9 +283,10 @@ public class Zeus : MonoBehaviour
             }
         }
 
+
         count_timer = 0f;
         // Chờ một nhịp ngắn ở cuối đòn chém
-        yield return new WaitForSeconds(recoverDelay);
+        yield return new WaitForSeconds(effectiveRecoverDelay);
 
         if (Hammer != null)
         {

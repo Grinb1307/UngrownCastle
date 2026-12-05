@@ -534,7 +534,7 @@ GameObject:
   - component: {fileID: 6074551421176550320}
   - component: {fileID: 8515731955173968747}
   - component: {fileID: 8341969846347641787}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Harpy
   m_TagString: Untagged
   m_Icon: {fileID: 0}

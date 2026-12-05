@@ -834,7 +834,7 @@ GameObject:
   - component: {fileID: 8690380670742602116}
   - component: {fileID: 753839935667531049}
   - component: {fileID: 5025881796749072751}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Tauren
   m_TagString: Untagged
   m_Icon: {fileID: 0}

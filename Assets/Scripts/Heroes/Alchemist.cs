@@ -3,8 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class Alchemist : MonoBehaviour
+public class Alchemist : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Poison;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     [Header("Tham chiếu các Object con")]
     public Transform firstExplosion;   // Kéo object 'FirstExplosion' vào đây
     public Transform secondExplosion;  // Kéo object 'SecondExplosion' vào đây
@@ -13,6 +19,7 @@ public class Alchemist : MonoBehaviour
     [Header("Cài đặt vị trí xuất hiện")]
     public float spawnOffsetX = 2.0f;  // Khoảng cách theo chiều ngang so với Alchemist
     public float spawnOffsetY = -0.5f; // Thấp hơn một chút so với Alchemist
+    public float explosionHitRadius = 4.0f; // Phạm vi áp hiệu ứng độc của vụ nổ
 
     [Header("Cài đặt hiệu ứng & Hồi chiêu")]
     public float growDuration = 0.3f;    // Thời gian phình to từ nhỏ lên kích thước chuẩn
@@ -287,6 +294,21 @@ public class Alchemist : MonoBehaviour
     {
         yield return new WaitForSeconds(cooldownTime);
         isReadyToUse = true;
+    }
+
+    private void ApplyExplosionOnHit(Vector3 position)
+    {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(position, explosionHitRadius);
+        HashSet<Enemy> affected = new HashSet<Enemy>();
+
+        foreach (Collider2D col in hits)
+        {
+            Enemy enemy = col.GetComponentInParent<Enemy>();
+            if (enemy == null || enemy.IsDead || !affected.Add(enemy))
+                continue;
+
+            ElementSynergyManager.NotifyEnemyHit(enemy, elements);
+        }
     }
 
     IEnumerator ScaleAndFadeExplosion(Transform explosion, Vector3 targetScale)

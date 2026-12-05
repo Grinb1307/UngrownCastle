@@ -159,15 +159,16 @@ public class AssassinLightningSkill : MonoBehaviour
             : Quaternion.Euler(0, 0, rotationOffsetZ);
 
         GameObject lightning = Instantiate(lightningPrefab, spawnPos, customRot);
+        Round1Settings.RegisterEffect(lightning);
         lightning.transform.localScale = Vector3.zero;
 
         // Phóng to
         float elapsed = 0f;
-        while (elapsed < expandDuration)
+        while (elapsed < effectiveExpand)
         {
             if (lightning == null) break;
             elapsed += Time.deltaTime;
-            float t = elapsed / expandDuration;
+            float t = elapsed / Mathf.Max(0.01f, effectiveExpand);
             lightning.transform.localScale = Vector3.Lerp(Vector3.zero, maxScale, t);
             yield return null;
         }
@@ -178,11 +179,11 @@ public class AssassinLightningSkill : MonoBehaviour
 
         // Thu nhỏ
         elapsed = 0f;
-        while (elapsed < shrinkDuration)
+        while (elapsed < effectiveShrink)
         {
             if (lightning == null) break;
             elapsed += Time.deltaTime;
-            float t = elapsed / shrinkDuration;
+            float t = elapsed / Mathf.Max(0.01f, effectiveShrink);
             lightning.transform.localScale = Vector3.Lerp(maxScale, Vector3.zero, t);
             yield return null;
         }

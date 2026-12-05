@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2116330303992958769}
   - component: {fileID: 7550606486086228618}
   - component: {fileID: 5323781022927150120}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cannibal
   m_TagString: Untagged
   m_Icon: {fileID: 0}

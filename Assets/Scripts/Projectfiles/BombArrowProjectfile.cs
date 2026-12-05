@@ -1,10 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UngrownCastle.Enemies;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class BombArrowProjectile : MonoBehaviour
 {
     private Rigidbody2D rb;
     private bool hasExploded = false;
+    private float damage = 10f;
+    private HeroElement sourceElements = HeroElement.Fire;
 
     [Header("Physics")]
     [SerializeField] private float gravityScale = 1.5f;
@@ -12,6 +16,7 @@ public class BombArrowProjectile : MonoBehaviour
 
     [Header("Explosion")]
     [SerializeField] private GameObject explosionPrefab;
+    [SerializeField] private float explosionRadius = 1.5f;
 
     [Header("Target")]
     [SerializeField] private LayerMask targetLayers;
@@ -25,8 +30,18 @@ public class BombArrowProjectile : MonoBehaviour
         rb.linearDamping = 0f;
     }
 
-    public void Launch(Vector2 targetPosition, float flightTime)
+    public void Launch(
+        Vector2 targetPosition,
+        float flightTime,
+        float attackDamage = -1f,
+        HeroElement attackerElements = HeroElement.Fire)
     {
+        sourceElements = attackerElements;
+        if (attackDamage >= 0f)
+        {
+            damage = attackDamage;
+        }
+
         Vector2 startPosition = transform.position;
         Vector2 distance = targetPosition - startPosition;
 
@@ -119,6 +134,8 @@ public class BombArrowProjectile : MonoBehaviour
         Vector2 hitPosition =
             other.ClosestPoint(transform.position);
 
+        ApplyExplosionDamage(hitPosition, other);
+
         if (explosionPrefab != null)
         {
             Instantiate(
@@ -133,5 +150,34 @@ public class BombArrowProjectile : MonoBehaviour
         }
 
         Destroy(gameObject);
+    }
+
+    private void ApplyExplosionDamage(Vector2 hitPosition, Collider2D directHit)
+    {
+        HashSet<Enemy> damagedEnemies = new HashSet<Enemy>();
+
+        if (directHit != null)
+        {
+            Enemy directEnemy = directHit.GetComponentInParent<Enemy>();
+            if (directEnemy != null && !directEnemy.IsDead && damagedEnemies.Add(directEnemy))
+            {
+                directEnemy.TakeDamage(damage);
+                ElementSynergyManager.NotifyEnemyHit(directEnemy, sourceElements);
+            }
+        }
+
+        if (explosionRadius > 0f)
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(hitPosition, explosionRadius);
+            foreach (Collider2D col in hits)
+            {
+                Enemy enemy = col.GetComponentInParent<Enemy>();
+                if (enemy == null || enemy.IsDead || !damagedEnemies.Add(enemy))
+                    continue;
+
+                enemy.TakeDamage(damage);
+                ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
+            }
+        }
     }
 }

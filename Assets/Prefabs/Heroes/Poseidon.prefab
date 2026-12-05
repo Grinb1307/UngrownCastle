@@ -479,6 +479,7 @@ GameObject:
   - component: {fileID: 9099911686454109836}
   - component: {fileID: 2709034922504438653}
   - component: {fileID: 429758220300384615}
+  - component: {fileID: 7710000000015000045}
   m_Layer: 0
   m_Name: Poseidon
   m_TagString: Untagged
@@ -568,7 +569,7 @@ MonoBehaviour:
   critChance: 0.2
   critMultiplier: 2
   maxMana: 100
-  currentMana: 0
+  currentMana: 100
   manaRegen: 10
   attackRange: 8
   enemyLayer:
@@ -581,3 +582,19 @@ MonoBehaviour:
   slashRange: 10
   maxTargets: 5
   slashLifetime: 0.5
+--- !u!114 &7710000000015000045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9124205039621254913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []

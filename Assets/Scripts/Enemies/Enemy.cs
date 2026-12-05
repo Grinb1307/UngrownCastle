@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace UngrownCastle.Enemies
 {
@@ -32,6 +33,12 @@ namespace UngrownCastle.Enemies
         [Header("Components")]
         [SerializeField] private EnemyWalkAnimation walkAnimation;
         [SerializeField] private SpriteRenderer[] renderersToFlash;
+        [SerializeField] private SortingGroup sortingGroup;
+
+        [Header("Depth Sorting")]
+        [SerializeField] private int sortingOrderBase = 1000;
+        [SerializeField] private int sortingPrecision = 100;
+        [SerializeField] private float sortingYOffset = 0f;
         [Header("Ice Effects")]
         private float slowMultiplier = 1f;
         private Coroutine slowCoroutine;
@@ -60,13 +67,44 @@ namespace UngrownCastle.Enemies
         private bool isFrozen;
         private bool isFlashing;
 
+        [Header("Fire Burn Effects")]
+        private bool isBurning;
+        private float burnRemainingTime;
+        private float burnPercentPerTick;
+        private float burnTickInterval = 0.5f;
+        private Coroutine burnCoroutine;
+
+        [Header("Poison Effects")]
+        private bool isPoisoned;
+        private int poisonStacks;
+        private float poisonRemainingTime;
+        private float poisonMaxHpPercentPerStack;
+        private float poisonTotalDuration = 2f;
+        private const float poisonTickInterval = 0.5f;
+        private Coroutine poisonCoroutine;
+
+        private bool lastGlobalIceChillState;
+
         private readonly Color frozenColor = new Color(
             0.1f, 0.3f, 0.75f, 1f
         );
         private readonly Color slowedColor = Color.cyan;
+        private readonly Color burningColor = new Color(
+            1f, 0.45f, 0.05f, 1f
+        );
+        private readonly Color poisonedColor = new Color(
+            0.25f, 0.88f, 0.32f, 1f
+        );
+
+        public bool IsBurning => isBurning;
+        public bool IsPoisoned => isPoisoned;
+        public int PoisonStacks => poisonStacks;
+        public float EffectiveAttackDamage => attackDamage * GetGlobalEnemyDamageMultiplier();
 
 
         // Current runtime stats
+        private CastleUpgrades castleDefense;
+        private Player rewardOwner;
         private float currentHp;
         private EnemyState state = EnemyState.Moving;
         private float nextAttackTime;
@@ -180,6 +218,8 @@ namespace UngrownCastle.Enemies
 
         private void Update()
         {
+            RefreshGlobalIceVisualState();
+
             if (state == EnemyState.Dead || isTrainingDummy || isFrozen)
                 return;
 
@@ -244,23 +284,62 @@ namespace UngrownCastle.Enemies
                 walkAnimation.TriggerAttackSwing();
             }
 
-            // In GrowCastle, monsters hit the Castle
-            // You can call Castle.Instance.TakeDamage(attackDamage);
-            Debug.Log($"[{enemyName}] attacks Castle for {attackDamage} damage!");
+            float finalDamage = EffectiveAttackDamage;
+
+            if (castleDefense != null) castleDefense.TakeDamage(finalDamage);
+            Debug.Log($"[{enemyName}] attacks Castle for {finalDamage:F1} damage!");
+        }
+
+        private static float GetGlobalEnemyMoveSpeedMultiplier()
+        {
+            return ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.GetGlobalEnemyMoveSpeedMultiplier()
+                : 1f;
+        }
+
+        private static float GetGlobalEnemyDamageMultiplier()
+        {
+            return ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.GetGlobalEnemyDamageMultiplier()
+                : 1f;
+        }
+
+        private static bool IsGlobalIceChillActive()
+        {
+            return ElementSynergyManager.Instance != null
+                && ElementSynergyManager.Instance.IsIceTier5Active;
+        }
+
+        private void RefreshGlobalIceVisualState()
+        {
+            bool globalChill = IsGlobalIceChillActive();
+            if (globalChill != lastGlobalIceChillState)
+            {
+                lastGlobalIceChillState = globalChill;
+                UpdateEnemyColor();
+            }
         }
 
         public void TakeDamage(float damage)
+        {
+            TakeDamage(damage, true);
+        }
+
+        public void TakeDamage(float damage, bool triggerFlash)
         {
             if (state == EnemyState.Dead) return;
 
             currentHp -= damage;
 
             // Flash visual effect
-            if (flashCoroutine != null)
+            if (triggerFlash)
             {
-                StopCoroutine(flashCoroutine);
+                if (flashCoroutine != null)
+                {
+                    StopCoroutine(flashCoroutine);
+                }
+                flashCoroutine = StartCoroutine(FlashRoutine());
             }
-            flashCoroutine = StartCoroutine(FlashRoutine());
 
             if (currentHp <= 0f)
             {
@@ -282,6 +361,23 @@ namespace UngrownCastle.Enemies
             ClearFrogTransform();
             state = EnemyState.Dead;
 
+            if (burnCoroutine != null)
+            {
+                StopCoroutine(burnCoroutine);
+                burnCoroutine = null;
+            }
+            isBurning = false;
+            burnRemainingTime = 0f;
+
+            if (poisonCoroutine != null)
+            {
+                StopCoroutine(poisonCoroutine);
+                poisonCoroutine = null;
+            }
+            isPoisoned = false;
+            poisonStacks = 0;
+            poisonRemainingTime = 0f;
+
             if (enemyCollider != null)
             {
                 enemyCollider.enabled = false;
@@ -292,6 +388,7 @@ namespace UngrownCastle.Enemies
                 walkAnimation.OnDeath();
             }
 
+            if (!isTrainingDummy && rewardOwner != null) rewardOwner.AwardGold(goldReward);
             Debug.Log($"[{enemyName}] died! +{goldReward} Gold, +{expReward} Exp");
             StartCoroutine(FadeAndDestroyRoutine());
         }
@@ -763,6 +860,123 @@ namespace UngrownCastle.Enemies
             UpdateEnemyColor();
         }
 
+        // Áp dụng hiệu ứng thiêu đốt (Fire mốc 5: % máu tối đa mỗi tick trong duration)
+        public void ApplyBurn(float maxHpPercentPerTick, float tickInterval, float duration)
+        {
+            if (state == EnemyState.Dead || !isActiveAndEnabled || !gameObject.activeInHierarchy)
+                return;
+
+            if (maxHpPercentPerTick <= 0f || tickInterval <= 0f || duration <= 0f)
+                return;
+
+            burnPercentPerTick = Mathf.Max(burnPercentPerTick, maxHpPercentPerTick);
+            burnTickInterval = tickInterval;
+            burnRemainingTime = Mathf.Max(burnRemainingTime, duration);
+
+            if (!isBurning)
+            {
+                isBurning = true;
+                UpdateEnemyColor();
+            }
+
+            if (burnCoroutine == null)
+            {
+                burnCoroutine = StartCoroutine(BurnRoutine());
+            }
+        }
+
+        private IEnumerator BurnRoutine()
+        {
+            float tickAccumulator = 0f;
+
+            while (state != EnemyState.Dead && burnRemainingTime > 0f)
+            {
+                float dt = Time.deltaTime;
+                burnRemainingTime -= dt;
+                tickAccumulator += dt;
+
+                while (tickAccumulator + 0.0001f >= burnTickInterval && state != EnemyState.Dead)
+                {
+                    tickAccumulator = Mathf.Max(0f, tickAccumulator - burnTickInterval);
+                    float burnDamage = maxHp * burnPercentPerTick;
+                    TakeDamage(burnDamage, false);
+                    Debug.Log($"[{enemyName}] bị thiêu đốt gây {burnDamage:F1} sát thương ({burnPercentPerTick * 100f:F0}% MaxHP)!");
+                }
+
+                yield return null;
+            }
+
+            isBurning = false;
+            burnRemainingTime = 0f;
+            burnPercentPerTick = 0f;
+            burnCoroutine = null;
+            UpdateEnemyColor();
+        }
+
+        // Áp dụng hiệu ứng độc (Poison mốc 3: max 30 stack, 0.2% MaxHP/2s; mốc 5: max 50 stack, 0.5% MaxHP/4s)
+        public void ApplyPoison(
+            int stacksToAdd,
+            int maxStacks,
+            float maxHpPercentPerStackOverDuration,
+            float duration)
+        {
+            if (state == EnemyState.Dead || !isActiveAndEnabled || !gameObject.activeInHierarchy)
+                return;
+
+            if (stacksToAdd <= 0 || maxStacks <= 0 || maxHpPercentPerStackOverDuration <= 0f || duration <= 0f)
+                return;
+
+            poisonStacks = Mathf.Clamp(poisonStacks + stacksToAdd, 0, maxStacks);
+            poisonMaxHpPercentPerStack = maxHpPercentPerStackOverDuration;
+            poisonTotalDuration = duration;
+            poisonRemainingTime = Mathf.Max(poisonRemainingTime, duration);
+
+            if (!isPoisoned)
+            {
+                isPoisoned = true;
+                UpdateEnemyColor();
+            }
+
+            if (poisonCoroutine == null)
+            {
+                poisonCoroutine = StartCoroutine(PoisonRoutine());
+            }
+        }
+
+        private IEnumerator PoisonRoutine()
+        {
+            float tickAccumulator = 0f;
+
+            while (state != EnemyState.Dead && poisonRemainingTime > 0f && poisonStacks > 0)
+            {
+                float dt = Time.deltaTime;
+                poisonRemainingTime -= dt;
+                tickAccumulator += dt;
+
+                while (tickAccumulator + 0.0001f >= poisonTickInterval && state != EnemyState.Dead)
+                {
+                    tickAccumulator = Mathf.Max(0f, tickAccumulator - poisonTickInterval);
+
+                    float percentPerSecondPerStack = poisonMaxHpPercentPerStack / Mathf.Max(0.1f, poisonTotalDuration);
+                    float poisonDamage = maxHp * percentPerSecondPerStack * poisonTickInterval * poisonStacks;
+
+                    TakeDamage(poisonDamage, false);
+                    Debug.Log(
+                        $"[{enemyName}] trúng độc ({poisonStacks} stack) gây {poisonDamage:F2} sát thương!"
+                    );
+                }
+
+                yield return null;
+            }
+
+            isPoisoned = false;
+            poisonStacks = 0;
+            poisonRemainingTime = 0f;
+            poisonMaxHpPercentPerStack = 0f;
+            poisonCoroutine = null;
+            UpdateEnemyColor();
+        }
+
         // Cập nhật màu Enemy
         private void UpdateEnemyColor()
         {
@@ -775,7 +989,11 @@ namespace UngrownCastle.Enemies
                 currentColor = Color.red;
             else if (isFrozen)
                 currentColor = frozenColor;
-            else if (slowMultiplier < 1f)
+            else if (isBurning)
+                currentColor = burningColor;
+            else if (isPoisoned)
+                currentColor = poisonedColor;
+            else if (slowMultiplier < 1f || IsGlobalIceChillActive())
                 currentColor = slowedColor;
             else
                 currentColor = Color.white;

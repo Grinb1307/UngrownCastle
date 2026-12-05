@@ -1,0 +1,53 @@
+using UnityEngine;
+
+public class TinyGiant : SummonHeroes
+{
+    [Header("Tiny Giant Skill")]
+    [SerializeField] private float giantDamageMultiplier = 6f;
+    [SerializeField] private float giantDuration = 15f;
+
+    private GiantAI giant;
+
+    protected override void Start()
+    {
+        // Tiny Giant không đánh thường và chỉ triệu hồi Giant khi đủ mana & người chơi click
+        attackSpeed = 0f;
+    }
+
+    protected override bool CanUseSkill()
+    {
+        return summonPrefab != null;
+    }
+
+    public override void UseSkill()
+    {
+        Summon();
+    }
+
+    protected override void Summon()
+    {
+        base.Summon();
+
+        if (spawnedUnits.Count == 0)
+            return;
+
+        float giantDamage = damage * giantDamageMultiplier;
+        float effectiveDuration = GetSummonDuration(giantDuration);
+
+        foreach (GameObject unit in spawnedUnits)
+        {
+            if (unit == null)
+                continue;
+
+            GiantAI unitGiant = unit.GetComponent<GiantAI>();
+            if (unitGiant != null)
+            {
+                giant = unitGiant;
+                unitGiant.Initialize(giantDamage, effectiveDuration);
+                unitGiant.SetOwnerCombatInfo(Elements, critChance, critMultiplier);
+            }
+        }
+
+        Debug.Log($"Tiny Giant summoned {spawnedUnits.Count} Giant(s)! Damage: {giantDamage}, Duration: {effectiveDuration:F1}s");
+    }
+}

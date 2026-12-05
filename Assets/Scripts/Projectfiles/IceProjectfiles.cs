@@ -11,6 +11,8 @@ public class IceProjectile : MonoBehaviour
     private Rigidbody2D rb;
     private Transform target;
     private float damage;
+    private float freezeChance;
+    private float freezeDuration;
     private bool hasHit;
 
     private void Awake()
@@ -22,10 +24,14 @@ public class IceProjectile : MonoBehaviour
     public void Initialize(
         Transform enemy,
         float attackDamage,
-        float speed)
+        float speed,
+        float freezeChanceOnHit = 0f,
+        float freezeDurationOnHit = 0f)
     {
         target = enemy;
         damage = attackDamage;
+        freezeChance = Mathf.Clamp01(freezeChanceOnHit);
+        freezeDuration = Mathf.Max(0f, freezeDurationOnHit);
 
         if (target == null)
         {
@@ -83,12 +89,18 @@ public class IceProjectile : MonoBehaviour
 
         Enemy enemy = other.GetComponentInParent<Enemy>();
 
-        if (enemy == null)
+        if (enemy == null || enemy.IsDead)
             return;
 
         hasHit = true;
 
         enemy.TakeDamage(damage);
+
+        if (freezeChance > 0f && freezeDuration > 0f && Random.value < freezeChance)
+        {
+            enemy.Freeze(freezeDuration);
+            Debug.Log($"Ice Projectile đóng băng {enemy.EnemyName} trong {freezeDuration}s!");
+        }
 
         Debug.Log($"Ice Projectile gây {damage} damage cho {enemy.EnemyName}");
 

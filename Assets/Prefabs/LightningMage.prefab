@@ -669,6 +669,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1163280160735629214}
   - component: {fileID: 8414984032781790897}
+  - component: {fileID: 7710000000001000003}
   m_Layer: 0
   m_Name: LightningMage
   m_TagString: Untagged
