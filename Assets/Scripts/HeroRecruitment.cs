@@ -6,10 +6,14 @@ public class HeroPlacement
 {
     public string id;
     public int slot;
+    public int upgrades;
+    public bool autoSkill;
+    public int Level => upgrades + 1;
+    public long UpgradePrice => 100L * Level;
     public string weapon;
     public string charm;
 
-    public float DamageMultiplier => weapon == "ember_blade" ? 1.2f : weapon == "iron_blade" ? 1.1f : 1f;
+    public float DamageMultiplier => (1f + .12f * upgrades) * (weapon == "ember_blade" ? 1.2f : weapon == "iron_blade" ? 1.1f : 1f);
     public float SpeedMultiplier => charm == "storm_ring" ? 1.15f : charm == "wind_ring" ? 1.08f : 1f;
 }
 
@@ -17,9 +21,9 @@ public static class HeroMarket
 {
     public static int Price(string id) => id switch
     {
-        "Hunter" => 60, "IceMage" => 85, "FireMage" => 100, "Elf" => 120,
-        "Goblin" => 140, "Slinger" => 160, "Druid" => 180, "Elizabeth" => 200,
-        "Poseidon" => 240, "Ice Socceress" => 260, "Bazooka Man" => 300, _ => -1
+        "Hunter" => 100, "IceMage" => 135, "FireMage" => 165, "Elf" => 195,
+        "Goblin" => 225, "Slinger" => 260, "Druid" => 290, "Elizabeth" => 320,
+        "Poseidon" => 385, "Ice Socceress" => 415, "Bazooka Man" => 480, _ => -1
     };
 
     public static string Technique(string id) => id switch
@@ -62,6 +66,35 @@ public partial class Player
         data.heroes.Add(new HeroPlacement { id = id, slot = slot });
         CommitEconomyChange();
         return true;
+    }
+
+    public bool LevelHero(string id)
+    {
+        var hero = OwnedHero(id);
+        if (!IsReady || hero == null || Coin < hero.UpgradePrice) return false;
+        data.coin -= (int)hero.UpgradePrice;
+        hero.upgrades++;
+        CommitEconomyChange();
+        return true;
+    }
+
+    public void ToggleAutoSkill(string id)
+    {
+        var hero = OwnedHero(id);
+        if (!IsReady || hero == null) return;
+        hero.autoSkill = !hero.autoSkill;
+        CommitEconomyChange();
+    }
+
+    public void MoveHero(string id, int destination)
+    {
+        var hero = OwnedHero(id);
+        if (!IsReady || hero == null || destination < 0 ||
+            destination >= DefenseProgression.HeroCapacity(CastlePurchases)) return;
+        var other = AtSlot(destination);
+        if (other != null) other.slot = hero.slot;
+        hero.slot = destination;
+        CommitEconomyChange();
     }
 
     public int Available(string id)

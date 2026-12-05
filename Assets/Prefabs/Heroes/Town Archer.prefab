@@ -57,7 +57,7 @@ MonoBehaviour:
   maxMana: 100
   currentMana: 100
   manaRegen: 10
-  attackRange: 8
+  attackRange: 20
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64

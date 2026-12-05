@@ -3,6 +3,8 @@ using UngrownCastle.Enemies;
 
 public class Slinger : SummonHeroes
 {
+    public override string SkillDetails => $"<b>Spear Clones</b>\n{cloneCount} clones for {cloneDuration:0.#} s at {cloneDamageMultiplier:0.#}× damage.";
+
     protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Poison;
 
     public Slinger()

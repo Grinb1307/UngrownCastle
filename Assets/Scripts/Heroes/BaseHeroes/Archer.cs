@@ -3,6 +3,8 @@ using System.Collections;
 
 public class Archer : BaseHeroes
 {
+    public override string SkillDetails => $"<b>Rapid Fire</b>\n{attackSpeedMultiplier:0.#}× attack speed and {attackDamageMultiplier:0.#}× damage for {skillDuration:0.#} s.";
+
     [Header("Rapid Fire Skill")]
     [SerializeField] private float attackSpeedMultiplier = 2f;
     [SerializeField] private float attackDamageMultiplier = 5f;

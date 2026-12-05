@@ -117,7 +117,7 @@ namespace UngrownCastle.Enemies
         public string EnemyName => enemyName;
         public float CurrentHp => currentHp;
         public float MaxHp => maxHp;
-        public float MoveSpeed => moveSpeed;
+        public float MoveSpeed => moveSpeed * 1.12f;
         public EnemyState State => state;
         public bool IsDead => state == EnemyState.Dead;
         public bool IsFlying => isFlying;
@@ -285,7 +285,7 @@ namespace UngrownCastle.Enemies
 
                 float globalSlowMultiplier = GetGlobalEnemyMoveSpeedMultiplier();
                 float effectiveSlow = Mathf.Min(slowMultiplier, globalSlowMultiplier);
-                float currentSpeed = moveSpeed * effectiveSlow;
+                float currentSpeed = MoveSpeed * effectiveSlow;
                 float moveDir = dx >= 0f ? 1f : -1f;
 
                 transform.position += new Vector3(moveDir, 0f, 0f) *
@@ -596,7 +596,7 @@ namespace UngrownCastle.Enemies
                 }
 
                 float moveDir = allyDx >= 0f ? 1f : -1f;
-                transform.position += new Vector3(moveDir, 0f, 0f) * (moveSpeed * slowMultiplier * Time.deltaTime);
+                transform.position += new Vector3(moveDir, 0f, 0f) * (MoveSpeed * slowMultiplier * Time.deltaTime);
             }
         }
 

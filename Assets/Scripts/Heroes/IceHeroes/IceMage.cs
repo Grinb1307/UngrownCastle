@@ -4,6 +4,8 @@ using UnityEngine.Serialization;
 
 public class IceMage : IceHeroes
 {
+    public override string SkillDetails => $"<b>Ice Spikes</b>\n{skillDamage:0.#} damage in a {skillRadius:0.#} radius. Freezes for {freezeDuration:0.#} s.";
+
     [Header("Ice Mage Skill")]
     [SerializeField] private GameObject iceSpikeZonePrefab;
 
@@ -56,6 +58,12 @@ public class IceMage : IceHeroes
     // Bắt đầu chọn vị trí sử dụng skill
     public override void UseSkill()
     {
+        if (AutoSkill && target != null)
+        {
+            targetingCircleObject.transform.position = target.position;
+            CastIceSkill();
+            return;
+        }
         isSelectingArea = true;
         waitingForMouseRelease = true;
 
@@ -132,7 +140,7 @@ public class IceMage : IceHeroes
     // Xác nhận vị trí và thi triển skill
     private void CastIceSkill()
     {
-        Vector2 skillPosition = GetMouseWorldPosition();
+        Vector2 skillPosition = AutoSkill && target != null ? (Vector2)target.position : GetMouseWorldPosition();
 
         GameObject zone = Instantiate(
             iceSpikeZonePrefab,

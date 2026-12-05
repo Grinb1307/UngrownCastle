@@ -3,6 +3,8 @@ using System.Collections;
 
 public class FireMage : FireHeroes
 {
+    public override string SkillDetails => $"<b>Meteor Shower</b>\n{meteorCount} meteors deal {meteorDamageMultiplier:0.#}× damage each.";
+
     [Header("Meteor Skill")]
     [SerializeField] private GameObject meteorPrefab;
 

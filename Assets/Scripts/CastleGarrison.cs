@@ -22,7 +22,7 @@ public class CastleGarrison : MonoBehaviour
     public Player Owner { get; set; }
     public IReadOnlyList<Heroes> Roster => heroRoster;
     public Vector3 SlotCenter(int slot) => transform.position +
-        new Vector3((slot % 3 - 1) * 0.92f, 0.32f + (slot / 3) * 0.68f, 0f);
+        new Vector3((slot % 3 - 1) * 0.92f, 0.32f + (slot / 3) * 0.92f, 0f);
 
     private readonly Heroes[] occupants = new Heroes[DefenseProgression.MaxHeroes];
     private float lastCameraAspect = -1f;
@@ -41,6 +41,16 @@ public class CastleGarrison : MonoBehaviour
         UpdateArcherGroupPosition(true);
 
         int capacity = DefenseProgression.HeroCapacity(castlePurchases);
+        // Move the live units with their saved slots, preserving summons and cooldowns.
+        foreach (var hero in deployedHeroes)
+        {
+            var placement = Owner.OwnedHero(hero.name);
+            int oldSlot = System.Array.IndexOf(occupants, hero);
+            if (oldSlot >= 0 && placement.slot != oldSlot)
+                hero.transform.position += SlotCenter(placement.slot) - SlotCenter(oldSlot);
+        }
+        System.Array.Clear(occupants, 0, occupants.Length);
+        foreach (var hero in deployedHeroes) occupants[Owner.OwnedHero(hero.name).slot] = hero;
         bool spawnedHero = false;
         for (int slot = 0; Owner != null && slot < capacity; slot++)
         {
@@ -56,6 +66,7 @@ public class CastleGarrison : MonoBehaviour
                 if (highlightChanges) StartCoroutine(PulseTransform(occupants[slot].transform));
             }
             occupants[slot].DamageMultiplier = placement.DamageMultiplier;
+            occupants[slot].AutoSkill = placement.autoSkill;
             occupants[slot].SpeedMultiplier = placement.SpeedMultiplier;
         }
 
