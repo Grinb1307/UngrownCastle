@@ -220,7 +220,7 @@ public class Alchemist : MonoBehaviour, IHeroElement
 
         foreach (Enemy e in allEnemies)
         {
-            if (e == null || !e.gameObject.activeInHierarchy || e.IsDead || e.IsTrainingDummy)
+            if (e == null || !e.gameObject.activeInHierarchy || e.IsDead || e.IsTrainingDummy || e.IsFlying)
                 continue;
 
             if (e.IsFrog)
@@ -304,7 +304,7 @@ public class Alchemist : MonoBehaviour, IHeroElement
         foreach (Collider2D col in hits)
         {
             Enemy enemy = col.GetComponentInParent<Enemy>();
-            if (enemy == null || enemy.IsDead || !affected.Add(enemy))
+            if (enemy == null || enemy.IsDead || enemy.IsFlying || !affected.Add(enemy))
                 continue;
 
             ElementSynergyManager.NotifyEnemyHit(enemy, elements);

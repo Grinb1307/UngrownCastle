@@ -128,36 +128,38 @@ public class LightningMage : MonoBehaviour, IHeroElement
             dimFadeCoroutine = null;
         }
 
+        if (!active)
+        {
+            if (dimOverlayObject != null)
+            {
+                dimOverlayObject.SetActive(false);
+            }
+            return;
+        }
+
         EnsureDimOverlay();
         if (dimOverlayObject == null) return;
 
-        if (active)
+        Camera cam = Camera.main;
+        if (cam != null)
         {
-            Camera cam = Camera.main;
-            if (cam != null)
-            {
-                dimOverlayObject.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
-                float height = cam.orthographic ? cam.orthographicSize * 2f + 4f : 24f;
-                float width = cam.orthographic ? height * cam.aspect + 4f : 40f;
-                dimOverlayObject.transform.localScale = new Vector3(width, height, 1f);
-            }
-            else
-            {
-                dimOverlayObject.transform.position = new Vector3(transform.position.x, transform.position.y, 0f);
-                dimOverlayObject.transform.localScale = new Vector3(40f, 24f, 1f);
-            }
-
-            if (dimOverlayRenderer != null)
-            {
-                dimOverlayRenderer.sortingOrder = dimSortingOrder;
-                dimOverlayRenderer.color = new Color(0f, 0f, 0f, dimAlpha);
-            }
-            dimOverlayObject.SetActive(true);
+            dimOverlayObject.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
+            float height = cam.orthographic ? cam.orthographicSize * 2f + 4f : 24f;
+            float width = cam.orthographic ? height * cam.aspect + 4f : 40f;
+            dimOverlayObject.transform.localScale = new Vector3(width, height, 1f);
         }
         else
         {
-            dimOverlayObject.SetActive(false);
+            dimOverlayObject.transform.position = new Vector3(transform.position.x, transform.position.y, 0f);
+            dimOverlayObject.transform.localScale = new Vector3(40f, 24f, 1f);
         }
+
+        if (dimOverlayRenderer != null)
+        {
+            dimOverlayRenderer.sortingOrder = dimSortingOrder;
+            dimOverlayRenderer.color = new Color(0f, 0f, 0f, dimAlpha);
+        }
+        dimOverlayObject.SetActive(true);
     }
 
     private void OnThunderstormFinished()
@@ -533,6 +535,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
         if (dimOverlayObject != null)
         {
             Destroy(dimOverlayObject);
+            dimOverlayObject = null;
         }
     }
 }

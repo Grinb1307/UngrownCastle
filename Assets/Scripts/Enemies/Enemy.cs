@@ -35,10 +35,6 @@ namespace UngrownCastle.Enemies
         [SerializeField] private SpriteRenderer[] renderersToFlash;
         [SerializeField] private SortingGroup sortingGroup;
 
-        [Header("Depth Sorting")]
-        [SerializeField] private int sortingOrderBase = 1000;
-        [SerializeField] private int sortingPrecision = 100;
-        [SerializeField] private float sortingYOffset = 0f;
         [Header("Ice Effects")]
         private float slowMultiplier = 1f;
         private Coroutine slowCoroutine;
