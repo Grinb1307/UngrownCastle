@@ -35,6 +35,7 @@ public class SuccubusUltimate : MonoBehaviour
     private Vector3 heartTargetScale;
     private Quaternion heartTargetRotation = Quaternion.identity;
     private SpriteRenderer heartRenderer;
+    private IHeroElement ownerElement;
     private bool isReadyToUse = true;
     private bool isExecuting = false;
     private IHeroElement ownerElement;

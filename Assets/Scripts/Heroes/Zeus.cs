@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class Zeus : MonoBehaviour
+public class Zeus : MonoBehaviour, IHeroElement
 {
     [Header("Element")]
     [SerializeField] private HeroElement elements = HeroElement.Lightning;
@@ -283,6 +283,11 @@ public class Zeus : MonoBehaviour
             }
         }
 
+
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
+            : 1f;
+        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult);
 
         count_timer = 0f;
         // Chờ một nhịp ngắn ở cuối đòn chém
