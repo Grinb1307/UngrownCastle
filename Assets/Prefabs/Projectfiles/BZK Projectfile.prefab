@@ -170,5 +170,5 @@ MonoBehaviour:
   lifeTime: 5
   explosionRadius: 2
   explosionDamageMultiplier: 1
-  explosionPrefab: {fileID: 2268032705332488120, guid: 347d82fa79c47874180a43e44f28c659, type: 3}
+  explosionPrefab: {fileID: 4950418407753162499, guid: c31e4eb8a70399442a803d61351b2b06, type: 3}
   explosionLifetime: 1

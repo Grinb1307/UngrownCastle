@@ -670,6 +670,7 @@ GameObject:
   - component: {fileID: 1163280160735629214}
   - component: {fileID: 8414984032781790897}
   - component: {fileID: 7710000000001000003}
+  - component: {fileID: 7720000000001000021}
   m_Layer: 0
   m_Name: LightningMage
   m_TagString: Untagged
@@ -717,6 +718,7 @@ MonoBehaviour:
   StickEndZ: -100
   StickDuration: 0.15
   recoverDelay: 0.1
+<<<<<<< Updated upstream
   attackRange: 8
   enemyLayer:
     serializedVersion: 2
@@ -730,3 +732,39 @@ MonoBehaviour:
   lightningBoltPrefab: {fileID: 100001, guid: a7b9c4d2e8f14a56b3c2d1e0f9a8b7c6, type: 3}
   targetingCirclePrefab: {fileID: 100001, guid: b8c9d0e1f2a34b56c7d8e9f0a1b2c3d4, type: 3}
   targetingCircleObject: {fileID: 0}
+=======
+--- !u!114 &7710000000001000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8604906395294358948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []
+--- !u!114 &7720000000001000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8604906395294358948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a4b2c1d8e34f5a9b1c2d3e4f5a6b01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shadowSprite: {fileID: 21300000, guid: 324594b275d64f96b605baa81546fe8e, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.45}
+  widthRatio: 0.78
+  heightToWidthRatio: 0.28
+  verticalOffset: 0.02
+  sortingOrderOffset: -1
+>>>>>>> Stashed changes
