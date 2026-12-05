@@ -14,23 +14,31 @@ public class CastleUpgrades : MonoBehaviour
     [SerializeField] private Image healthBar;
 
     private CastleGarrison garrison;
-    private int lastCastlePurchases = -1;
-    private int lastArcherPurchases = -1;
+    private bool deployed;
+    private TMP_Text castleCost;
+    private TMP_Text archerCost;
     private float missingHealth;
 
-    public float MaxHealth => DefenseProgression.CastleHealth(player.CastlePurchases);
-    public float Health => Mathf.Max(0, MaxHealth - missingHealth);
+    public Player Owner => player;
+    public float MaxHealth => player != null ? DefenseProgression.CastleHealth(player.CastlePurchases) : 100f;
+    public float Health => Mathf.Max(0f, MaxHealth - missingHealth);
+    public CastleGarrison Garrison => garrison;
 
     private void Start()
     {
-        castleButton.interactable = archerButton.interactable = false;
-        if (!player.IsReady) return;
+        if (castleButton != null) castleButton.interactable = false;
+        if (archerButton != null) archerButton.interactable = false;
+        if (player == null || !player.IsReady || garrisonPrefab == null) return;
 
         garrison = Instantiate(garrisonPrefab, transform.position, Quaternion.identity);
         // Keep the garrison in the castle's scene, independent of the tower artwork's scale.
         garrison.transform.SetParent(transform, true);
-        castleButton.onClick.AddListener(BuyCastleUpgrade);
-        archerButton.onClick.AddListener(BuyArcherUpgrade);
+        if (castleButton != null) castleButton.onClick.AddListener(BuyCastleUpgrade);
+        if (archerButton != null) archerButton.onClick.AddListener(BuyArcherUpgrade);
+        garrison.Owner = player;
+        gameObject.AddComponent<CastleLobby>().Initialize(this);
+        castleCost = SplitLabel(castleLabel, "Upgrade Castle");
+        archerCost = SplitLabel(archerLabel, "Upgrade Archer");
         player.EconomyChanged += Refresh;
         Refresh();
     }
@@ -42,26 +50,37 @@ public class CastleUpgrades : MonoBehaviour
         if (archerButton != null) archerButton.onClick.RemoveListener(BuyArcherUpgrade);
     }
 
-    private void BuyCastleUpgrade() => player.TryUpgradeCastle();
-    private void BuyArcherUpgrade() => player.TryUpgradeArchers();
+    private void BuyCastleUpgrade()
+    {
+        if (player != null && player.TryUpgradeCastle() && Round1Settings.Instance != null)
+            Round1Settings.Instance.PlayClick();
+    }
+
+    private void BuyArcherUpgrade()
+    {
+        if (player != null && player.TryUpgradeArchers() && Round1Settings.Instance != null)
+            Round1Settings.Instance.PlayClick();
+    }
 
     public void TakeDamage(float amount)
     {
-        if (amount <= 0 || !player.IsReady) return;
+        if (amount <= 0f || player == null || !player.IsReady) return;
         missingHealth = Mathf.Min(MaxHealth, missingHealth + amount);
         RefreshHealth();
     }
 
     public void RestoreHealth()
     {
-        missingHealth = 0;
+        missingHealth = 0f;
         RefreshHealth();
     }
 
     private void RefreshHealth()
     {
-        healthLabel.text = Mathf.CeilToInt(Health).ToString();
-        healthBar.fillAmount = Health / MaxHealth;
+        if (healthLabel != null)
+            healthLabel.text = Mathf.CeilToInt(Health).ToString();
+        if (healthBar != null)
+            healthBar.fillAmount = MaxHealth > 0f ? Health / MaxHealth : 0f;
     }
 
     private void Refresh()
@@ -70,19 +89,48 @@ public class CastleUpgrades : MonoBehaviour
         int archers = player.ArcherPurchases;
         long castlePrice = DefenseProgression.CastlePrice(castle);
         long archerPrice = DefenseProgression.ArcherPrice(archers);
-        castleButton.interactable = player.Coin >= castlePrice;
-        archerButton.interactable = player.Coin >= archerPrice;
 
-        if (castle == lastCastlePurchases && archers == lastArcherPurchases) return;
-        lastCastlePurchases = castle;
-        lastArcherPurchases = archers;
-        garrison.Deploy(castle, archers);
-        castleLabel.text = $"Upgrade Castle\n<size=80%>Lv.{castle + 1}   {castlePrice:N0} G</size>";
+        if (castleButton != null) castleButton.interactable = player.Coin >= castlePrice;
+        if (archerButton != null) archerButton.interactable = player.Coin >= archerPrice;
+
+        bool highlight = deployed;
+        deployed = true;
+
+        if (garrison != null)
+            garrison.Deploy(castle, archers, highlight);
+
+        if (castleCost) castleCost.text = $"Lv.{DefenseProgression.CastleLevel(castle)}    {castlePrice:N0} G";
         int count = DefenseProgression.ArcherCount(archers);
-        int nextArcher = (archers - DefenseProgression.RecruitmentUpgrades) % DefenseProgression.MaxArchers + 1;
-        archerLabel.text = count < DefenseProgression.MaxArchers
-            ? $"Upgrade Archer\n<size=80%>{count}/20   {archerPrice:N0} G</size>"
-            : $"Train Archer\n<size=80%>#{nextArcher}   {archerPrice:N0} G</size>";
+        string target = count < DefenseProgression.MaxArchers
+            ? $"{count}/{DefenseProgression.MaxArchers}"
+            : $"#{DefenseProgression.NextTrainedArcherSlot(archers) + 1}";
+        if (archerCost) archerCost.text = $"{target}    {archerPrice:N0} G";
+
         RefreshHealth();
+    }
+
+    private static TMP_Text SplitLabel(TMP_Text title, string caption)
+    {
+        if (!title) return null;
+        TMP_Text cost = Instantiate(title, title.transform.parent);
+        cost.name = caption + " cost";
+        SetBand(title, .53f, .94f, 23);
+        SetBand(cost, .08f, .48f, 18);
+        title.text = caption;
+        cost.color = new Color(1f, .85f, .48f);
+        return cost;
+    }
+
+    private static void SetBand(TMP_Text label, float bottom, float top, float maxSize)
+    {
+        label.rectTransform.anchorMin = new Vector2(.04f, bottom);
+        label.rectTransform.anchorMax = new Vector2(.96f, top);
+        label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+        label.margin = Vector4.zero;
+        label.alignment = TextAlignmentOptions.Center;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 8;
+        label.fontSizeMax = maxSize;
+        label.raycastTarget = false;
     }
 }

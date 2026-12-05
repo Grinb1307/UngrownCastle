@@ -186,6 +186,7 @@ GameObject:
   - component: {fileID: 5062023787175892822}
   - component: {fileID: 7260754026609644040}
   - component: {fileID: 7710000000008000024}
+  - component: {fileID: 7720000000001000006}
   m_Layer: 0
   m_Name: Elf
   m_TagString: Untagged
@@ -717,3 +718,21 @@ MonoBehaviour:
   bobSpeed: 4.5
   bodyParts: []
   anchoredLegs: []
+--- !u!114 &7720000000001000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3288672778987108401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a4b2c1d8e34f5a9b1c2d3e4f5a6b01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shadowSprite: {fileID: 21300000, guid: 324594b275d64f96b605baa81546fe8e, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.45}
+  widthRatio: 0.78
+  heightToWidthRatio: 0.28
+  verticalOffset: 0.02
+  sortingOrderOffset: -1

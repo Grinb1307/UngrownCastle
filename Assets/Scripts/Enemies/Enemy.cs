@@ -162,26 +162,37 @@ namespace UngrownCastle.Enemies
 
         private void FindCastle()
         {
+            if (castleDefense == null)
+            {
+                castleDefense = targetCastle != null
+                    ? targetCastle.GetComponentInParent<CastleUpgrades>()
+                    : FindFirstObjectByType<CastleUpgrades>();
+            }
+
             if (targetCastle == null)
             {
-                GameObject castleObj = GameObject.Find("Castle");
-                if (castleObj != null)
+                if (castleDefense != null)
                 {
-                    targetCastle = castleObj.transform;
+                    targetCastle = castleDefense.transform;
                 }
                 else
                 {
-                    Debug.LogWarning($"[{enemyName}] No GameObject named 'Castle' found. Using castleStopX={castleStopX} as target.");
+                    GameObject castleObj = GameObject.Find("Castle");
+                    if (castleObj != null)
+                    {
+                        targetCastle = castleObj.transform;
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[{enemyName}] No GameObject named 'Castle' found. Using castleStopX={castleStopX} as target.");
+                    }
                 }
             }
 
             if (targetCastle != null && castleCollider == null)
             {
+                // Only inspect the castle object itself so we never bind to Garrison/Archer/Hero child colliders.
                 castleCollider = targetCastle.GetComponent<Collider2D>();
-                if (castleCollider == null)
-                {
-                    castleCollider = targetCastle.GetComponentInChildren<Collider2D>();
-                }
             }
         }
 
@@ -195,10 +206,13 @@ namespace UngrownCastle.Enemies
 
         private void Start()
         {
+            RefreshGlobalIceVisualState();
+
             if (isTrainingDummy)
                 return;
 
             FindCastle();
+            rewardOwner = FindFirstObjectByType<Player>();
 
             float targetX = targetCastle != null ? targetCastle.position.x : castleStopX;
             float dx = targetX - transform.position.x;
@@ -265,7 +279,9 @@ namespace UngrownCastle.Enemies
                     }
                 }
 
-                float currentSpeed = moveSpeed * slowMultiplier;
+                float globalSlowMultiplier = GetGlobalEnemyMoveSpeedMultiplier();
+                float effectiveSlow = Mathf.Min(slowMultiplier, globalSlowMultiplier);
+                float currentSpeed = moveSpeed * effectiveSlow;
                 float moveDir = dx >= 0f ? 1f : -1f;
 
                 transform.position += new Vector3(moveDir, 0f, 0f) *
@@ -1006,7 +1022,7 @@ namespace UngrownCastle.Enemies
 
         private bool IsCollidingWithCastle()
         {
-            if (castleCollider == null)
+            if (castleCollider == null && targetCastle == null)
             {
                 FindCastle();
             }
@@ -1022,15 +1038,16 @@ namespace UngrownCastle.Enemies
                 return colDist.isValid && (colDist.isOverlapped || colDist.distance <= 0.02f);
             }
 
-            return false;
+            // Fallback when the Castle has no Collider2D: stop at the front wall of the Castle.
+            float frontX = (targetCastle != null ? targetCastle.position.x : castleStopX) + 0.85f;
+            return transform.position.x - frontX <= attackRange;
         }
 
         private bool IsCastleCollider(Collider2D other)
         {
             if (other == null) return false;
-            return other == castleCollider ||
-                   other.gameObject.name == "Castle" ||
-                   (targetCastle != null && other.transform.IsChildOf(targetCastle));
+            return (castleCollider != null && other == castleCollider) ||
+                   other.gameObject.name == "Castle";
         }
 
         private void OnTriggerEnter2D(Collider2D other)

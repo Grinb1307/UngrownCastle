@@ -147,8 +147,8 @@ public class Slinger : SummonHeroes
             if (cloneAI != null)
             {
                 cloneAI.Initialize(
-                    damage * cloneDamageMultiplier,
-                    cloneAttackSpeed,
+                    damage * cloneDamageMultiplier * DamageMultiplier,
+                    cloneAttackSpeed * SpeedMultiplier,
                     attackRange,
                     enemyLayer,
                     spearPrefab,

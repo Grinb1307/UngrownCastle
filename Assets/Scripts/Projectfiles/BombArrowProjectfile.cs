@@ -138,11 +138,43 @@ public class BombArrowProjectile : MonoBehaviour
 
         if (explosionPrefab != null)
         {
-            Instantiate(
+            GameObject explosion = Instantiate(
                 explosionPrefab,
                 hitPosition,
-                Quaternion.identity
+                explosionPrefab.transform.rotation
             );
+
+            BombArrowExplosion bombExplosion = explosion.GetComponent<BombArrowExplosion>();
+
+            if (bombExplosion != null)
+            {
+                bombExplosion.SetExplosionRadius(explosionRadius);
+            }
+            else
+            {
+                TNTExplosion tntExplosion = explosion.GetComponent<TNTExplosion>();
+
+                if (tntExplosion != null)
+                {
+                    tntExplosion.SetExplosionRadius(explosionRadius);
+                }
+                else
+                {
+                    SpriteRenderer sr = explosion.GetComponentInChildren<SpriteRenderer>();
+
+                    if (sr != null && sr.sprite != null && explosionRadius > 0f)
+                    {
+                        Vector2 spriteSize = sr.sprite.bounds.size;
+                        float baseDiameter = Mathf.Max(spriteSize.x, spriteSize.y);
+
+                        if (baseDiameter > 0f)
+                        {
+                            float scale = (explosionRadius * 2f) / baseDiameter;
+                            explosion.transform.localScale = new Vector3(scale, scale, 1f);
+                        }
+                    }
+                }
+            }
         }
         else
         {
@@ -150,6 +182,12 @@ public class BombArrowProjectile : MonoBehaviour
         }
 
         Destroy(gameObject);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, explosionRadius);
     }
 
     private void ApplyExplosionDamage(Vector2 hitPosition, Collider2D directHit)

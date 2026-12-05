@@ -17,6 +17,8 @@ public class PlayerSaveData
     public int diamond = 100;
     public int castlePurchases;
     public int archerPurchases;
+    public List<HeroPlacement> heroes = new List<HeroPlacement>();
+    public int clearedWaves;
 
     public List<InventoryEntry> inventory =
         new List<InventoryEntry>();
@@ -38,7 +40,7 @@ public class InventorySlotView
     public TMP_Text quantityText;
 }
 
-public class Player : MonoBehaviour
+public partial class Player : MonoBehaviour
 {
     private const string SaveKey = "UngrownCastle.Player.v1";
     public const int CycleLength = 6;
@@ -86,11 +88,16 @@ public class Player : MonoBehaviour
             }
         }
 
+        else data.coin = 0; // New defenders earn their first recruit in wave one.
+
         if (data.inventory == null)
             data.inventory = new List<InventoryEntry>();
 
         data.castlePurchases = Math.Max(0, data.castlePurchases);
         data.archerPurchases = Math.Max(0, data.archerPurchases);
+        if (data.heroes == null) data.heroes = new List<HeroPlacement>();
+        if (data.heroes.Count == 0)
+            data.heroes.Add(new HeroPlacement { id = "Archer", slot = 1 });
         IsReady = true;
     }
 

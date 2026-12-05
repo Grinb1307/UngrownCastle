@@ -78,6 +78,7 @@ public abstract class SummonHeroes : Heroes
             SummonedUnitAI unitAI = summonedUnit.GetComponent<SummonedUnitAI>();
             if (unitAI != null)
             {
+                unitAI.Summoner = this;
                 unitAI.SetOwnerCombatInfo(Elements, critChance, critMultiplier);
             }
 
@@ -122,6 +123,7 @@ public abstract class SummonHeroes : Heroes
             SummonedUnitAI unitAI = extraUnit.GetComponent<SummonedUnitAI>();
             if (unitAI != null)
             {
+                unitAI.Summoner = this;
                 unitAI.SetOwnerCombatInfo(Elements, critChance, critMultiplier);
             }
 

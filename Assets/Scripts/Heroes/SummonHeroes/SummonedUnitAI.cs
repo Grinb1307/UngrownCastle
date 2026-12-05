@@ -48,6 +48,7 @@ public abstract class SummonedUnitAI : MonoBehaviour
     private int walkParameterHash;
     private int attackTriggerHash;
 
+    public Heroes Summoner { get; set; }
     public float Damage => damage;
     public float AttackRange => attackRange;
     public float AttackSpeed => attackSpeed;
@@ -322,7 +323,7 @@ public abstract class SummonedUnitAI : MonoBehaviour
         float speedMult = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(ownerElements)
             : 1f;
-        float effectiveAttackSpeed = attackSpeed * speedMult;
+        float effectiveAttackSpeed = attackSpeed * speedMult * (Summoner ? Summoner.SpeedMultiplier : 1f);
         float attackInterval = effectiveAttackSpeed > 0f ? 1f / effectiveAttackSpeed : 1.5f;
         nextAttackTime = Time.time + attackInterval;
 
@@ -384,7 +385,7 @@ public abstract class SummonedUnitAI : MonoBehaviour
             ? ElementSynergyManager.Instance.GetSummonDamageMultiplier()
             : 1f;
 
-        float scaledBaseDamage = baseAttackDamage * summonMult;
+        float scaledBaseDamage = baseAttackDamage * summonMult * (Summoner ? Summoner.DamageMultiplier : 1f);
 
         if (useOwnerSynergyCombat && ElementSynergyManager.Instance != null)
         {

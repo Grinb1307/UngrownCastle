@@ -11,11 +11,16 @@ public class Archer : BaseHeroes
     [SerializeField] private SpriteRenderer townHead;
     private int trainingRank = -1;
 
+    public int TrainingRank => Mathf.Max(0, trainingRank);
+    public float CurrentDamage => damage;
+    public float CurrentAttackSpeed => attackSpeed;
+
     public void SetTownTraining(int rank, Sprite head)
     {
         if (trainingRank == rank) return;
         trainingRank = rank;
-        townHead.sprite = head;
+        if (townHead != null && head != null)
+            townHead.sprite = head;
         RecalculateStats();
     }
 
@@ -101,7 +106,7 @@ public class Archer : BaseHeroes
         float finalSpeedMult = Mathf.Max(ownSpeedMult, externalAttackSpeedMultiplier);
 
         int rank = Mathf.Max(0, trainingRank);
-        attackSpeed = (baseAttackSpeed + rank * 0.075f) * finalSpeedMult;
-        damage = (baseDamage + rank * 0.5f) * (isOwnSkillActive ? attackDamageMultiplier : 1f);
+        attackSpeed = (baseAttackSpeed + DefenseProgression.ArcherAttackSpeedBonus(rank)) * finalSpeedMult;
+        damage = (baseDamage + DefenseProgression.ArcherDamageBonus(rank)) * (isOwnSkillActive ? attackDamageMultiplier : 1f);
     }
 }
