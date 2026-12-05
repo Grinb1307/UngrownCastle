@@ -13,6 +13,8 @@ public class CastleUpgrades : MonoBehaviour
     [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private Image healthBar;
 
+    private Image experienceBar;
+    private TMP_Text levelLabel;
     private CastleGarrison garrison;
     private bool deployed;
     private TMP_Text castleCost;
@@ -30,6 +32,7 @@ public class CastleUpgrades : MonoBehaviour
         if (archerButton != null) archerButton.interactable = false;
         if (player == null || !player.IsReady || garrisonPrefab == null) return;
 
+        BindStatusBars();
         garrison = Instantiate(garrisonPrefab, transform.position, Quaternion.identity);
         // Keep the garrison in the castle's scene, independent of the tower artwork's scale.
         garrison.transform.SetParent(transform, true);
@@ -75,6 +78,32 @@ public class CastleUpgrades : MonoBehaviour
         RefreshHealth();
     }
 
+    private void BindStatusBars()
+    {
+        // The editable Round 1 HUD has been rebuilt with new scene object IDs.
+        Canvas canvas = castleButton.GetComponentInParent<Canvas>().rootCanvas;
+        foreach (var child in canvas.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (child.name != "Status_bar") continue;
+            healthBar = child.Find("Blackbar_HP/HP_bar").GetComponent<Image>();
+            healthLabel = child.Find("Blackbar_HP/HP_value").GetComponent<TMP_Text>();
+            levelLabel = child.Find("Blackbar_Level/Level_value").GetComponent<TMP_Text>();
+            experienceBar = child.Find("Blackbar_Level/Level_bar").GetComponent<Image>();
+            experienceBar.transform.parent.GetComponent<Image>().color = Color.black;
+            break;
+        }
+        SetHorizontalFill(healthBar);
+        SetHorizontalFill(experienceBar);
+    }
+
+    private static void SetHorizontalFill(Image bar)
+    {
+        if (!bar) return;
+        bar.type = Image.Type.Filled;
+        bar.fillMethod = Image.FillMethod.Horizontal;
+        bar.fillOrigin = (int)Image.OriginHorizontal.Left;
+    }
+
     private void RefreshHealth()
     {
         if (healthLabel != null)
@@ -85,6 +114,8 @@ public class CastleUpgrades : MonoBehaviour
 
     private void Refresh()
     {
+        if (levelLabel) levelLabel.text = player.PlayerLevel.ToString();
+        if (experienceBar) experienceBar.fillAmount = (float)player.Experience / player.NextLevelExperience;
         int castle = player.CastlePurchases;
         int archers = player.ArcherPurchases;
         long castlePrice = DefenseProgression.CastlePrice(castle);

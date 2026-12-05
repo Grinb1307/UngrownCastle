@@ -46,8 +46,8 @@ public static class HeroMarket
     public static readonly string[] Treasures = { "iron_blade", "ember_blade", "wind_ring", "storm_ring" };
     public static string ItemName(string id) => id switch
     {
-        "iron_blade" => "Iron Blade  +10% damage", "ember_blade" => "Ember Blade  +20% damage",
-        "wind_ring" => "Wind Ring  +8% speed", "storm_ring" => "Storm Ring  +15% speed", _ => "Empty"
+        "iron_blade" => "Iron Blade (Common)  +10% damage", "ember_blade" => "Ember Blade (Rare)  +20% damage",
+        "wind_ring" => "Wind Ring (Common)  +8% speed", "storm_ring" => "Storm Ring (Rare)  +15% speed", _ => "Empty"
     };
 }
 
@@ -117,7 +117,16 @@ public partial class Player
         return true;
     }
 
-    public string CompleteWave(int number, bool boss)
+    public int PlayerLevel => data.playerLevel;
+    public int Experience => data.experience;
+    public long NextLevelExperience => 100L + 50L * (PlayerLevel - 1);
+    // The two stronger versions of the blade and ring share the rare drop pool.
+    public int RareDropPercent => (int)Math.Min(75L, 20L + 5L * (PlayerLevel - 1));
+
+    private long WaveReward(int amount) =>
+        Math.Min(int.MaxValue, Math.Max(0, (long)amount) * (100L + 10L * (PlayerLevel - 1)) / 100L);
+
+    public string CompleteWave(int number, bool boss, int gold, int xp)
     {
         if (!IsReady) return null;
         data.clearedWaves = Math.Max(number, data.clearedWaves);
@@ -125,11 +134,21 @@ public partial class Player
         if (boss)
         {
             int roll = UnityEngine.Random.Range(0, 100);
-            loot = HeroMarket.Treasures[roll < 40 ? 0 : roll < 50 ? 1 : roll < 90 ? 2 : 3];
+            bool rare = roll < RareDropPercent;
+            int family = UnityEngine.Random.Range(0, 2);
+            loot = HeroMarket.Treasures[family * 2 + (rare ? 1 : 0)];
             InventoryEntry entry = data.inventory.Find(e => e.itemId == loot);
             if (entry == null) data.inventory.Add(new InventoryEntry { itemId = loot, quantity = 1 });
             else if (entry.quantity < int.MaxValue) entry.quantity++;
         }
+        data.coin = (int)Math.Min(int.MaxValue, data.coin + WaveReward(gold));
+        long experience = data.experience + WaveReward(xp);
+        while (experience >= NextLevelExperience && data.playerLevel < int.MaxValue)
+        {
+            experience -= NextLevelExperience;
+            data.playerLevel++;
+        }
+        data.experience = (int)Math.Min(int.MaxValue, experience);
         CommitEconomyChange();
         return loot;
     }

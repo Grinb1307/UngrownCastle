@@ -66,6 +66,8 @@ namespace UngrownCastle.Wave
         public string LastLoot { get; private set; }
         private int spawned;
         private int waveSize;
+        private int waveGold;
+        private int waveExperience;
         public bool IsWaveRunning => isWaveRunning;
 
         private void Start()
@@ -163,6 +165,8 @@ namespace UngrownCastle.Wave
             LastLoot = null;
             CurrentWave = index + 1;
             spawned = 0;
+            waveGold = 0;
+            waveExperience = 0;
             waveSize = 0;
             foreach (var group in wave.spawnItems)
                 if (group.enemyPrefab != null) waveSize += group.count;
@@ -193,7 +197,7 @@ namespace UngrownCastle.Wave
             isWaveRunning = false;
             if (castle != null && castle.Owner != null)
                 LastLoot = castle.Owner.CompleteWave(index + 1, wave.spawnItems.Exists(group =>
-                    group.enemyPrefab != null && group.enemyPrefab == taurenPrefab));
+                    group.enemyPrefab != null && group.enemyPrefab == taurenPrefab), waveGold, waveExperience);
             currentWaveIndex = Mathf.Max(currentWaveIndex, index + 1);
             if (preparationMenu != null) preparationMenu.SetActive(true);
 
@@ -213,6 +217,12 @@ namespace UngrownCastle.Wave
             isWaveRunning = false;
             if (preparationMenu != null) preparationMenu.SetActive(true);
             return true;
+        }
+
+        private void CountKillReward(int gold, int xp)
+        {
+            waveGold += gold;
+            waveExperience += xp;
         }
 
         private void SpawnEnemy(GameObject prefab)
@@ -238,6 +248,8 @@ namespace UngrownCastle.Wave
 
             GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
 
+            if (castle && enemy.TryGetComponent<Enemy>(out var combatant))
+                combatant.WaveKillReward = CountKillReward;
             spawned++;
             activeEnemies.Add(enemy);
             Debug.Log($"[WaveSpawner] Spawned {prefab.name} at {pos}");

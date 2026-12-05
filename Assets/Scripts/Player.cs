@@ -19,6 +19,8 @@ public class PlayerSaveData
     public int archerPurchases;
     public List<HeroPlacement> heroes = new List<HeroPlacement>();
     public int clearedWaves;
+    public int playerLevel = 1;
+    public int experience;
 
     public List<InventoryEntry> inventory =
         new List<InventoryEntry>();
@@ -98,6 +100,8 @@ public partial class Player : MonoBehaviour
         if (data.heroes == null) data.heroes = new List<HeroPlacement>();
         if (data.heroes.Count == 0)
             data.heroes.Add(new HeroPlacement { id = "Archer", slot = 1 });
+        data.playerLevel = Math.Max(1, data.playerLevel);
+        data.experience = Math.Max(0, data.experience);
         IsReady = true;
     }
 

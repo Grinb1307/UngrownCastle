@@ -100,6 +100,7 @@ namespace UngrownCastle.Enemies
 
         // Current runtime stats
         private CastleUpgrades castleDefense;
+        internal System.Action<int, int> WaveKillReward { get; set; }
         private Player rewardOwner;
         private float currentHp;
         private EnemyState state = EnemyState.Moving;
@@ -400,7 +401,11 @@ namespace UngrownCastle.Enemies
                 walkAnimation.OnDeath();
             }
 
-            if (!isTrainingDummy && rewardOwner != null) rewardOwner.AwardGold(goldReward);
+            if (!isTrainingDummy)
+            {
+                if (WaveKillReward != null) WaveKillReward(goldReward, expReward);
+                else if (rewardOwner != null) rewardOwner.AwardGold(goldReward);
+            }
             Debug.Log($"[{enemyName}] died! +{goldReward} Gold, +{expReward} Exp");
             StartCoroutine(FadeAndDestroyRoutine());
         }
