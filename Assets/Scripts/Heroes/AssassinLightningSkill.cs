@@ -162,6 +162,14 @@ public class AssassinLightningSkill : MonoBehaviour
         Round1Settings.RegisterEffect(lightning);
         lightning.transform.localScale = Vector3.zero;
 
+        IHeroElement ownerElement = GetComponent<IHeroElement>();
+        HeroElement elem = ownerElement != null ? ownerElement.Elements : HeroElement.Lightning;
+        float cdMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elem)
+            : 1f;
+        float effectiveExpand = expandDuration * cdMult;
+        float effectiveShrink = shrinkDuration * cdMult;
+
         // Phóng to
         float elapsed = 0f;
         while (elapsed < effectiveExpand)

@@ -286,6 +286,10 @@ public class Zeus : MonoBehaviour
 
         count_timer = 0f;
         // Chờ một nhịp ngắn ở cuối đòn chém
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
+            : 1f;
+        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult);
         yield return new WaitForSeconds(effectiveRecoverDelay);
 
         if (Hammer != null)

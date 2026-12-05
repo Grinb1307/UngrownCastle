@@ -97,6 +97,12 @@ public class Succubus : MonoBehaviour, IHeroElement
 
         if (clawTransform == null || bodyTransform == null) return;
 
+        float speedMult = ElementSynergyManager.Instance != null
+            ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
+            : 1f;
+        float effectiveInterval = attackInterval / Mathf.Max(0.1f, speedMult);
+        float effectiveSlashDuration = slashDuration / Mathf.Max(0.1f, speedMult);
+
         // 1. Đếm nhịp tự động đánh thường khi có Enemy trong tầm
         if (!isSlashing)
         {

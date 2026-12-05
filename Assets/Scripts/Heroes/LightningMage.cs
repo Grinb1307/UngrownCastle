@@ -5,6 +5,12 @@ using UngrownCastle.Enemies;
 
 public class LightningMage : MonoBehaviour, IHeroElement
 {
+    [Header("Element")]
+    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+
+    public HeroElement Elements => elements;
+    public bool HasElement(HeroElement element) => elements.HasElement(element);
+
     private bool isAttacking = false;
 
     public Transform Stick;
