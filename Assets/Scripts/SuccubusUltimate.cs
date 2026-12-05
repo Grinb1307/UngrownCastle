@@ -38,7 +38,6 @@ public class SuccubusUltimate : MonoBehaviour
     private IHeroElement ownerElement;
     private bool isReadyToUse = true;
     private bool isExecuting = false;
-    private IHeroElement ownerElement;
 
     void Awake()
     {
