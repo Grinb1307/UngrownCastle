@@ -19,6 +19,12 @@ public class CastleGarrison : MonoBehaviour
 
     private readonly List<Archer> archers = new List<Archer>();
     private readonly List<Heroes> deployedHeroes = new List<Heroes>();
+    public Player Owner { get; set; }
+    public IReadOnlyList<Heroes> Roster => heroRoster;
+    public Vector3 SlotCenter(int slot) => transform.position +
+        new Vector3((slot % 3 - 1) * 0.92f, 0.32f + (slot / 3) * 0.68f, 0f);
+
+    private readonly Heroes[] occupants = new Heroes[DefenseProgression.MaxHeroes];
     private float lastCameraAspect = -1f;
 
     public int HeroCount => deployedHeroes.Count;
@@ -35,23 +41,22 @@ public class CastleGarrison : MonoBehaviour
         UpdateArcherGroupPosition(true);
 
         int capacity = DefenseProgression.HeroCapacity(castlePurchases);
-        int rosterLimit = heroRoster != null ? heroRoster.Length : 0;
-        int targetHeroes = Mathf.Min(capacity, rosterLimit);
         bool spawnedHero = false;
-        while (deployedHeroes.Count < targetHeroes)
+        for (int slot = 0; Owner != null && slot < capacity; slot++)
         {
-            Heroes hero = DeployHero(deployedHeroes.Count);
-            if (hero != null)
+            HeroPlacement placement = Owner.AtSlot(slot);
+            if (placement == null) continue;
+            if (occupants[slot] == null)
             {
-                deployedHeroes.Add(hero);
+                Heroes prefab = System.Array.Find(heroRoster, h => h != null && h.name == placement.id);
+                if (prefab == null) continue;
+                occupants[slot] = DeployHero(slot, prefab);
+                deployedHeroes.Add(occupants[slot]);
                 spawnedHero = true;
-                if (highlightChanges)
-                    StartCoroutine(PulseTransform(hero.transform));
+                if (highlightChanges) StartCoroutine(PulseTransform(occupants[slot].transform));
             }
-            else
-            {
-                break;
-            }
+            occupants[slot].DamageMultiplier = placement.DamageMultiplier;
+            occupants[slot].SpeedMultiplier = placement.SpeedMultiplier;
         }
 
         if (spawnedHero && HeroElementCounter.Instance != null)
@@ -63,11 +68,6 @@ public class CastleGarrison : MonoBehaviour
             int slot = archers.Count;
             Archer archer = Instantiate(townArcher, archerGroup);
             archer.name = $"Town Archer {slot + 1}";
-            archer.transform.localPosition = new Vector3(
-                (slot % ArcherColumns) * ArcherColumnSpacing,
-                -(slot / ArcherColumns) * ArcherRowSpacing,
-                0f
-            );
             archer.transform.localScale = Vector3.one;
             SortingGroup sorting = archer.GetComponent<SortingGroup>();
             if (sorting == null) sorting = archer.gameObject.AddComponent<SortingGroup>();
@@ -79,6 +79,13 @@ public class CastleGarrison : MonoBehaviour
 
         for (int slot = 0; slot < archers.Count; slot++)
         {
+            int rows = (count + ArcherColumns - 1) / ArcherColumns;
+            int columns = (count + rows - 1) / rows;
+            int row = slot / columns;
+            int rowSize = Mathf.Min(columns, count - row * columns);
+            archers[slot].transform.localPosition = new Vector3(
+                (slot % columns + (ArcherColumns - rowSize) * 0.5f) * ArcherColumnSpacing,
+                -row * ArcherRowSpacing, 0f);
             int rank = DefenseProgression.TrainingRank(archerPurchases, slot);
             Sprite head = rankHeads != null && rankHeads.Length > 0
                 ? rankHeads[Mathf.Min(rank, rankHeads.Length - 1)]
@@ -126,13 +133,10 @@ public class CastleGarrison : MonoBehaviour
         box.size = new Vector2(gridWidth + 0.65f, gridHeight + 0.70f);
     }
 
-    private Heroes DeployHero(int slot)
+    private Heroes DeployHero(int slot, Heroes prefab)
     {
-        if (heroRoster == null || slot < 0 || slot >= heroRoster.Length || heroRoster[slot] == null)
-            return null;
-
-        Heroes hero = Instantiate(heroRoster[slot], transform);
-        hero.name = heroRoster[slot].name;
+        Heroes hero = Instantiate(prefab, transform);
+        hero.name = prefab.name;
         SortingGroup sorting = hero.GetComponent<SortingGroup>();
         if (sorting == null) sorting = hero.gameObject.AddComponent<SortingGroup>();
         sorting.sortingOrder = 10 + slot;
@@ -151,8 +155,7 @@ public class CastleGarrison : MonoBehaviour
             float scale = Mathf.Min(0.84f / sizeX, 0.80f / sizeY);
             Vector3 offset = (bounds.center - hero.transform.position) * scale;
             hero.transform.localScale *= scale;
-            Vector3 center = new Vector3((slot % 3 - 1) * 0.92f, 0.32f + (slot / 3) * 0.68f, 0f);
-            hero.transform.position = transform.position + center - offset;
+            hero.transform.position = SlotCenter(slot) - offset;
         }
 
         return hero;

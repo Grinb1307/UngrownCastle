@@ -52,7 +52,20 @@ namespace UngrownCastle.Wave
         private bool isWaveRunning = false;
         private List<GameObject> activeEnemies = new List<GameObject>();
 
-        public int CurrentWave => currentWaveIndex + 1;
+        public int CurrentWave { get; private set; } = 1;
+        public float Progress
+        {
+            get
+            {
+                int cleared = spawned - activeEnemies.Count;
+                foreach (var enemy in activeEnemies)
+                    if (!enemy) cleared++;
+                return waveSize > 0 ? Mathf.Clamp01(cleared / (float)waveSize) : 0;
+            }
+        }
+        public string LastLoot { get; private set; }
+        private int spawned;
+        private int waveSize;
         public bool IsWaveRunning => isWaveRunning;
 
         private void Start()
@@ -62,6 +75,9 @@ namespace UngrownCastle.Wave
             {
                 SetupDefaultWaves();
             }
+
+            if (castle != null && castle.Owner != null)
+                currentWaveIndex = Mathf.Clamp(castle.Owner.ClearedWaves, 0, waves.Count);
 
             // Auto-start wave 1 if enabled
             if (autoStartNextWave && waves.Count > 0)
@@ -144,6 +160,12 @@ namespace UngrownCastle.Wave
         private IEnumerator SpawnWaveRoutine(int index)
         {
             WaveData wave = waves[index];
+            LastLoot = null;
+            CurrentWave = index + 1;
+            spawned = 0;
+            waveSize = 0;
+            foreach (var group in wave.spawnItems)
+                if (group.enemyPrefab != null) waveSize += group.count;
             isWaveRunning = true;
             Debug.Log($"=== Starting {wave.waveName} ===");
 
@@ -169,6 +191,9 @@ namespace UngrownCastle.Wave
 
             Debug.Log($"=== {wave.waveName} CLEARED! ===");
             isWaveRunning = false;
+            if (castle != null && castle.Owner != null)
+                LastLoot = castle.Owner.CompleteWave(index + 1, wave.spawnItems.Exists(group =>
+                    group.enemyPrefab != null && group.enemyPrefab == taurenPrefab));
             currentWaveIndex = Mathf.Max(currentWaveIndex, index + 1);
             if (preparationMenu != null) preparationMenu.SetActive(true);
 
@@ -213,6 +238,7 @@ namespace UngrownCastle.Wave
 
             GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
 
+            spawned++;
             activeEnemies.Add(enemy);
             Debug.Log($"[WaveSpawner] Spawned {prefab.name} at {pos}");
         }

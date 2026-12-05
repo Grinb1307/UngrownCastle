@@ -14,10 +14,12 @@ public class CastleUpgrades : MonoBehaviour
     [SerializeField] private Image healthBar;
 
     private CastleGarrison garrison;
-    private int lastCastlePurchases = -1;
-    private int lastArcherPurchases = -1;
+    private bool deployed;
+    private TMP_Text castleCost;
+    private TMP_Text archerCost;
     private float missingHealth;
 
+    public Player Owner => player;
     public float MaxHealth => player != null ? DefenseProgression.CastleHealth(player.CastlePurchases) : 100f;
     public float Health => Mathf.Max(0f, MaxHealth - missingHealth);
     public CastleGarrison Garrison => garrison;
@@ -33,6 +35,10 @@ public class CastleUpgrades : MonoBehaviour
         garrison.transform.SetParent(transform, true);
         if (castleButton != null) castleButton.onClick.AddListener(BuyCastleUpgrade);
         if (archerButton != null) archerButton.onClick.AddListener(BuyArcherUpgrade);
+        garrison.Owner = player;
+        gameObject.AddComponent<CastleLobby>().Initialize(this);
+        castleCost = SplitLabel(castleLabel, "Upgrade Castle");
+        archerCost = SplitLabel(archerLabel, "Upgrade Archer");
         player.EconomyChanged += Refresh;
         Refresh();
     }
@@ -87,42 +93,44 @@ public class CastleUpgrades : MonoBehaviour
         if (castleButton != null) castleButton.interactable = player.Coin >= castlePrice;
         if (archerButton != null) archerButton.interactable = player.Coin >= archerPrice;
 
-        if (castle == lastCastlePurchases && archers == lastArcherPurchases) return;
-        bool highlight = lastCastlePurchases >= 0;
-        lastCastlePurchases = castle;
-        lastArcherPurchases = archers;
+        bool highlight = deployed;
+        deployed = true;
 
         if (garrison != null)
             garrison.Deploy(castle, archers, highlight);
 
-        if (castleLabel != null)
-        {
-            int castleLevel = DefenseProgression.CastleLevel(castle);
-            int heroes = DefenseProgression.HeroCapacity(castle);
-            castleLabel.text =
-                $"Upgrade Castle  Lv.{castleLevel}\n<size=78%>{castlePrice:N0} G   {heroes}/{DefenseProgression.MaxHeroes} Heroes</size>";
-        }
-
-        if (archerLabel != null)
-        {
-            int count = DefenseProgression.ArcherCount(archers);
-            int archerLevel = DefenseProgression.ArcherLevel(archers);
-            if (count < DefenseProgression.MaxArchers)
-            {
-                int gain = DefenseProgression.NextRecruitmentGain(archers);
-                archerLabel.text =
-                    $"Upgrade Archer  {count}/{DefenseProgression.MaxArchers}\n<size=78%>+{gain} Archer   {archerPrice:N0} G</size>";
-            }
-            else
-            {
-                int nextSlot = DefenseProgression.NextTrainedArcherSlot(archers);
-                int nextRank = DefenseProgression.TrainingRank(archers, nextSlot) + 1;
-                string nextColor = DefenseProgression.HairTierName(nextRank);
-                archerLabel.text =
-                    $"Upgrade Archer  Lv.{archerLevel}\n<size=78%>#{nextSlot + 1} {nextColor}   {archerPrice:N0} G</size>";
-            }
-        }
+        if (castleCost) castleCost.text = $"Lv.{DefenseProgression.CastleLevel(castle)}    {castlePrice:N0} G";
+        int count = DefenseProgression.ArcherCount(archers);
+        string target = count < DefenseProgression.MaxArchers
+            ? $"{count}/{DefenseProgression.MaxArchers}"
+            : $"#{DefenseProgression.NextTrainedArcherSlot(archers) + 1}";
+        if (archerCost) archerCost.text = $"{target}    {archerPrice:N0} G";
 
         RefreshHealth();
+    }
+
+    private static TMP_Text SplitLabel(TMP_Text title, string caption)
+    {
+        if (!title) return null;
+        TMP_Text cost = Instantiate(title, title.transform.parent);
+        cost.name = caption + " cost";
+        SetBand(title, .53f, .94f, 23);
+        SetBand(cost, .08f, .48f, 18);
+        title.text = caption;
+        cost.color = new Color(1f, .85f, .48f);
+        return cost;
+    }
+
+    private static void SetBand(TMP_Text label, float bottom, float top, float maxSize)
+    {
+        label.rectTransform.anchorMin = new Vector2(.04f, bottom);
+        label.rectTransform.anchorMax = new Vector2(.96f, top);
+        label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+        label.margin = Vector4.zero;
+        label.alignment = TextAlignmentOptions.Center;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 8;
+        label.fontSizeMax = maxSize;
+        label.raycastTarget = false;
     }
 }

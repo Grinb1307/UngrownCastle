@@ -26,6 +26,12 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     private float attackTimer;
     private float targetTimer;
 
+    public float DamageMultiplier { get; set; } = 1f;
+    public float SpeedMultiplier { get; set; } = 1f;
+    public float BaseAttack => damage;
+    public float BaseSpeed => attackSpeed;
+    public float ManaCost => maxMana;
+    public float RechargeSeconds => manaRegen > 0 ? maxMana / manaRegen : 0;
     public HeroElement Elements => elements;
 
     public bool HasElement(HeroElement element)
@@ -91,7 +97,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
 
-        return attackSpeed * speedMult;
+        return attackSpeed * speedMult * SpeedMultiplier;
     }
 
     protected float GetEffectiveCooldownMultiplier()
@@ -197,6 +203,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
     protected float CalculateDamageFromBase(float baseDamage)
     {
+        baseDamage *= DamageMultiplier;
         if (ElementSynergyManager.Instance != null)
         {
             return ElementSynergyManager.Instance.CalculateDamageWithSynergy(
