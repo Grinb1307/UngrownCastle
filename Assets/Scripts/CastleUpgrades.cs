@@ -39,7 +39,7 @@ public class CastleUpgrades : MonoBehaviour
         if (castleButton != null) castleButton.onClick.AddListener(BuyCastleUpgrade);
         if (archerButton != null) archerButton.onClick.AddListener(BuyArcherUpgrade);
         garrison.Owner = player;
-        gameObject.AddComponent<CastleLobby>().Initialize(this);
+        gameObject.AddComponent<CastleLobby>().Initialize(this, experienceBar ? experienceBar.sprite : null);
         castleCost = SplitLabel(castleLabel, "Upgrade Castle");
         archerCost = SplitLabel(archerLabel, "Upgrade Archer");
         player.EconomyChanged += Refresh;

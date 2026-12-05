@@ -23,7 +23,7 @@ public sealed class CastleLobby : MonoBehaviour
     private static readonly Color Gold = new(.96f, .78f, .37f);
     private Player Owner => castle.Owner;
 
-    public void Initialize(CastleUpgrades owner)
+    public void Initialize(CastleUpgrades owner, Sprite levelBarSprite)
     {
         castle = owner;
         waves = owner.GetComponent<WaveSpawner>();
@@ -43,15 +43,25 @@ public sealed class CastleLobby : MonoBehaviour
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         slots = Rect("Hero slots", root);
         Stretch(slots);
-        var bar = Box("Wave progress", root, Ink);
+        var bar = Box("Wave progress", root, Color.black);
         bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(1, 1);
         bar.anchoredPosition = new Vector2(-120, -62);
         bar.sizeDelta = new Vector2(430, 30);
-        var fill = Box("Cleared", bar, new Color(.34f, .51f, .25f));
+        var background = bar.GetComponent<Image>();
+        background.sprite = levelBarSprite;
+        var fill = Box("Cleared", bar, levelBarSprite ? Color.white : new Color(.44f, .8f, .12f));
         Stretch(fill);
         progress = fill.GetComponent<Image>();
-        progress.raycastTarget = bar.GetComponent<Image>().raycastTarget = false;
+        progress.sprite = levelBarSprite;
+        progress.type = Image.Type.Filled;
+        progress.fillMethod = Image.FillMethod.Horizontal;
+        progress.fillOrigin = (int)Image.OriginHorizontal.Left;
+        progress.fillAmount = 0;
+        progress.raycastTarget = background.raycastTarget = false;
         waveLabel = Label(bar, "", 20);
+        var outline = waveLabel.gameObject.AddComponent<Outline>();
+        outline.effectColor = Color.black;
+        outline.effectDistance = new Vector2(1, -1);
         if (waves) waves.WaveCleared += ShowWaveResult;
 
     }
@@ -127,8 +137,8 @@ public sealed class CastleLobby : MonoBehaviour
         bar.gameObject.SetActive(battle);
         if (battle)
         {
-            progress.rectTransform.anchorMax = new Vector2(waves.Progress, 1);
-            waveLabel.text = $"Wave {waves.CurrentWave}   {Mathf.RoundToInt(waves.Progress * 100)}%";
+            progress.fillAmount = waves.Progress;
+            waveLabel.text = $"Wave {waves.CurrentWave}   {Mathf.RoundToInt(progress.fillAmount * 100)}%";
         }
         if (!slots.gameObject.activeSelf || !Camera.main) return;
         int capacity = DefenseProgression.HeroCapacity(Owner.CastlePurchases);
