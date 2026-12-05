@@ -15,7 +15,6 @@ public static class DefenseProgression
     // Per-rank Town Archer stat increments (applied to 1 archer per upgrade after reaching 20 archers).
     public const float ArcherDamagePerRank = 0.5f;
     public const float ArcherAttackSpeedPerRank = 0.075f;
-    public const float MaxArcherAttackSpeedBonus = 3.0f;
 
     private static readonly string[] HairTierNames = { "Black", "Green", "Yellow", "Blue", "Red" };
 
@@ -99,6 +98,6 @@ public static class DefenseProgression
 
     public static float ArcherAttackSpeedBonus(int rank)
     {
-        return Math.Min(Math.Max(0, rank) * ArcherAttackSpeedPerRank, MaxArcherAttackSpeedBonus);
+        return Math.Max(0, rank) * ArcherAttackSpeedPerRank;
     }
 }

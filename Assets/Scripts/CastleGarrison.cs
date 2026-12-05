@@ -58,7 +58,6 @@ public class CastleGarrison : MonoBehaviour
             HeroElementCounter.Instance.RefreshNow();
 
         int count = DefenseProgression.ArcherCount(archerPurchases);
-        int previousArcherCount = archers.Count;
         while (archers.Count < count && townArcher != null && archerGroup != null)
         {
             int slot = archers.Count;
@@ -78,19 +77,16 @@ public class CastleGarrison : MonoBehaviour
                 StartCoroutine(PulseTransform(archer.transform));
         }
 
-        int lastTrainedSlot = highlightChanges && previousArcherCount == archers.Count
-            ? DefenseProgression.LastTrainedArcherSlot(archerPurchases)
-            : -1;
-
         for (int slot = 0; slot < archers.Count; slot++)
         {
             int rank = DefenseProgression.TrainingRank(archerPurchases, slot);
             Sprite head = rankHeads != null && rankHeads.Length > 0
                 ? rankHeads[Mathf.Min(rank, rankHeads.Length - 1)]
                 : null;
+            bool promoted = rank > archers[slot].TrainingRank;
             archers[slot].SetTownTraining(rank, head);
 
-            if (slot == lastTrainedSlot)
+            if (highlightChanges && promoted)
                 StartCoroutine(PulseTransform(archers[slot].transform));
         }
 
