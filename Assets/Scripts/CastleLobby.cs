@@ -14,6 +14,7 @@ public sealed class CastleLobby : MonoBehaviour
     private Sprite wood;
     private Text waveLabel;
     private Image progress;
+    private RectTransform waveBar, hpBar, mpBar;
     private readonly List<RectTransform> markers = new();
     private int selectedSlot;
     private Heroes selectedHero;
@@ -23,7 +24,7 @@ public sealed class CastleLobby : MonoBehaviour
     private static readonly Color Gold = new(.96f, .78f, .37f);
     private Player Owner => castle.Owner;
 
-    public void Initialize(CastleUpgrades owner, Sprite levelBarSprite)
+    public void Initialize(CastleUpgrades owner, Image levelBar)
     {
         castle = owner;
         waves = owner.GetComponent<WaveSpawner>();
@@ -43,13 +44,17 @@ public sealed class CastleLobby : MonoBehaviour
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         slots = Rect("Hero slots", root);
         Stretch(slots);
-        var bar = Box("Wave progress", root, Color.black);
-        bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(1, 1);
-        bar.anchoredPosition = new Vector2(-120, -62);
-        bar.sizeDelta = new Vector2(430, 30);
-        var background = bar.GetComponent<Image>();
+        var status = levelBar.transform.parent.parent;
+        hpBar = (RectTransform)status.Find("Blackbar_HP");
+        mpBar = (RectTransform)status.Find("Blackbar_MP");
+        Sprite levelBarSprite = levelBar.sprite;
+        waveBar = Box("Wave progress", status, Color.black);
+        waveBar.anchorMin = waveBar.anchorMax = ((RectTransform)status).pivot;
+        waveBar.pivot = new Vector2(0, 1);
+        waveBar.gameObject.SetActive(false);
+        var background = waveBar.GetComponent<Image>();
         background.sprite = levelBarSprite;
-        var fill = Box("Cleared", bar, levelBarSprite ? Color.white : new Color(.44f, .8f, .12f));
+        var fill = Box("Cleared", waveBar, levelBarSprite ? Color.white : new Color(.44f, .8f, .12f));
         Stretch(fill);
         progress = fill.GetComponent<Image>();
         progress.sprite = levelBarSprite;
@@ -58,7 +63,7 @@ public sealed class CastleLobby : MonoBehaviour
         progress.fillOrigin = (int)Image.OriginHorizontal.Left;
         progress.fillAmount = 0;
         progress.raycastTarget = background.raycastTarget = false;
-        waveLabel = Label(bar, "", 20);
+        waveLabel = Label(waveBar, "", 26);
         var outline = waveLabel.gameObject.AddComponent<Outline>();
         outline.effectColor = Color.black;
         outline.effectDistance = new Vector2(1, -1);
@@ -133,10 +138,10 @@ public sealed class CastleLobby : MonoBehaviour
         canvas.sortingOrder = otherPanel || (Round1Settings.Instance && Round1Settings.Instance.IsOpen) ? -1 : 40;
         slots.gameObject.SetActive(!battle);
         if (battle && modal) Close();
-        var bar = (RectTransform)progress.transform.parent;
-        bar.gameObject.SetActive(battle);
+        waveBar.gameObject.SetActive(battle);
         if (battle)
         {
+            AlignWaveBar();
             progress.fillAmount = waves.Progress;
             waveLabel.text = $"Wave {waves.CurrentWave}   {Mathf.RoundToInt(progress.fillAmount * 100)}%";
         }
@@ -166,9 +171,20 @@ public sealed class CastleLobby : MonoBehaviour
         }
     }
 
+    private void AlignWaveBar()
+    {
+        var status = waveBar.parent;
+        Vector2 left = status.InverseTransformPoint(hpBar.TransformPoint(hpBar.rect.min));
+        Vector2 right = status.InverseTransformPoint(mpBar.TransformPoint(
+            new Vector2(mpBar.rect.xMax, mpBar.rect.yMin)));
+        waveBar.anchoredPosition = new Vector2(left.x, Mathf.Min(left.y, right.y) - 6f);
+        waveBar.sizeDelta = new Vector2(right.x - left.x, 38f);
+    }
+
     private void OnDestroy()
     {
         if (waves) waves.WaveCleared -= ShowWaveResult;
+        if (waveBar) Destroy(waveBar.gameObject);
     }
 
     private void ShowWaveResult(WaveResult result)
