@@ -63,6 +63,7 @@ namespace UngrownCastle.Wave
                 return waveSize > 0 ? Mathf.Clamp01(cleared / (float)waveSize) : 0;
             }
         }
+        public event Action<WaveResult> WaveCleared;
         public string LastLoot { get; private set; }
         private int spawned;
         private int waveSize;
@@ -196,11 +197,18 @@ namespace UngrownCastle.Wave
 
             Debug.Log($"=== {wave.waveName} CLEARED! ===");
             isWaveRunning = false;
+            WaveResult? result = null;
             if (castle != null && castle.Owner != null)
-                LastLoot = castle.Owner.CompleteWave(index + 1, wave.spawnItems.Exists(group =>
+                result = castle.Owner.CompleteWave(index + 1, wave.spawnItems.Exists(group =>
                     group.enemyPrefab != null && group.enemyPrefab == taurenPrefab), waveGold, waveExperience);
             currentWaveIndex = Mathf.Max(currentWaveIndex, index + 1);
             if (preparationMenu != null) preparationMenu.SetActive(true);
+
+            if (result.HasValue)
+            {
+                LastLoot = result.Value.Loot;
+                WaveCleared?.Invoke(result.Value);
+            }
 
             if (autoStartNextWave && currentWaveIndex < waves.Count)
             {

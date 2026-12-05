@@ -52,6 +52,7 @@ public sealed class CastleLobby : MonoBehaviour
         progress = fill.GetComponent<Image>();
         progress.raycastTarget = bar.GetComponent<Image>().raycastTarget = false;
         waveLabel = Label(bar, "", 20);
+        if (waves) waves.WaveCleared += ShowWaveResult;
 
     }
 
@@ -123,13 +124,11 @@ public sealed class CastleLobby : MonoBehaviour
         slots.gameObject.SetActive(!battle);
         if (battle && modal) Close();
         var bar = (RectTransform)progress.transform.parent;
-        bool dropped = waves && !string.IsNullOrEmpty(waves.LastLoot);
-        bar.gameObject.SetActive(battle || (dropped && !modal && slots.gameObject.activeSelf));
-        if (bar.gameObject.activeSelf)
+        bar.gameObject.SetActive(battle);
+        if (battle)
         {
-            progress.rectTransform.anchorMax = new Vector2(battle ? waves.Progress : 1, 1);
-            waveLabel.text = battle ? $"Wave {waves.CurrentWave}   {Mathf.RoundToInt(waves.Progress * 100)}%"
-                : $"Boss treasure  •  {HeroMarket.ItemName(waves.LastLoot)}";
+            progress.rectTransform.anchorMax = new Vector2(waves.Progress, 1);
+            waveLabel.text = $"Wave {waves.CurrentWave}   {Mathf.RoundToInt(waves.Progress * 100)}%";
         }
         if (!slots.gameObject.activeSelf || !Camera.main) return;
         int capacity = DefenseProgression.HeroCapacity(Owner.CastlePurchases);
@@ -155,6 +154,26 @@ public sealed class CastleLobby : MonoBehaviour
             RectTransformUtility.ScreenPointToLocalPointInRectangle(slots, point, null, out var local);
             markers[i].anchoredPosition = local;
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (waves) waves.WaveCleared -= ShowWaveResult;
+    }
+
+    private void ShowWaveResult(WaveResult result)
+    {
+        bool levelUp = result.Level > result.PreviousLevel;
+        string rewards = $"<color=#FFCF67>+{result.Gold:N0} gold</color>     <color=#B6EF67>+{result.Experience:N0} XP</color>";
+        if (levelUp) rewards += $"\nLevel up!   {result.PreviousLevel} → {result.Level}";
+        if (result.Loot != null) rewards += $"\nBoss treasure: {HeroMarket.ItemName(result.Loot)}";
+
+        int bodyHeight = 88 + (levelUp ? 38 : 0) + (result.Loot != null ? 50 : 0);
+        Window($"Wave {result.Wave} cleared!", 540, bodyHeight + 180, false, Close);
+        var body = Box("Wave rewards", panel, Ink);
+        Place(body, 26, 82, 488, bodyHeight);
+        Label(body, rewards, 23).lineSpacing = 1.2f;
+        Button(panel, "Continue", 165, bodyHeight + 98, 210, 56, Close);
     }
 
     private void OpenSlot(int slot)

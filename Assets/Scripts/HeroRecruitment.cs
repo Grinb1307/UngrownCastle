@@ -51,6 +51,22 @@ public static class HeroMarket
     };
 }
 
+public readonly struct WaveResult
+{
+    public readonly int Wave, Gold, Experience, PreviousLevel, Level;
+    public readonly string Loot;
+
+    public WaveResult(int wave, int gold, int experience, int previousLevel, int level, string loot)
+    {
+        Wave = wave;
+        Gold = gold;
+        Experience = experience;
+        PreviousLevel = previousLevel;
+        Level = level;
+        Loot = loot;
+    }
+}
+
 public partial class Player
 {
     public int ClearedWaves => data.clearedWaves;
@@ -126,7 +142,7 @@ public partial class Player
     private long WaveReward(int amount) =>
         Math.Min(int.MaxValue, Math.Max(0, (long)amount) * (100L + 10L * (PlayerLevel - 1)) / 100L);
 
-    public string CompleteWave(int number, bool boss, int gold, int xp)
+    public WaveResult? CompleteWave(int number, bool boss, int gold, int xp)
     {
         if (!IsReady) return null;
         data.clearedWaves = Math.Max(number, data.clearedWaves);
@@ -141,8 +157,11 @@ public partial class Player
             if (entry == null) data.inventory.Add(new InventoryEntry { itemId = loot, quantity = 1 });
             else if (entry.quantity < int.MaxValue) entry.quantity++;
         }
-        data.coin = (int)Math.Min(int.MaxValue, data.coin + WaveReward(gold));
-        long experience = data.experience + WaveReward(xp);
+        int previousLevel = PlayerLevel;
+        int earnedGold = (int)Math.Min(int.MaxValue - (long)data.coin, WaveReward(gold));
+        int earnedExperience = (int)WaveReward(xp);
+        data.coin += earnedGold;
+        long experience = (long)data.experience + earnedExperience;
         while (experience >= NextLevelExperience && data.playerLevel < int.MaxValue)
         {
             experience -= NextLevelExperience;
@@ -150,6 +169,6 @@ public partial class Player
         }
         data.experience = (int)Math.Min(int.MaxValue, experience);
         CommitEconomyChange();
-        return loot;
+        return new WaveResult(number, earnedGold, earnedExperience, previousLevel, PlayerLevel, loot);
     }
 }
