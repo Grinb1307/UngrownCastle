@@ -4837,34 +4837,6 @@ MonoBehaviour:
   archerLabel: {fileID: 1784789714}
   healthLabel: {fileID: 1689935422}
   healthBar: {fileID: 695127885}
---- !u!114 &300000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479450560}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e94ac7e6370462997b37e925b3d7a4a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  spawnPoint: {fileID: 0}
-  defaultSpawnX: 9
-  groundY: -2.7
-  flyingY: 0.4
-  waves: []
-  autoStartNextWave: 0
-  slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-  zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-  koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-  cannibalPrefab: {fileID: 0}
-  orkPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-  trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-  harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-  taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
-  castle: {fileID: 300000001}
-  preparationMenu: {fileID: 1957730108}
 --- !u!1 &308604349
 GameObject:
   m_ObjectHideFlags: 0
@@ -6737,7 +6709,6 @@ GameObject:
   m_Component:
   - component: {fileID: 479450562}
   - component: {fileID: 479450561}
-  - component: {fileID: 300000002}
   - component: {fileID: 300000001}
   m_Layer: 0
   m_Name: Castle
@@ -19289,6 +19260,78 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1259330427}
   m_CullTransparentMesh: 1
+--- !u!1 &1261918331
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1261918333}
+  - component: {fileID: 1261918332}
+  m_Layer: 0
+  m_Name: WaveSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1261918332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1261918331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e94ac7e6370462997b37e925b3d7a4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnPoint: {fileID: 1634373559}
+  defaultSpawnX: 10
+  groundY: -1.5
+  flyingY: 0.4
+  waves:
+  - waveName: Wave 1 - Test Wave
+    spawnItems:
+    - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
+      count: 12
+      spawnInterval: 0.3
+    - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
+      count: 12
+      spawnInterval: 0.4
+    - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
+      count: 4
+      spawnInterval: 0.6
+    delayBeforeNextWave: 5
+  autoStartNextWave: 0
+  slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
+  zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
+  koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
+  cannibalPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
+  orkPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
+  trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
+  harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
+  taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
+  castle: {fileID: 300000001}
+  preparationMenu: {fileID: 1957730108}
+--- !u!4 &1261918333
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1261918331}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.37, y: -2.42, z: -9.912155}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1266492613
 GameObject:
   m_ObjectHideFlags: 0
@@ -19781,7 +19824,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 300000002}
+      - m_Target: {fileID: 1261918332}
         m_TargetAssemblyTypeName: UngrownCastle.Wave.WaveSpawner, Assembly-CSharp
         m_MethodName: StartNextWave
         m_Mode: 1
@@ -23839,6 +23882,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1632646519}
   m_CullTransparentMesh: 1
+--- !u!1 &1634373558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1634373559}
+  m_Layer: 0
+  m_Name: SpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1634373559
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634373558}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 8.9, y: -2.87, z: -0.0043200417}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1636308990
 GameObject:
   m_ObjectHideFlags: 0
@@ -28422,7 +28496,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 300000002}
+      - m_Target: {fileID: 1261918332}
         m_TargetAssemblyTypeName: UngrownCastle.Wave.WaveSpawner, Assembly-CSharp
         m_MethodName: ReplayWave
         m_Mode: 1
@@ -31097,3 +31171,5 @@ SceneRoots:
   - {fileID: 1370864664}
   - {fileID: 548404061}
   - {fileID: 1681373865}
+  - {fileID: 1261918333}
+  - {fileID: 1634373559}
