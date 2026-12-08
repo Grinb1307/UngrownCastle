@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using UngrownCastle.Enemies;
 
 namespace UngrownCastle.Wave
@@ -82,11 +83,35 @@ namespace UngrownCastle.Wave
             if (castle != null && castle.Owner != null)
                 currentWaveIndex = Mathf.Clamp(castle.Owner.ClearedWaves, 0, waves.Count);
 
+            BindBattleButtonIfUnwired();
+
             // Auto-start wave 1 if enabled
             if (autoStartNextWave && waves.Count > 0)
             {
                 StartNextWave();
             }
+        }
+
+        private void BindBattleButtonIfUnwired()
+        {
+            GameObject battleBtnObj = GameObject.Find("Battle_btn");
+            if (battleBtnObj == null) battleBtnObj = GameObject.Find("battle_btn");
+            if (battleBtnObj == null) return;
+
+            Button btn = battleBtnObj.GetComponent<Button>();
+            if (btn == null) return;
+
+            int persistentCount = btn.onClick.GetPersistentEventCount();
+            for (int i = 0; i < persistentCount; i++)
+            {
+                if (btn.onClick.GetPersistentTarget(i) is WaveSpawner &&
+                    btn.onClick.GetPersistentMethodName(i) == nameof(StartNextWave))
+                {
+                    return;
+                }
+            }
+
+            btn.onClick.AddListener(StartNextWave);
         }
 
         private void SetupDefaultWaves()
@@ -143,8 +168,6 @@ namespace UngrownCastle.Wave
         public void StartNextWave()
         {
             if (isWaveRunning || waves.Count == 0) return;
-            // After the last configured round, its enemies can still be farmed for upgrades.
-            if (currentWaveIndex >= waves.Count && preparationMenu == null) return;
             BeginWave(Mathf.Min(currentWaveIndex, waves.Count - 1));
         }
 
