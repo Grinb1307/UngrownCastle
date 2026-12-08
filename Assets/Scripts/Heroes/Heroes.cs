@@ -28,6 +28,11 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
     public float DamageMultiplier { get; set; } = 1f;
     public float SpeedMultiplier { get; set; } = 1f;
+    public bool AutoSkill { get; set; }
+    public float CritChance => critChance;
+    public float CritMultiplier => critMultiplier;
+    public float Range => attackRange;
+    public virtual string SkillDetails => HeroMarket.Technique(name);
     public float BaseAttack => damage;
     public float BaseSpeed => attackSpeed;
     public float ManaCost => maxMana;
@@ -74,6 +79,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
         // Có Enemy thì xoay hướng tấn công
         UpdateAim();
+        if (AutoSkill && IsManaFull() && CanUseSkill()) TryActivateSkill();
 
         float effectiveAttackSpeed = GetEffectiveAttackSpeed();
         if (effectiveAttackSpeed <= 0f)

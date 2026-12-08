@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class BazookaMan : FireHeroes
 {
+    public override string SkillDetails => $"<b>Shell Barrage</b>\n{skillShotCount} shells at {skillDamageMultiplier:0.#}× damage and {skillExplosionMultiplier:0.#}× blast radius.";
+
     [Header("Bazooka Projectile")]
     [SerializeField] private GameObject bazookaPrefab;
 

@@ -6,10 +6,14 @@ public class HeroPlacement
 {
     public string id;
     public int slot;
+    public int upgrades;
+    public bool autoSkill;
+    public int Level => upgrades + 1;
+    public long UpgradePrice => 100L * Level;
     public string weapon;
     public string charm;
 
-    public float DamageMultiplier => weapon == "ember_blade" ? 1.2f : weapon == "iron_blade" ? 1.1f : 1f;
+    public float DamageMultiplier => (1f + .12f * upgrades) * (weapon == "ember_blade" ? 1.2f : weapon == "iron_blade" ? 1.1f : 1f);
     public float SpeedMultiplier => charm == "storm_ring" ? 1.15f : charm == "wind_ring" ? 1.08f : 1f;
 }
 
@@ -17,9 +21,9 @@ public static class HeroMarket
 {
     public static int Price(string id) => id switch
     {
-        "Hunter" => 60, "IceMage" => 85, "FireMage" => 100, "Elf" => 120,
-        "Goblin" => 140, "Slinger" => 160, "Druid" => 180, "Elizabeth" => 200,
-        "Poseidon" => 240, "Ice Socceress" => 260, "Bazooka Man" => 300, _ => -1
+        "Hunter" => 100, "IceMage" => 135, "FireMage" => 165, "Elf" => 195,
+        "Goblin" => 225, "Slinger" => 260, "Druid" => 290, "Elizabeth" => 320,
+        "Poseidon" => 385, "Ice Socceress" => 415, "Bazooka Man" => 480, _ => -1
     };
 
     public static string Technique(string id) => id switch
@@ -42,9 +46,25 @@ public static class HeroMarket
     public static readonly string[] Treasures = { "iron_blade", "ember_blade", "wind_ring", "storm_ring" };
     public static string ItemName(string id) => id switch
     {
-        "iron_blade" => "Iron Blade  +10% damage", "ember_blade" => "Ember Blade  +20% damage",
-        "wind_ring" => "Wind Ring  +8% speed", "storm_ring" => "Storm Ring  +15% speed", _ => "Empty"
+        "iron_blade" => "Iron Blade (Common)  +10% damage", "ember_blade" => "Ember Blade (Rare)  +20% damage",
+        "wind_ring" => "Wind Ring (Common)  +8% speed", "storm_ring" => "Storm Ring (Rare)  +15% speed", _ => "Empty"
     };
+}
+
+public readonly struct WaveResult
+{
+    public readonly int Wave, Gold, Experience, PreviousLevel, Level;
+    public readonly string Loot;
+
+    public WaveResult(int wave, int gold, int experience, int previousLevel, int level, string loot)
+    {
+        Wave = wave;
+        Gold = gold;
+        Experience = experience;
+        PreviousLevel = previousLevel;
+        Level = level;
+        Loot = loot;
+    }
 }
 
 public partial class Player
@@ -62,6 +82,35 @@ public partial class Player
         data.heroes.Add(new HeroPlacement { id = id, slot = slot });
         CommitEconomyChange();
         return true;
+    }
+
+    public bool LevelHero(string id)
+    {
+        var hero = OwnedHero(id);
+        if (!IsReady || hero == null || Coin < hero.UpgradePrice) return false;
+        data.coin -= (int)hero.UpgradePrice;
+        hero.upgrades++;
+        CommitEconomyChange();
+        return true;
+    }
+
+    public void ToggleAutoSkill(string id)
+    {
+        var hero = OwnedHero(id);
+        if (!IsReady || hero == null) return;
+        hero.autoSkill = !hero.autoSkill;
+        CommitEconomyChange();
+    }
+
+    public void MoveHero(string id, int destination)
+    {
+        var hero = OwnedHero(id);
+        if (!IsReady || hero == null || destination < 0 ||
+            destination >= DefenseProgression.HeroCapacity(CastlePurchases)) return;
+        var other = AtSlot(destination);
+        if (other != null) other.slot = hero.slot;
+        hero.slot = destination;
+        CommitEconomyChange();
     }
 
     public int Available(string id)
@@ -84,7 +133,16 @@ public partial class Player
         return true;
     }
 
-    public string CompleteWave(int number, bool boss)
+    public int PlayerLevel => data.playerLevel;
+    public int Experience => data.experience;
+    public long NextLevelExperience => 100L + 50L * (PlayerLevel - 1);
+    // The two stronger versions of the blade and ring share the rare drop pool.
+    public int RareDropPercent => (int)Math.Min(75L, 20L + 5L * (PlayerLevel - 1));
+
+    private long WaveReward(int amount) =>
+        Math.Min(int.MaxValue, Math.Max(0, (long)amount) * (100L + 10L * (PlayerLevel - 1)) / 100L);
+
+    public WaveResult? CompleteWave(int number, bool boss, int gold, int xp)
     {
         if (!IsReady) return null;
         data.clearedWaves = Math.Max(number, data.clearedWaves);
@@ -92,12 +150,25 @@ public partial class Player
         if (boss)
         {
             int roll = UnityEngine.Random.Range(0, 100);
-            loot = HeroMarket.Treasures[roll < 40 ? 0 : roll < 50 ? 1 : roll < 90 ? 2 : 3];
+            bool rare = roll < RareDropPercent;
+            int family = UnityEngine.Random.Range(0, 2);
+            loot = HeroMarket.Treasures[family * 2 + (rare ? 1 : 0)];
             InventoryEntry entry = data.inventory.Find(e => e.itemId == loot);
             if (entry == null) data.inventory.Add(new InventoryEntry { itemId = loot, quantity = 1 });
             else if (entry.quantity < int.MaxValue) entry.quantity++;
         }
+        int previousLevel = PlayerLevel;
+        int earnedGold = (int)Math.Min(int.MaxValue - (long)data.coin, WaveReward(gold));
+        int earnedExperience = (int)WaveReward(xp);
+        data.coin += earnedGold;
+        long experience = (long)data.experience + earnedExperience;
+        while (experience >= NextLevelExperience && data.playerLevel < int.MaxValue)
+        {
+            experience -= NextLevelExperience;
+            data.playerLevel++;
+        }
+        data.experience = (int)Math.Min(int.MaxValue, experience);
         CommitEconomyChange();
-        return loot;
+        return new WaveResult(number, earnedGold, earnedExperience, previousLevel, PlayerLevel, loot);
     }
 }

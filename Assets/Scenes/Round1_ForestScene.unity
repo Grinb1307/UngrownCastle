@@ -4817,6 +4817,54 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &300000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479450560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 370ad2196a514945a96d13530d179224, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 548404060}
+  garrisonPrefab: {fileID: 103, guid: bd4ec805e5f64451826848bfa8b05d75, type: 3}
+  castleButton: {fileID: 1136936224}
+  archerButton: {fileID: 1274509191}
+  castleLabel: {fileID: 2068368441}
+  archerLabel: {fileID: 1784789714}
+  healthLabel: {fileID: 1689935422}
+  healthBar: {fileID: 695127885}
+--- !u!114 &300000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479450560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e94ac7e6370462997b37e925b3d7a4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnPoint: {fileID: 0}
+  defaultSpawnX: 9
+  groundY: -2.7
+  flyingY: 0.4
+  waves: []
+  autoStartNextWave: 0
+  slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
+  zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
+  koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
+  cannibalPrefab: {fileID: 0}
+  orkPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
+  trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
+  harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
+  taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
+  castle: {fileID: 300000001}
+  preparationMenu: {fileID: 1957730108}
 --- !u!1 &308604349
 GameObject:
   m_ObjectHideFlags: 0
@@ -8095,12 +8143,6 @@ MonoBehaviour:
   - itemId: mystery_box
     content: {fileID: 1758833071}
     quantityText: {fileID: 470179040}
-  data:
-    coin: 1000
-    diamond: 100
-    inventory: []
-    claimedDays: 0
-    lastClaimDay: 0
 --- !u!4 &548404061
 Transform:
   m_ObjectHideFlags: 0
@@ -11613,7 +11655,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 18.15
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -16600,9 +16642,9 @@ RectTransform:
   - {fileID: 1702950996}
   m_Father: {fileID: 827912088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -835.493, y: -454.71}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 124.507, y: 85.29}
   m_SizeDelta: {x: 127.465, y: 118.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1087613204
@@ -21743,7 +21785,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1443186622
 RectTransform:
   m_ObjectHideFlags: 0
@@ -24424,7 +24466,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1681373861
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24864,7 +24906,7 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_RaycastPadding: {x: -12.12, y: -11.88, z: -12.12, w: -11.88}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
@@ -26029,7 +26071,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 24
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -29811,7 +29853,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 24
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -31040,50 +31082,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cc7f9fa7ed8d8854caa45484f3877242, type: 3}
---- !u!114 &300000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479450560}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 370ad2196a514945a96d13530d179224, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  player: {fileID: 548404060}
-  garrisonPrefab: {fileID: 103, guid: bd4ec805e5f64451826848bfa8b05d75, type: 3}
-  castleButton: {fileID: 1136936224}
-  archerButton: {fileID: 1274509191}
-  castleLabel: {fileID: 2068368441}
-  archerLabel: {fileID: 1784789714}
-  healthLabel: {fileID: 1689935422}
-  healthBar: {fileID: 695127885}
---- !u!114 &300000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479450560}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e94ac7e6370462997b37e925b3d7a4a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  castle: {fileID: 300000001}
-  preparationMenu: {fileID: 1957730108}
-  defaultSpawnX: 9
-  groundY: -2.7
-  flyingY: 0.4
-  slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-  zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-  koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-  orkPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-  trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-  harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-  taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

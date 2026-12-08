@@ -63,9 +63,12 @@ namespace UngrownCastle.Wave
                 return waveSize > 0 ? Mathf.Clamp01(cleared / (float)waveSize) : 0;
             }
         }
+        public event Action<WaveResult> WaveCleared;
         public string LastLoot { get; private set; }
         private int spawned;
         private int waveSize;
+        private int waveGold;
+        private int waveExperience;
         public bool IsWaveRunning => isWaveRunning;
 
         private void Start()
@@ -94,7 +97,7 @@ namespace UngrownCastle.Wave
             if (slimePrefab != null)
             {
                 WaveData w1 = new WaveData { waveName = "Wave 1 - Slime Invasion" };
-                w1.spawnItems.Add(new WaveSpawnItem { enemyPrefab = slimePrefab, count = 6, spawnInterval = 1.2f });
+                w1.spawnItems.Add(new WaveSpawnItem { enemyPrefab = slimePrefab, count = 10, spawnInterval = 1.2f });
                 waves.Add(w1);
             }
 
@@ -102,8 +105,8 @@ namespace UngrownCastle.Wave
             if (zombiePrefab != null)
             {
                 WaveData w2 = new WaveData { waveName = "Wave 2 - The Walking Dead" };
-                if (slimePrefab != null) w2.spawnItems.Add(new WaveSpawnItem { enemyPrefab = slimePrefab, count = 4, spawnInterval = 1.0f });
-                w2.spawnItems.Add(new WaveSpawnItem { enemyPrefab = zombiePrefab, count = 5, spawnInterval = 1.2f });
+                if (slimePrefab != null) w2.spawnItems.Add(new WaveSpawnItem { enemyPrefab = slimePrefab, count = 6, spawnInterval = 1.0f });
+                w2.spawnItems.Add(new WaveSpawnItem { enemyPrefab = zombiePrefab, count = 7, spawnInterval = 1.2f });
                 waves.Add(w2);
             }
 
@@ -111,8 +114,8 @@ namespace UngrownCastle.Wave
             if (koboldPrefab != null)
             {
                 WaveData w3 = new WaveData { waveName = "Wave 3 - Kobold Patrol" };
-                if (zombiePrefab != null) w3.spawnItems.Add(new WaveSpawnItem { enemyPrefab = zombiePrefab, count = 5, spawnInterval = 1.0f });
-                w3.spawnItems.Add(new WaveSpawnItem { enemyPrefab = koboldPrefab, count = 4, spawnInterval = 1.2f });
+                if (zombiePrefab != null) w3.spawnItems.Add(new WaveSpawnItem { enemyPrefab = zombiePrefab, count = 8, spawnInterval = 1.0f });
+                w3.spawnItems.Add(new WaveSpawnItem { enemyPrefab = koboldPrefab, count = 7, spawnInterval = 1.2f });
                 waves.Add(w3);
             }
 
@@ -120,16 +123,17 @@ namespace UngrownCastle.Wave
             if (orkPrefab != null)
             {
                 WaveData w4 = new WaveData { waveName = "Wave 4 - Ork Vanguard" };
-                w4.spawnItems.Add(new WaveSpawnItem { enemyPrefab = orkPrefab, count = 6, spawnInterval = 1.0f });
-                if (trollPrefab != null) w4.spawnItems.Add(new WaveSpawnItem { enemyPrefab = trollPrefab, count = 2, spawnInterval = 2.0f });
+                w4.spawnItems.Add(new WaveSpawnItem { enemyPrefab = orkPrefab, count = 13, spawnInterval = 1.0f });
+                if (trollPrefab != null) w4.spawnItems.Add(new WaveSpawnItem { enemyPrefab = trollPrefab, count = 4, spawnInterval = 2.0f });
                 waves.Add(w4);
             }
 
-            // Wave 5: Harpies (Fly) & Boss Tauren
+            // Wave 5: Ork escort, flying Harpies and the Tauren boss
             if (taurenPrefab != null)
             {
                 WaveData w5 = new WaveData { waveName = "Wave 5 - Tauren Chieftain" };
-                if (harpyPrefab != null) w5.spawnItems.Add(new WaveSpawnItem { enemyPrefab = harpyPrefab, count = 4, spawnInterval = 1.5f });
+                if (orkPrefab != null) w5.spawnItems.Add(new WaveSpawnItem { enemyPrefab = orkPrefab, count = 10, spawnInterval = 1.0f });
+                if (harpyPrefab != null) w5.spawnItems.Add(new WaveSpawnItem { enemyPrefab = harpyPrefab, count = 8, spawnInterval = 1.5f });
                 w5.spawnItems.Add(new WaveSpawnItem { enemyPrefab = taurenPrefab, count = 1, spawnInterval = 1.0f });
                 waves.Add(w5);
             }
@@ -163,6 +167,8 @@ namespace UngrownCastle.Wave
             LastLoot = null;
             CurrentWave = index + 1;
             spawned = 0;
+            waveGold = 0;
+            waveExperience = 0;
             waveSize = 0;
             foreach (var group in wave.spawnItems)
                 if (group.enemyPrefab != null) waveSize += group.count;
@@ -191,11 +197,18 @@ namespace UngrownCastle.Wave
 
             Debug.Log($"=== {wave.waveName} CLEARED! ===");
             isWaveRunning = false;
+            WaveResult? result = null;
             if (castle != null && castle.Owner != null)
-                LastLoot = castle.Owner.CompleteWave(index + 1, wave.spawnItems.Exists(group =>
-                    group.enemyPrefab != null && group.enemyPrefab == taurenPrefab));
+                result = castle.Owner.CompleteWave(index + 1, wave.spawnItems.Exists(group =>
+                    group.enemyPrefab != null && group.enemyPrefab == taurenPrefab), waveGold, waveExperience);
             currentWaveIndex = Mathf.Max(currentWaveIndex, index + 1);
             if (preparationMenu != null) preparationMenu.SetActive(true);
+
+            if (result.HasValue)
+            {
+                LastLoot = result.Value.Loot;
+                WaveCleared?.Invoke(result.Value);
+            }
 
             if (autoStartNextWave && currentWaveIndex < waves.Count)
             {
@@ -213,6 +226,12 @@ namespace UngrownCastle.Wave
             isWaveRunning = false;
             if (preparationMenu != null) preparationMenu.SetActive(true);
             return true;
+        }
+
+        private void CountKillReward(int gold, int xp)
+        {
+            waveGold += gold;
+            waveExperience += xp;
         }
 
         private void SpawnEnemy(GameObject prefab)
@@ -238,6 +257,8 @@ namespace UngrownCastle.Wave
 
             GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
 
+            if (castle && enemy.TryGetComponent<Enemy>(out var combatant))
+                combatant.WaveKillReward = CountKillReward;
             spawned++;
             activeEnemies.Add(enemy);
             Debug.Log($"[WaveSpawner] Spawned {prefab.name} at {pos}");

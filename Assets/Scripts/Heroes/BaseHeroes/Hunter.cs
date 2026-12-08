@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 public class Hunter : BaseHeroes
 {
+    public override string SkillDetails => $"<b>Rally</b>\nTown Archers fire {attackSpeedMultiplier:0.#}× faster for {skillDuration:0.#} s.";
+
     [Header("Town Archer Buff Skill")]
     [SerializeField] private float attackSpeedMultiplier = 2f;
     [SerializeField] private float skillDuration = 5f;

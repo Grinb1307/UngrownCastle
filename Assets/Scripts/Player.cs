@@ -13,12 +13,14 @@ public class InventoryEntry
 [Serializable]
 public class PlayerSaveData
 {
-    public int coin = 1000;
+    public int coin;
     public int diamond = 100;
     public int castlePurchases;
     public int archerPurchases;
     public List<HeroPlacement> heroes = new List<HeroPlacement>();
     public int clearedWaves;
+    public int playerLevel = 1;
+    public int experience;
 
     public List<InventoryEntry> inventory =
         new List<InventoryEntry>();
@@ -52,9 +54,11 @@ public partial class Player : MonoBehaviour
     [Header("Inventory UI")]
     [SerializeField] private InventorySlotView[] inventorySlots;
 
-    [Header("Runtime data")]
-    [SerializeField] private PlayerSaveData data =
-        new PlayerSaveData();
+    private static PlayerSaveData session;
+    private PlayerSaveData data;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void BeginSession() => session = null;
 
     public bool IsReady { get; private set; }
 
@@ -67,6 +71,15 @@ public partial class Player : MonoBehaviour
 
     private void Awake()
     {
+        if (session != null)
+        {
+            data = session;
+            IsReady = true;
+            return;
+        }
+
+        data = new PlayerSaveData();
+#if UNGROWN_PUBLIC_RELEASE && !UNITY_EDITOR && !DEVELOPMENT_BUILD
         if (PlayerPrefs.HasKey(SaveKey))
         {
             try
@@ -88,7 +101,7 @@ public partial class Player : MonoBehaviour
             }
         }
 
-        else data.coin = 0; // New defenders earn their first recruit in wave one.
+#endif
 
         if (data.inventory == null)
             data.inventory = new List<InventoryEntry>();
@@ -98,6 +111,9 @@ public partial class Player : MonoBehaviour
         if (data.heroes == null) data.heroes = new List<HeroPlacement>();
         if (data.heroes.Count == 0)
             data.heroes.Add(new HeroPlacement { id = "Archer", slot = 1 });
+        data.playerLevel = Math.Max(1, data.playerLevel);
+        data.experience = Math.Max(0, data.experience);
+        session = data;
         IsReady = true;
     }
 
@@ -240,17 +256,12 @@ public partial class Player : MonoBehaviour
 
     private void CommitEconomyChange()
     {
-        Save();
+#if UNGROWN_PUBLIC_RELEASE && !UNITY_EDITOR && !DEVELOPMENT_BUILD
+        PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+        PlayerPrefs.Save();
+#endif
         RefreshUI();
         EconomyChanged?.Invoke();
-    }
-
-    private void Save()
-    {
-        string json = JsonUtility.ToJson(data);
-
-        PlayerPrefs.SetString(SaveKey, json);
-        PlayerPrefs.Save();
     }
 
     public void RefreshUI()

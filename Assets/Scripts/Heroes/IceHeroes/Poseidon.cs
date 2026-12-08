@@ -5,6 +5,8 @@ using UngrownCastle.Enemies;
 
 public class Poseidon : IceHeroes
 {
+    public override string SkillDetails => $"<b>Water Slash</b>\nStrikes up to {maxTargets} enemies within {slashRange:0.#} units.";
+
     [Header("Water Slash")]
     [SerializeField] private GameObject waterSlashPrefab;
     [SerializeField] private float slashRange = 5f;

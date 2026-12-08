@@ -5,6 +5,8 @@ using UngrownCastle.Enemies;
 
 public class IceSocceress : IceHeroes
 {
+    public override string SkillDetails => $"<b>Ice Rain</b>\n{rainDropCount} ice shards over {rainDuration:0.#} s. Freezes for {freezeDuration:0.#} s.";
+
     [Header("Ice Rain Sprites")]
     [SerializeField] private Sprite[] iceRainSprites;
 
@@ -59,6 +61,12 @@ public class IceSocceress : IceHeroes
     // Bắt đầu chọn vùng sử dụng skill
     public override void UseSkill()
     {
+        if (AutoSkill && target != null)
+        {
+            targetingCircleObject.transform.position = target.position;
+            CastIceRain();
+            return;
+        }
         isSelectingArea = true;
         waitingForMouseRelease = true;
 
@@ -129,7 +137,7 @@ public class IceSocceress : IceHeroes
     // Xác nhận vùng và thi triển skill
     private void CastIceRain()
     {
-        Vector2 skillPosition = GetMouseWorldPosition();
+        Vector2 skillPosition = AutoSkill && target != null ? (Vector2)target.position : GetMouseWorldPosition();
 
         // Gây sát thương và đóng băng Enemy trong vùng
         ApplyIceEffect(skillPosition);

@@ -27,7 +27,7 @@ public static class Round1SettingsVerification
 
     public static void Run()
     {
-        Round1SettingsBuilder.Build();
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Round1_ForestScene.unity");
         foreach (string key in Keys)
         {
             SessionState.SetBool(Running + key, PlayerPrefs.HasKey(Prefix + key));
@@ -51,7 +51,11 @@ public static class Round1SettingsVerification
         frames++;
         // In this uGUI version Dropdown initializes its tween runner in Start,
         // so allow a frame after the first activation before driving controls.
-        if (!tested && frames == 5) Round1Settings.Instance.Open();
+        if (!tested && frames == 5)
+        {
+            if (!Round1Settings.Instance) { Finish(false, "Round1 Settings controller is inactive or missing"); return; }
+            Round1Settings.Instance.Open();
+        }
         if (!tested && frames == 10) Round1Settings.Instance.Close();
         if (frames < 15) return;
         try
@@ -62,7 +66,16 @@ public static class Round1SettingsVerification
                 Require(settings != null && !settings.IsOpen, "Panel must start closed");
                 Require(settings.openButton.onClick.GetPersistentEventCount() > 0, "Missing serialized On Click");
                 Time.timeScale = .5f;
-                settings.openButton.onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                var gear = (RectTransform)settings.openButton.transform;
+                var click = new PointerEventData(EventSystem.current) {
+                    position = RectTransformUtility.WorldToScreenPoint(null, gear.TransformPoint(gear.rect.center))
+                };
+                var targets = new System.Collections.Generic.List<RaycastResult>();
+                EventSystem.current.RaycastAll(click, targets);
+                Require(targets.Count > 0 && ExecuteEvents.GetEventHandler<IPointerClickHandler>(targets[0].gameObject) == gear.gameObject,
+                    "Visible gear must receive pointer clicks");
+                ExecuteEvents.ExecuteHierarchy(targets[0].gameObject, click, ExecuteEvents.pointerClickHandler);
                 Require(settings.IsOpen && Time.timeScale == 0 && Round1Settings.BlocksGameplay, "Open must pause and block gameplay");
                 settings.soundSlider.value = 0;
                 settings.musicSlider.value = .32f;

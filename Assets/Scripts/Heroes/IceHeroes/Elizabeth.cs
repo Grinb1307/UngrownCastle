@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Elizabeth : IceHeroes
 {
+    public override string SkillDetails => $"<b>Critical Shot</b>\nPermanently adds {critDamageBonus:0.#} to the critical damage multiplier.";
+
     [Header("Elizabeth Skill")]
     [SerializeField] private float critDamageBonus = 2f;
     [Header("Elizabeth Weapon")]
