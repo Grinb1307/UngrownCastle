@@ -5,6 +5,7 @@ using UnityEngine.Serialization;
 public class IceMage : IceHeroes
 {
     public override string SkillDetails => $"<b>Ice Spikes</b>\n{skillDamage:0.#} damage in a {skillRadius:0.#} radius. Freezes for {freezeDuration:0.#} s.";
+    protected override bool UsesManualTargetingFreeze => true;
 
     [Header("Ice Mage Skill")]
     [SerializeField] private GameObject iceSpikeZonePrefab;
@@ -73,6 +74,8 @@ public class IceMage : IceHeroes
         // Chỉnh kích thước theo bán kính skill
         targetingCircleObject.transform.localScale =
             Vector3.one * (skillRadius * 2f);
+
+        SkillFreezeController.BeginTargetingFreeze(this, $"{name} - Select Area");
 
         Debug.Log("Ice Mage: Hãy chọn vùng sử dụng skill!");
     }
@@ -164,7 +167,7 @@ public class IceMage : IceHeroes
 
             iceZone.Initialize(
                 skillRadius,
-                skillDamage * damageMult,
+                CalculateDamageFromBase(skillDamage * damageMult),
                 freezeDuration * durationMult,
                 skillLifetime * durationMult,
                 enemyLayer
@@ -179,7 +182,12 @@ public class IceMage : IceHeroes
             Destroy(zone);
         }
 
+        bool wasManual = isSelectingArea;
         FinishSkillSelection();
+        if (wasManual)
+        {
+            SkillFreezeController.TriggerSkillFreeze(this, 0.25f);
+        }
     }
 
     // Tạo nhiều thanh gai băng
@@ -240,6 +248,7 @@ public class IceMage : IceHeroes
     {
         isSelectingArea = false;
         waitingForMouseRelease = false;
+        SkillFreezeController.EndTargetingFreeze(this);
 
         // Ẩn vòng tròn thay vì Destroy
         if (targetingCircleObject != null)
@@ -250,6 +259,11 @@ public class IceMage : IceHeroes
 
     private void OnDisable()
     {
+        bool wasManual = isSelectingArea;
         FinishSkillSelection();
+        if (wasManual)
+        {
+            SkillFreezeController.TriggerSkillFreeze(this, 0.25f);
+        }
     }
 }

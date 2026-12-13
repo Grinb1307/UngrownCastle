@@ -78,6 +78,13 @@ public class CastleUpgrades : MonoBehaviour
         RefreshHealth();
     }
 
+    public void Heal(float amount)
+    {
+        if (amount <= 0f || player == null || !player.IsReady) return;
+        missingHealth = Mathf.Max(0f, missingHealth - amount);
+        RefreshHealth();
+    }
+
     private void BindStatusBars()
     {
         // The editable Round 1 HUD has been rebuilt with new scene object IDs.

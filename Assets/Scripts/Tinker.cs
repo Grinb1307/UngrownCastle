@@ -3,20 +3,34 @@ using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class Tinker : MonoBehaviour
+public class Tinker : Heroes
 {
+    protected override HeroElement DefaultElements => HeroElement.Fire;
+    public override string SkillDetails => $"<b>Airship Bombardment</b>\nDrops {maxBombs} bombs dealing {bombDamage:0.#} crit-capable area damage each.";
+    public override float BaseAttack => bombDamage;
+    public override float BaseSpeed => 0f;
+    public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;
+
+    public Tinker()
+    {
+        elements = HeroElement.Fire;
+        damage = 25f;
+        attackSpeed = 0f;
+        critChance = 0.25f;
+        critMultiplier = 2.0f;
+        attackRange = 10f;
+    }
+
     [Header("Cài đặt vị trí xuất hiện trên cao")]
-    public float spawnOffsetX = 4.0f;      // Khoảng cách ngang so với Tinker để bom xuất hiện
-    public float spawnOffsetY = 3.5f;      // Độ cao xuất hiện ở trên trời so với Tinker
-    public float fallSpeed = 8.0f;         // Tốc độ rơi của bom theo trục Y mỗi giây
-    public float groundLevelY = -1.5f;     // Độ cao mặt đất (khi rơi đến đây bom sẽ biến mất)
+    public float spawnOffsetX = 4.0f;
+    public float spawnOffsetY = 3.5f;
+    public float fallSpeed = 8.0f;
+    public float groundLevelY = -1.5f;
 
     [Header("Hồi chiêu")]
-    public float cooldownTime = 6.0f;      // Thời gian hồi chiêu (6 giây)
+    public float cooldownTime = 6.0f;
 
-    [Header("Target & Damage")]
-    [SerializeField] protected float attackRange = 10f;
-    [SerializeField] protected LayerMask enemyLayer;
+    [Header("Damage & Bombs")]
     [SerializeField] private float bombDamage = 25f;
     [SerializeField] private float bombExplosionRadius = 1.5f;
     [SerializeField] private int maxBombs = 7;
@@ -27,24 +41,23 @@ public class Tinker : MonoBehaviour
     [SerializeField] private bool rotateTowardTarget = false;
     [SerializeField] private float bombSpriteAngleOffset = 90f;
 
-    protected Transform target;
-    private float targetTimer;
-
-    private Transform[] bombs;                 // Mảng chứa 7 quả bom
-    private Vector3[] initialLocalPositions;   // Lưu vị trí gốc của các quả bom
+    private Transform[] bombs;
+    private Vector3[] initialLocalPositions;
     private Quaternion[] initialLocalRotations;
-    private Vector3[] formationOffsets;        // Độ lệch từng quả bom quanh tâm cụm gốc trong prefab
+    private Vector3[] formationOffsets;
     private Transform castleTransform;
-    private bool isReadyToUse = true;          // Mặc định ban đầu vào game xài được luôn
     private bool isFalling = false;
-    private Collider2D selfCollider;
 
-    void Awake()
+    protected override void Awake()
     {
         Application.targetFrameRate = 60;
-        // Tự động tìm tất cả các object con có chứa chữ "skill" trong tên để gom thành 7 quả bom
-        List<Transform> bombList = new List<Transform>();
+        elements = HeroElement.Fire;
+        damage = bombDamage;
+        attackSpeed = 0f;
+        if (cooldownTime > 0f) manaRegen = maxMana / cooldownTime;
+        base.Awake();
 
+        List<Transform> bombList = new List<Transform>();
         foreach (Transform child in transform)
         {
             if (child.name.Contains("skill"))
@@ -60,7 +73,6 @@ public class Tinker : MonoBehaviour
 
         Vector3 formationCenter = Vector3.zero;
 
-        // Lưu vị trí/góc gốc và ẩn tất cả bom đi lúc đầu (SetActive(false))
         for (int i = 0; i < bombs.Length; i++)
         {
             initialLocalPositions[i] = bombs[i].localPosition;
@@ -89,116 +101,23 @@ public class Tinker : MonoBehaviour
         {
             castleTransform = castleObj.transform;
         }
-
-        if (enemyLayer.value == 0)
-        {
-            int mask = LayerMask.GetMask("Enemy");
-            enemyLayer = mask != 0 ? (LayerMask)mask : (LayerMask)(~0);
-        }
-
-        EnsureBoxCollider2D();
-        selfCollider = GetComponent<Collider2D>();
     }
 
-    private void EnsureBoxCollider2D()
+    protected override void PerformAttack()
     {
-        if (GetComponent<Collider2D>() != null) return;
-        BoxCollider2D col = gameObject.AddComponent<BoxCollider2D>();
-        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(false);
-        if (renderers != null && renderers.Length > 0)
-        {
-            Bounds bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
-            }
-            col.offset = transform.InverseTransformPoint(bounds.center);
-            Vector3 lossy = transform.lossyScale;
-            col.size = new Vector2(
-                Mathf.Abs(lossy.x) > 0.0001f ? bounds.size.x / Mathf.Abs(lossy.x) : bounds.size.x,
-                Mathf.Abs(lossy.y) > 0.0001f ? bounds.size.y / Mathf.Abs(lossy.y) : bounds.size.y
-            );
-        }
-        else
-        {
-            col.size = new Vector2(1.5f, 1.5f);
-        }
+        // Tinker chỉ sử dụng kỹ năng thả bom
     }
 
-    void Update()
+    protected override bool CanUseSkill()
     {
-        FindTarget();
-
-        if (isReadyToUse && !isFalling && Input.GetMouseButtonDown(0) && Camera.main != null)
-        {
-            if (selfCollider == null) selfCollider = GetComponent<Collider2D>();
-            Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            if (selfCollider != null && selfCollider.OverlapPoint(worldPos))
-            {
-                TriggerBombSkill();
-            }
-        }
+        return !isFalling && bombs != null && bombs.Length > 0;
     }
 
-    // Sự kiện khi người chơi nhấn chuột vào Tinker
-    void OnMouseDown()
+    public override void UseSkill()
     {
-        // Nếu chưa hồi xong hoặc bom đang rơi thì không nhận click
-        if (!isReadyToUse || isFalling) return;
-
-        TriggerBombSkill();
-    }
-
-    private void TriggerBombSkill()
-    {
-        if (!isReadyToUse || isFalling) return;
-
-        isReadyToUse = false; // Khóa skill, bắt đầu đếm hồi chiêu 6s ngay khi kích hoạt
+        if (isFalling) return;
         isFalling = true;
-        StartCoroutine(CooldownRoutine());
         StartCoroutine(TriggerBombSkillSequence());
-    }
-
-    protected void FindTarget()
-    {
-        if (target != null)
-        {
-            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
-            if (currentEnemy == null || currentEnemy.IsDead ||
-                Vector2.Distance(transform.position, target.position) > attackRange)
-            {
-                target = null;
-            }
-        }
-
-        targetTimer += Time.deltaTime;
-        if (targetTimer < 0.25f) return;
-        targetTimer = 0f;
-
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            transform.position,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead) continue;
-
-            float distance = Vector2.Distance(transform.position, enemyComp.transform.position);
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemyComp.transform;
-            }
-        }
-
-        target = nearest;
     }
 
     private Vector3 GetEnemyCenterPosition(Enemy enemy)
@@ -235,14 +154,15 @@ public class Tinker : MonoBehaviour
         return alive;
     }
 
-    private void DealAreaDamage(Vector2 center, float radius, float dmg, Enemy directHitEnemy = null)
+    private void DealAreaDamage(Vector2 center, float radius, float baseDmg, Enemy directHitEnemy = null)
     {
         HashSet<Enemy> affectedEnemies = new HashSet<Enemy>();
 
         if (directHitEnemy != null && !directHitEnemy.IsDead)
         {
             affectedEnemies.Add(directHitEnemy);
-            directHitEnemy.TakeDamage(dmg);
+            directHitEnemy.TakeDamage(CalculateDamageFromBase(baseDmg));
+            ElementSynergyManager.NotifyEnemyHit(directHitEnemy, Elements);
         }
 
         Collider2D[] hits = Physics2D.OverlapCircleAll(center, radius, enemyLayer);
@@ -252,7 +172,8 @@ public class Tinker : MonoBehaviour
             Enemy enemy = hit.GetComponentInParent<Enemy>();
             if (enemy == null || enemy.IsDead || affectedEnemies.Contains(enemy)) continue;
             affectedEnemies.Add(enemy);
-            enemy.TakeDamage(dmg);
+            enemy.TakeDamage(CalculateDamageFromBase(baseDmg));
+            ElementSynergyManager.NotifyEnemyHit(enemy, Elements);
         }
     }
 
@@ -374,11 +295,5 @@ public class Tinker : MonoBehaviour
         bomb.gameObject.SetActive(false);
 
         onComplete?.Invoke();
-    }
-
-    private IEnumerator CooldownRoutine()
-    {
-        yield return new WaitForSeconds(cooldownTime);
-        isReadyToUse = true;
     }
 }

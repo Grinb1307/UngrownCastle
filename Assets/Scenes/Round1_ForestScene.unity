@@ -9548,7 +9548,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -54, y: -141.76}
+  m_AnchoredPosition: {x: 70, y: -141.76}
   m_SizeDelta: {x: 187.394, y: 196.028}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &631485156
@@ -19293,20 +19293,10 @@ MonoBehaviour:
   defaultSpawnX: 10
   groundY: -1.5
   flyingY: 0.4
-  waves:
-  - waveName: Wave 1 - Test Wave
-    spawnItems:
-    - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 12
-      spawnInterval: 0.3
-    - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 12
-      spawnInterval: 0.4
-    - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    delayBeforeNextWave: 5
+  waves: []
   autoStartNextWave: 0
+  randomizeSpawnOrder: 1
+  waveSpawnDuration: 20
   slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
   zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
   koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
@@ -25174,7 +25164,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1724197144
 RectTransform:
   m_ObjectHideFlags: 0
@@ -26748,7 +26738,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 485.76083, y: -141.761}
+  m_AnchoredPosition: {x: 351, y: -141.761}
   m_SizeDelta: {x: 187.394, y: 196.028}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1832222388

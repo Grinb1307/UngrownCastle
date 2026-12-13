@@ -307,6 +307,7 @@ GameObject:
   - component: {fileID: 854170495026989334}
   - component: {fileID: 6729607111173554747}
   - component: {fileID: 7208200392108270910}
+  - component: {fileID: 7900000000000000001}
   m_Layer: 0
   m_Name: Defender
   m_TagString: Untagged
@@ -657,3 +658,27 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &7900000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5617884123211297888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f201a001b4c84d2a9e10c2d3e4f50201, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  elements: 0
+  damage: 14
+  attackSpeed: 0.7
+  critChance: 0.2
+  critMultiplier: 2
+  maxMana: 100
+  currentMana: 100
+  manaRegen: 12
+  attackRange: 10
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 64

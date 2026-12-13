@@ -21,16 +21,16 @@ public class LightningMageUltimate : MonoBehaviour
 
     private Coroutine stormCoroutine;
 
-    public void CastThunderstorm(Vector2 stormCenter, LayerMask enemyLayer, Action onComplete = null)
+    public void CastThunderstorm(Vector2 stormCenter, LayerMask enemyLayer, Action onComplete = null, Heroes owner = null)
     {
         if (stormCoroutine != null)
         {
             StopCoroutine(stormCoroutine);
         }
-        stormCoroutine = StartCoroutine(ThunderstormRoutine(stormCenter, enemyLayer, onComplete));
+        stormCoroutine = StartCoroutine(ThunderstormRoutine(stormCenter, enemyLayer, onComplete, owner));
     }
 
-    private IEnumerator ThunderstormRoutine(Vector2 stormCenter, LayerMask enemyLayer, Action onComplete)
+    private IEnumerator ThunderstormRoutine(Vector2 stormCenter, LayerMask enemyLayer, Action onComplete, Heroes owner)
     {
         // Gom toàn bộ Enemy đang nằm trong vòng mục tiêu và gây sát thương chắc chắn lên tất cả
         Collider2D[] hits = Physics2D.OverlapCircleAll(stormCenter, stormRadius, enemyLayer);
@@ -46,12 +46,15 @@ public class LightningMageUltimate : MonoBehaviour
             enemiesInCircle.Add(enemy);
         }
 
-        // Tất cả Enemy nằm trong vòng đều bị sét đánh trúng
+        // Tất cả Enemy nằm trong vòng đều bị sét đánh trúng (có CR/CD)
+        HeroElement elem = owner != null ? owner.Elements : HeroElement.Lightning;
         foreach (Enemy enemy in enemiesInCircle)
         {
             if (enemy != null && !enemy.IsDead)
             {
-                enemy.TakeDamage(strikeDamage);
+                float dmg = owner != null ? owner.CalculateDamageWithCrit(strikeDamage) : strikeDamage;
+                enemy.TakeDamage(dmg);
+                ElementSynergyManager.NotifyEnemyHit(enemy, elem);
             }
         }
 

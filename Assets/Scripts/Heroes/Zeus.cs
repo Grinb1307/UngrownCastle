@@ -3,13 +3,23 @@ using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class Zeus : MonoBehaviour, IHeroElement
+public class Zeus : Heroes
 {
-    [Header("Element")]
-    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+    protected override HeroElement DefaultElements => HeroElement.Lightning;
+    public override string SkillDetails => $"<b>Thunder Wrath</b>\nStrikes up to {skillMaxTargets} enemies with lightning dealing {skillDamage:0.#} crit-capable damage.";
+    public override float BaseAttack => attackDamage;
+    public override float BaseSpeed => attackInterval > 0f ? 1f / attackInterval : base.BaseSpeed;
+    public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;
 
-    public HeroElement Elements => elements;
-    public bool HasElement(HeroElement element) => elements.HasElement(element);
+    public Zeus()
+    {
+        elements = HeroElement.Lightning;
+        damage = 15f;
+        attackSpeed = 0.67f;
+        critChance = 0.25f;
+        critMultiplier = 2.2f;
+        attackRange = 8f;
+    }
 
     private bool isAttacking = false;
 
@@ -22,15 +32,13 @@ public class Zeus : MonoBehaviour, IHeroElement
 
     public GameObject Skill;
 
-    public float HammerEndZ = 160f;     // Góc Z cuối cùng khi vung dao chém xuống
-    public float HammerDuration = 0.15f; // Thời gian vung dao (giây)
-    public float recoverDelay = 0.1f;   // Thời gian dừng nhẹ sau khi chém trước khi thu dao
+    public float HammerEndZ = 160f;
+    public float HammerDuration = 0.15f;
+    public float recoverDelay = 0.1f;
 
     public float count_timer = 0f;
 
-    [Header("Target")]
-    [SerializeField] protected float attackRange = 6f;
-    [SerializeField] protected LayerMask enemyLayer;
+    [Header("Target Options")]
     [SerializeField] private bool targetAllEnemiesInWave = false;
 
     [Header("Combat & Skill")]
@@ -41,45 +49,13 @@ public class Zeus : MonoBehaviour, IHeroElement
     [SerializeField] private int skillMaxTargets = 4;
     [SerializeField] private float cooldownTime = 6f;
 
-    protected Transform target;
-    private float targetTimer;
-    private float attackTimer = 0f;
-    private bool isReadyToUse = true;
-
-    void Awake()
+    protected override void Awake()
     {
-        if (enemyLayer.value == 0)
-        {
-            int mask = LayerMask.GetMask("Enemy");
-            enemyLayer = mask != 0 ? (LayerMask)mask : (LayerMask)(~0);
-        }
-
-        EnsureBoxCollider2D();
-    }
-
-    private void EnsureBoxCollider2D()
-    {
-        if (GetComponent<Collider2D>() != null) return;
-        BoxCollider2D col = gameObject.AddComponent<BoxCollider2D>();
-        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(false);
-        if (renderers != null && renderers.Length > 0)
-        {
-            Bounds bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
-            }
-            col.offset = transform.InverseTransformPoint(bounds.center);
-            Vector3 lossy = transform.lossyScale;
-            col.size = new Vector2(
-                Mathf.Abs(lossy.x) > 0.0001f ? bounds.size.x / Mathf.Abs(lossy.x) : bounds.size.x,
-                Mathf.Abs(lossy.y) > 0.0001f ? bounds.size.y / Mathf.Abs(lossy.y) : bounds.size.y
-            );
-        }
-        else
-        {
-            col.size = new Vector2(1.5f, 1.5f);
-        }
+        elements = HeroElement.Lightning;
+        damage = attackDamage;
+        attackSpeed = attackInterval > 0f ? 1f / attackInterval : 1f;
+        if (cooldownTime > 0f) manaRegen = maxMana / cooldownTime;
+        base.Awake();
     }
 
     void Start()
@@ -88,34 +64,9 @@ public class Zeus : MonoBehaviour, IHeroElement
         if (Hammer == null) Hammer = transform.Find("Hammer");
         if (Hammer != null)
         {
-            // Đặt đúng thông số ban đầu như Ảnh 1
             Hammer.localPosition = idleLocalPos;
             Hammer.localRotation = Quaternion.Euler(idleEulerAngles);
         }
-    }
-
-    void Update()
-    {
-        FindTarget();
-
-        if (target != null && !isAttacking)
-        {
-            attackTimer += Time.deltaTime;
-            if (attackTimer >= attackInterval)
-            {
-                attackTimer = 0f;
-                StartCoroutine(AttackRoutine(false));
-            }
-        }
-    }
-
-    void OnMouseDown()
-    {
-        if (!isReadyToUse || isAttacking) return;
-
-        isReadyToUse = false;
-        StartCoroutine(AttackRoutine(true));
-        StartCoroutine(SkillCooldownRoutine());
     }
 
     private Vector2 GetEnemyAimPosition(Enemy enemy)
@@ -158,9 +109,8 @@ public class Zeus : MonoBehaviour, IHeroElement
         return alive;
     }
 
-    protected void FindTarget()
+    protected override void FindTarget()
     {
-        // Giữ nguyên mục tiêu hiện tại cho đến khi Enemy chết hoặc ra khỏi tầm đánh
         if (target != null)
         {
             Enemy currentEnemy = target.GetComponentInParent<Enemy>();
@@ -170,12 +120,7 @@ public class Zeus : MonoBehaviour, IHeroElement
                 return;
             }
             target = null;
-            targetTimer = 0.25f; // Tìm ngay Enemy gần nhất tiếp theo
         }
-
-        targetTimer += Time.deltaTime;
-        if (targetTimer < 0.25f) return;
-        targetTimer = 0f;
 
         List<Enemy> aliveEnemies = GetAliveWaveEnemies();
         target = aliveEnemies.Count > 0 ? aliveEnemies[0].transform : null;
@@ -186,7 +131,6 @@ public class Zeus : MonoBehaviour, IHeroElement
         List<Enemy> candidates = GetAliveWaveEnemies();
         List<Transform> result = new List<Transform>();
 
-        // Ưu tiên đặt target đang khóa lên đầu
         if (target != null)
         {
             Enemy locked = target.GetComponentInParent<Enemy>();
@@ -205,19 +149,34 @@ public class Zeus : MonoBehaviour, IHeroElement
         return result;
     }
 
+    protected override void PerformAttack()
+    {
+        if (target == null || isAttacking) return;
+        StartCoroutine(AttackRoutine(false));
+    }
+
+    protected override bool CanUseSkill()
+    {
+        return !isAttacking;
+    }
+
+    public override void UseSkill()
+    {
+        if (isAttacking) return;
+        StartCoroutine(AttackRoutine(true));
+    }
+
     IEnumerator AttackRoutine(bool isSkill)
     {
         isAttacking = true;
 
         if (Hammer != null)
         {
-            // 1. Đưa búa vào điểm bắt đầu tấn công (Ảnh 2)
             Hammer.localPosition = isAttackingPos;
             Quaternion startSlashRot = Quaternion.Euler(isAttackingEulerAngles);
             Quaternion endSlashRot = Quaternion.Euler(isAttackingEulerAngles.x, isAttackingEulerAngles.y, HammerEndZ);
             Hammer.localRotation = startSlashRot;
 
-            // 2. Vung búa chém xuống mượt mà bằng Quaternion.Slerp
             float elapsed = 0f;
             while (elapsed < HammerDuration)
             {
@@ -240,14 +199,14 @@ public class Zeus : MonoBehaviour, IHeroElement
                     controller.TriggerSkillOnTargets(targets);
                 }
 
-                // Mỗi tia sét đánh đúng 1 Enemy riêng biệt
                 foreach (Transform t in targets)
                 {
                     if (t == null) continue;
                     Enemy e = t.GetComponentInParent<Enemy>();
                     if (e != null && !e.IsDead)
                     {
-                        e.TakeDamage(skillDamage);
+                        e.TakeDamage(CalculateDamageFromBase(skillDamage));
+                        ElementSynergyManager.NotifyEnemyHit(e, Elements);
                     }
                 }
             }
@@ -258,7 +217,6 @@ public class Zeus : MonoBehaviour, IHeroElement
         }
         else
         {
-            // Auto-attack: giáng tối đa 4 tia sét, mỗi tia đánh vào 1 Enemy gần nhất riêng biệt
             List<Transform> targets = FindNearestEnemies(autoAttackMaxTargets);
             if (targets.Count > 0)
             {
@@ -277,34 +235,25 @@ public class Zeus : MonoBehaviour, IHeroElement
                     Enemy enemy = t.GetComponentInParent<Enemy>();
                     if (enemy != null && !enemy.IsDead)
                     {
-                        enemy.TakeDamage(attackDamage);
+                        enemy.TakeDamage(CalculateDamageFromBase(attackDamage));
+                        ElementSynergyManager.NotifyEnemyHit(enemy, Elements);
                     }
                 }
             }
         }
 
-
         count_timer = 0f;
-        // Chờ một nhịp ngắn ở cuối đòn chém
         float speedMult = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
-        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult);
+        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult * SpeedMultiplier);
         yield return new WaitForSeconds(effectiveRecoverDelay);
 
         if (Hammer != null)
         {
-            // 3. Thu búa về lại vị trí nghỉ ban đầu (Ảnh 1)
             Hammer.localPosition = idleLocalPos;
             Hammer.localRotation = Quaternion.Euler(idleEulerAngles);
         }
         isAttacking = false;
     }
-
-    IEnumerator SkillCooldownRoutine()
-    {
-        yield return new WaitForSeconds(cooldownTime);
-        isReadyToUse = true;
-    }
-
 }

@@ -28,6 +28,8 @@ public class GolemMaster : SummonHeroes
         Debug.Log($"Golem Master summoned {spawnedUnits.Count} Golem(s)!");
     }
 
+    public override bool HasActiveSkill => false;
+
     protected override bool CanUseSkill()
     {
         return false;

@@ -397,6 +397,11 @@ public abstract class SummonedUnitAI : MonoBehaviour
             );
         }
 
+        if (useOwnerSynergyCombat && ownerCritChance > 0f && Random.value < ownerCritChance)
+        {
+            return scaledBaseDamage * ownerCritMultiplier;
+        }
+
         return scaledBaseDamage;
     }
 

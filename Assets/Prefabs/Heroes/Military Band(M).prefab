@@ -480,6 +480,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6981087440492709565}
   - component: {fileID: 4446661355175334218}
+  - component: {fileID: 7900000000000000003}
   m_Layer: 0
   m_Name: Military Band(M)
   m_TagString: Untagged
@@ -610,3 +611,27 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &7900000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7241413333146929444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f201a003b4c84d2a9e10c2d3e4f50203, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  elements: 0
+  damage: 10
+  attackSpeed: 0.8
+  critChance: 0.2
+  critMultiplier: 2
+  maxMana: 100
+  currentMana: 100
+  manaRegen: 12
+  attackRange: 12
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 64

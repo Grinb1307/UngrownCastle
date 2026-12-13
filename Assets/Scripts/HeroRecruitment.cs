@@ -23,7 +23,13 @@ public static class HeroMarket
     {
         "Hunter" => 100, "IceMage" => 135, "FireMage" => 165, "Elf" => 195,
         "Goblin" => 225, "Slinger" => 260, "Druid" => 290, "Elizabeth" => 320,
-        "Poseidon" => 385, "Ice Socceress" => 415, "Bazooka Man" => 480, _ => -1
+        "Poseidon" => 385, "Ice Socceress" => 415, "Bazooka Man" => 480,
+        "Ignis" => 240, "Angel 1" => 350, "Golem Master" => 340, "Lisa" => 310, "Tiny Giant" => 360,
+        "Alchemist" => 300, "Assasin" => 330, "LightningMage" => 390, "Succubus" => 370,
+        "Zeus" => 460, "Rogue" => 210, "Tinker" => 430,
+        "Defender" => 180, "Military Band(F)" => 220, "Military Band(M)" => 220,
+        "Smith" => 280, "WhiteMage" => 350,
+        _ => -1
     };
 
     public static string Technique(string id) => id switch
@@ -40,6 +46,23 @@ public static class HeroMarket
         "Poseidon" => "Strike nearby enemies with Water Slash.",
         "Ice Socceress" => "Call down a shower of ice.",
         "Bazooka Man" => "Fire a barrage of explosive shells.",
+        "Ignis" => "Fire a volley of flaming bomb arrows.",
+        "Angel 1" => "Summon a squad of Angel Clones to strike enemies.",
+        "Golem Master" => "Summon a permanent Golem guardian in front of the castle.",
+        "Lisa" => "Summon Skeletons to fight enemies.",
+        "Tiny Giant" => "Summon a Giant to smash enemies.",
+        "Alchemist" => "Transform enemies into frogs and trigger poison explosions.",
+        "Assasin" => "Throw knives and unleash an area lightning slash.",
+        "LightningMage" => "Call down a thunderstorm over a selected area.",
+        "Succubus" => "Charm enemies and deal poison crit damage.",
+        "Zeus" => "Strike multiple enemies with chain lightning.",
+        "Rogue" => "Throw knives and unleash an area Blade Flurry.",
+        "Tinker" => "Drop a barrage of bombs from above.",
+        "Defender" => "Repair castle HP and slam nearby enemies.",
+        "Military Band(F)" => "Boost attack speed for all heroes on the castle.",
+        "Military Band(M)" => "Boost damage for all heroes and grant bonus gold.",
+        "Smith" => "Repair castle HP and blast nearby enemies with fire.",
+        "WhiteMage" => "Restore mana for all other heroes on the castle.",
         _ => ""
     };
 

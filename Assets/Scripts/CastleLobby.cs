@@ -9,19 +9,23 @@ public sealed class CastleLobby : MonoBehaviour
     private CastleUpgrades castle;
     private WaveSpawner waves;
     private Canvas canvas;
-    private RectTransform root, slots, modal, panel;
+    private RectTransform root, slots, manaBars, modal, panel;
     private Font font;
     private Sprite wood;
     private Text waveLabel;
     private Image progress;
     private RectTransform waveBar, hpBar, mpBar;
     private readonly List<RectTransform> markers = new();
+    private readonly List<RectTransform> manaBarRoots = new();
+    private readonly List<Image> manaBarFills = new();
     private int selectedSlot;
     private Heroes selectedHero;
-    private bool treasureOpen;
     private static readonly Color Ink = new(.16f, .11f, .09f, .98f);
     private static readonly Color Leather = new(.36f, .25f, .16f);
     private static readonly Color Gold = new(.96f, .78f, .37f);
+    private static readonly Color ManaCharging = new(.20f, .68f, .98f, .96f);
+    private static readonly Color ManaReady = new(.45f, .95f, 1f, 1f);
+    private static readonly Color ManaPassive = new(.62f, .70f, .78f, .75f);
     private Player Owner => castle.Owner;
 
     public void Initialize(CastleUpgrades owner, Image levelBar)
@@ -44,6 +48,8 @@ public sealed class CastleLobby : MonoBehaviour
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         slots = Rect("Hero slots", root);
         Stretch(slots);
+        manaBars = Rect("Hero mana bars", root);
+        Stretch(manaBars);
         var status = levelBar.transform.parent.parent;
         hpBar = (RectTransform)status.Find("Blackbar_HP");
         mpBar = (RectTransform)status.Find("Blackbar_MP");
@@ -131,9 +137,6 @@ public sealed class CastleLobby : MonoBehaviour
         if (!canvas) return;
         var gm = GameManager._i;
         bool battle = waves && waves.IsWaveRunning;
-        bool treasures = gm && gm.isTreasureActive && !battle;
-        if (treasures && !treasureOpen) ShowInventory();
-        if (!treasures && treasureOpen) Close();
         bool otherPanel = gm && (gm.isInventoryActive || gm.isCalendarActive || gm.isPlayerSkillsActive || gm.isPause);
         canvas.sortingOrder = otherPanel || (Round1Settings.Instance && Round1Settings.Instance.IsOpen) ? -1 : 40;
         slots.gameObject.SetActive(!battle);
@@ -145,6 +148,9 @@ public sealed class CastleLobby : MonoBehaviour
             progress.fillAmount = waves.Progress;
             waveLabel.text = $"Wave {waves.CurrentWave}   {Mathf.RoundToInt(progress.fillAmount * 100)}%";
         }
+
+        UpdateHeroManaBars(otherPanel);
+
         if (!slots.gameObject.activeSelf || !Camera.main) return;
         int capacity = DefenseProgression.HeroCapacity(Owner.CastlePurchases);
         while (markers.Count < capacity)
@@ -168,6 +174,74 @@ public sealed class CastleLobby : MonoBehaviour
             markers[i].sizeDelta = Vector2.one * side / canvas.scaleFactor;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(slots, point, null, out var local);
             markers[i].anchoredPosition = local;
+        }
+    }
+
+    private void UpdateHeroManaBars(bool otherPanel)
+    {
+        if (!manaBars) return;
+        bool show = !otherPanel && modal == null && Camera.main != null && castle != null && castle.Garrison != null;
+        manaBars.gameObject.SetActive(show);
+        if (!show) return;
+
+        int maxSlots = DefenseProgression.MaxHeroes;
+        while (manaBarRoots.Count < maxSlots)
+        {
+            int idx = manaBarRoots.Count;
+            var barBg = Box($"Hero mana {idx + 1}", manaBars, new Color(0.05f, 0.08f, 0.14f, 0.90f));
+            barBg.GetComponent<Image>().raycastTarget = false;
+            var outline = barBg.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.95f);
+            outline.effectDistance = new Vector2(1f, -1f);
+
+            var fillRect = Box("Fill", barBg, ManaCharging);
+            fillRect.anchorMin = new Vector2(0.04f, 0.14f);
+            fillRect.anchorMax = new Vector2(0.96f, 0.86f);
+            fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+            var fillImg = fillRect.GetComponent<Image>();
+            fillImg.raycastTarget = false;
+
+            manaBarRoots.Add(barBg);
+            manaBarFills.Add(fillImg);
+        }
+
+        var cam = Camera.main;
+        float scaleFactor = Mathf.Max(0.01f, canvas.scaleFactor);
+        for (int i = 0; i < maxSlots; i++)
+        {
+            Heroes hero = castle.Garrison.GetOccupant(i);
+            bool active = hero != null && hero.gameObject.activeInHierarchy;
+            manaBarRoots[i].gameObject.SetActive(active);
+            if (!active) continue;
+
+            Vector3 barWorld = castle.Garrison.SlotCenter(i) + Vector3.down * 0.44f;
+            Vector2 screenPos = cam.WorldToScreenPoint(barWorld);
+            float widthPx = Mathf.Abs(cam.WorldToScreenPoint(barWorld + Vector3.right * 0.72f).x - screenPos.x);
+            float barWidth = Mathf.Clamp(widthPx / scaleFactor, 38f, 92f);
+            float barHeight = Mathf.Clamp(barWidth * 0.16f, 7f, 11f);
+
+            manaBarRoots[i].sizeDelta = new Vector2(barWidth, barHeight);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(manaBars, screenPos, null, out var local);
+            manaBarRoots[i].anchoredPosition = local;
+
+            float ratio = hero.HasActiveSkill ? hero.ManaRatio : 1f;
+            var fillRectTransform = manaBarFills[i].rectTransform;
+            fillRectTransform.anchorMin = new Vector2(0.04f, 0.14f);
+            fillRectTransform.anchorMax = new Vector2(0.04f + 0.92f * ratio, 0.86f);
+            fillRectTransform.offsetMin = fillRectTransform.offsetMax = Vector2.zero;
+            if (!hero.HasActiveSkill)
+            {
+                manaBarFills[i].color = ManaPassive;
+            }
+            else if (hero.IsManaFull())
+            {
+                float pulse = 0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 7f);
+                manaBarFills[i].color = Color.Lerp(ManaCharging, ManaReady, pulse);
+            }
+            else
+            {
+                manaBarFills[i].color = ManaCharging;
+            }
         }
     }
 
@@ -218,8 +292,6 @@ public sealed class CastleLobby : MonoBehaviour
     {
         if (modal) { modal.gameObject.SetActive(false); Destroy(modal.gameObject); }
         modal = null;
-        if (treasureOpen && GameManager._i) GameManager._i.TreasurePanelOff();
-        treasureOpen = false;
     }
 
     private void Window(string title, int width, int height, bool right, Action back)
@@ -353,7 +425,7 @@ public sealed class CastleLobby : MonoBehaviour
         Artwork(weapon, "Treasure_Assets/Treasure_Assets/Angular Dark Sword Silhouette", 30, 5, 36, 36);
         Artwork(charm, "Treasure_Assets/Treasure_Assets/equipment_icon_2", 30, 5, 36, 36);
         DetailAction("Swap", 224, 92, () => ShowSwap(hero), owned != null);
-        bool hasActiveSkill = hero is not Goblin && hero is not Poseidon && hero is not Druid;
+        bool hasActiveSkill = hero.HasActiveSkill;
         DetailAction(owned?.autoSkill == true ? "AI • Auto" : "AI • Manual", 325, 120, () =>
         {
             Owner.ToggleAutoSkill(hero.name);
@@ -443,7 +515,6 @@ public sealed class CastleLobby : MonoBehaviour
     private void ShowInventory()
     {
         Window("Treasure", 550, 460, false, Close);
-        treasureOpen = true;
         int row = 0;
         foreach (string id in HeroMarket.Treasures)
         {

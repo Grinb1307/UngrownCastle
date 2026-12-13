@@ -185,6 +185,7 @@ GameObject:
   - component: {fileID: 2393128965308025003}
   - component: {fileID: 5837341730142362631}
   - component: {fileID: 5819777574471331133}
+  - component: {fileID: 7900000000000000004}
   m_Layer: 0
   m_Name: Smith
   m_TagString: Untagged
@@ -569,3 +570,27 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &7900000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4195008587705186311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f201a004b4c84d2a9e10c2d3e4f50204, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  elements: 1
+  damage: 14
+  attackSpeed: 0.7
+  critChance: 0.25
+  critMultiplier: 2
+  maxMana: 100
+  currentMana: 100
+  manaRegen: 10
+  attackRange: 10
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 64

@@ -72,7 +72,7 @@ public sealed class Round1Settings : MonoBehaviour
     {
         if (IsOpen) return;
         previousSelection = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-        previousTimeScale = Time.timeScale;
+        previousTimeScale = SkillFreezeController.IsFrozen ? 1f : Time.timeScale;
         ownsPause = true;
         Time.timeScale = 0f;
         panel.SetActive(true);

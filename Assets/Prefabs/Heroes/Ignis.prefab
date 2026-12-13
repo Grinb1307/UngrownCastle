@@ -194,9 +194,9 @@ MonoBehaviour:
   attackRange: 8
   enemyLayer:
     serializedVersion: 2
-    m_Bits: 0
-  ProjectilePrefab: {fileID: 0}
-  firePoint: {fileID: 0}
+    m_Bits: 64
+  ProjectilePrefab: {fileID: 3565550126216165820, guid: 8bb8bef4875311a49bf0d3add39a9cf4, type: 3}
+  firePoint: {fileID: 3629191166447669510}
   projectileSpeed: 10
   firePointOffset: 0.5
 --- !u!1 &4478200361182861102

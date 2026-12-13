@@ -25,18 +25,27 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
     private float attackTimer;
     private float targetTimer;
+    private float tempDamageBonusMultiplier = 1f;
+    private float tempSpeedBonusMultiplier = 1f;
+    private float tempDamageBuffEndTime;
+    private float tempSpeedBuffEndTime;
 
     public float DamageMultiplier { get; set; } = 1f;
     public float SpeedMultiplier { get; set; } = 1f;
     public bool AutoSkill { get; set; }
-    public float CritChance => critChance;
-    public float CritMultiplier => critMultiplier;
-    public float Range => attackRange;
+    public virtual float CritChance => critChance;
+    public virtual float CritMultiplier => critMultiplier;
+    public virtual float Range => attackRange;
     public virtual string SkillDetails => HeroMarket.Technique(name);
-    public float BaseAttack => damage;
-    public float BaseSpeed => attackSpeed;
-    public float ManaCost => maxMana;
-    public float RechargeSeconds => manaRegen > 0 ? maxMana / manaRegen : 0;
+    public virtual float BaseAttack => damage;
+    public virtual float BaseSpeed => attackSpeed;
+    public virtual float ManaCost => maxMana;
+    public virtual float CurrentMana => currentMana;
+    public virtual float ManaRatio => maxMana > 0f ? Mathf.Clamp01(currentMana / maxMana) : 0f;
+    public virtual float RechargeSeconds => manaRegen > 0f ? maxMana / manaRegen : 0f;
+    public virtual bool HasActiveSkill => true;
+    protected virtual bool UsesManualTargetingFreeze => false;
+    protected virtual float SkillFreezeDuration => 0.4f;
     public HeroElement Elements => elements;
 
     public bool HasElement(HeroElement element)
@@ -54,7 +63,62 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     protected virtual void Awake()
     {
         currentMana = maxMana;
+        if (enemyLayer.value == 0)
+        {
+            int mask = LayerMask.GetMask("Enemy");
+            enemyLayer = mask != 0 ? (LayerMask)mask : (LayerMask)(~0);
+        }
+        EnsureClickableCollider();
     }
+
+    protected void EnsureClickableCollider()
+    {
+        if (GetComponent<Collider2D>() != null) return;
+        BoxCollider2D col = gameObject.AddComponent<BoxCollider2D>();
+        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(false);
+        if (renderers != null && renderers.Length > 0)
+        {
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
+            }
+            col.offset = transform.InverseTransformPoint(bounds.center);
+            Vector3 lossy = transform.lossyScale;
+            col.size = new Vector2(
+                Mathf.Abs(lossy.x) > 0.0001f ? bounds.size.x / Mathf.Abs(lossy.x) : bounds.size.x,
+                Mathf.Abs(lossy.y) > 0.0001f ? bounds.size.y / Mathf.Abs(lossy.y) : bounds.size.y
+            );
+        }
+        else
+        {
+            col.size = new Vector2(1.5f, 1.5f);
+        }
+    }
+
+    public void RestoreMana(float amount)
+    {
+        if (amount <= 0f || maxMana <= 0f) return;
+        currentMana = Mathf.Clamp(currentMana + amount, 0f, maxMana);
+    }
+
+    public void ApplyTemporaryBuff(float damageMultiplier, float speedMultiplier, float duration)
+    {
+        if (duration <= 0f) return;
+        if (damageMultiplier > 1f)
+        {
+            tempDamageBonusMultiplier = Mathf.Max(tempDamageBonusMultiplier, damageMultiplier);
+            tempDamageBuffEndTime = Mathf.Max(tempDamageBuffEndTime, Time.time + duration);
+        }
+        if (speedMultiplier > 1f)
+        {
+            tempSpeedBonusMultiplier = Mathf.Max(tempSpeedBonusMultiplier, speedMultiplier);
+            tempSpeedBuffEndTime = Mathf.Max(tempSpeedBuffEndTime, Time.time + duration);
+        }
+    }
+
+    protected float ActiveTempDamageMultiplier => Time.time < tempDamageBuffEndTime ? tempDamageBonusMultiplier : 1f;
+    protected float ActiveTempSpeedMultiplier => Time.time < tempSpeedBuffEndTime ? tempSpeedBonusMultiplier : 1f;
 
     // Kiểm tra Hero đã đầy mana chưa
     public bool IsManaFull()
@@ -103,7 +167,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
 
-        return attackSpeed * speedMult * SpeedMultiplier;
+        return attackSpeed * speedMult * SpeedMultiplier * ActiveTempSpeedMultiplier;
     }
 
     protected float GetEffectiveCooldownMultiplier()
@@ -141,6 +205,11 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         currentMana = 0f;
 
         Debug.Log($"{gameObject.name}: Skill activated!");
+
+        if (!UsesManualTargetingFreeze || (AutoSkill && target != null))
+        {
+            SkillFreezeController.TriggerSkillFreeze(this, SkillFreezeDuration);
+        }
 
         UseSkill();
         return true;
@@ -207,23 +276,28 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         return CalculateDamageFromBase(damage);
     }
 
+    public float CalculateDamageWithCrit(float baseDamage)
+    {
+        return CalculateDamageFromBase(baseDamage);
+    }
+
     protected float CalculateDamageFromBase(float baseDamage)
     {
-        baseDamage *= DamageMultiplier;
+        baseDamage *= DamageMultiplier * ActiveTempDamageMultiplier;
         if (ElementSynergyManager.Instance != null)
         {
             return ElementSynergyManager.Instance.CalculateDamageWithSynergy(
                 baseDamage,
-                critChance,
-                critMultiplier,
+                CritChance,
+                CritMultiplier,
                 elements
             );
         }
 
-        bool critical = Random.value < critChance;
+        bool critical = Random.value < CritChance;
 
         return critical
-            ? baseDamage * critMultiplier
+            ? baseDamage * CritMultiplier
             : baseDamage;
     }
     protected virtual void UpdateAim()

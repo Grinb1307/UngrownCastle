@@ -64,7 +64,8 @@ public class GameManager : MonoBehaviour
 
     public void TreasurePanelActive()
     {
-        isTreasureActive = true;
+        // Treasure button removed from HUD; keep panel disabled.
+        isTreasureActive = false;
     }
 
     public void TreasurePanelOff()
@@ -150,8 +151,10 @@ public class GameManager : MonoBehaviour
         if(isPlayerSkillsActive) PlayerSkillsPanel.SetActive(true);
         else PlayerSkillsPanel.SetActive(false);
 
-        if(isTreasureActive) TreasurePanel.SetActive(true);
-        else TreasurePanel.SetActive(false);
+        if (TreasurePanel != null)
+        {
+            TreasurePanel.SetActive(false);
+        }
         
         if(isInventoryActive)  InventoryPanel.SetActive(true);
         else InventoryPanel.SetActive(false);

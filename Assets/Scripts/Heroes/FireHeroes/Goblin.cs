@@ -33,6 +33,9 @@ public class Goblin : FireHeroes
         }
     }
 
+    public override bool HasActiveSkill => false;
+    protected override bool CanUseSkill() => false;
+
     public override void UseSkill()
     {
         // Skill riêng của Goblin

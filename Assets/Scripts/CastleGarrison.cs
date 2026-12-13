@@ -30,6 +30,8 @@ public class CastleGarrison : MonoBehaviour
     public int HeroCount => deployedHeroes.Count;
     public int ArcherCount => archers.Count;
     public IReadOnlyList<Archer> Archers => archers;
+    public IReadOnlyList<Heroes> DeployedHeroes => deployedHeroes;
+    public Heroes GetOccupant(int slot) => slot >= 0 && slot < occupants.Length ? occupants[slot] : null;
 
     private void LateUpdate()
     {

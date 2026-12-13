@@ -6,6 +6,7 @@ using UngrownCastle.Enemies;
 public class IceSocceress : IceHeroes
 {
     public override string SkillDetails => $"<b>Ice Rain</b>\n{rainDropCount} ice shards over {rainDuration:0.#} s. Freezes for {freezeDuration:0.#} s.";
+    protected override bool UsesManualTargetingFreeze => true;
 
     [Header("Ice Rain Sprites")]
     [SerializeField] private Sprite[] iceRainSprites;
@@ -74,6 +75,8 @@ public class IceSocceress : IceHeroes
 
         targetingCircleObject.transform.localScale =
             Vector3.one * (skillRadius * 2f);
+
+        SkillFreezeController.BeginTargetingFreeze(this, $"{name} - Select Area");
 
         Debug.Log("Ice Socceress: Chọn vùng để gọi mưa băng!");
     }
@@ -145,7 +148,12 @@ public class IceSocceress : IceHeroes
         // Tạo hiệu ứng mưa băng
         StartCoroutine(SpawnIceRain(skillPosition));
 
+        bool wasManual = isSelectingArea;
         FinishSkillSelection();
+        if (wasManual)
+        {
+            SkillFreezeController.TriggerSkillFreeze(this, 0.25f);
+        }
 
         Debug.Log("Ice Socceress: Đã sử dụng Mưa Băng!");
     }
@@ -184,7 +192,7 @@ public class IceSocceress : IceHeroes
 
             affectedEnemies.Add(enemy);
 
-            enemy.TakeDamage(finalSkillDamage);
+            enemy.TakeDamage(CalculateDamageFromBase(finalSkillDamage));
             enemy.Freeze(finalFreezeDuration);
         }
 
@@ -290,6 +298,7 @@ public class IceSocceress : IceHeroes
     {
         isSelectingArea = false;
         waitingForMouseRelease = false;
+        SkillFreezeController.EndTargetingFreeze(this);
 
         if (targetingCircleObject != null)
             targetingCircleObject.SetActive(false);

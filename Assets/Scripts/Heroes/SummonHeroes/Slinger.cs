@@ -156,7 +156,9 @@ public class Slinger : SummonHeroes
                     spearPrefab,
                     spearSprite,
                     effectiveDuration,
-                    Elements
+                    Elements,
+                    CritChance,
+                    CritMultiplier
                 );
             }
         }

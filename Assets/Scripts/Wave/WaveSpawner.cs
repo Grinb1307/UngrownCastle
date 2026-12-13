@@ -34,6 +34,8 @@ namespace UngrownCastle.Wave
         [Header("Waves Configuration")]
         [SerializeField] private List<WaveData> waves = new List<WaveData>();
         [SerializeField] private bool autoStartNextWave = false;
+        [SerializeField] private bool randomizeSpawnOrder = true;
+        [SerializeField] private float waveSpawnDuration = 20f;
 
         [Header("Enemy Prefab Library")]
         [SerializeField] private GameObject slimePrefab;
@@ -118,50 +120,56 @@ namespace UngrownCastle.Wave
         {
             waves = new List<WaveData>();
 
-            // Wave 1: Slimes
-            if (slimePrefab != null)
+            // Wave 1: 50 mixed enemies in 20s (unordered)
+            WaveData w1 = CreateMixedWave("Wave 1 - Forest Ambush", 50,
+                (slimePrefab, 20), (zombiePrefab, 18), (koboldPrefab, 8), (harpyPrefab, 4));
+            if (w1.spawnItems.Count > 0) waves.Add(w1);
+
+            // Wave 2: 50 mixed enemies in 20s
+            WaveData w2 = CreateMixedWave("Wave 2 - The Walking Dead", 50,
+                (slimePrefab, 12), (zombiePrefab, 16), (koboldPrefab, 12), (cannibalPrefab, 6), (harpyPrefab, 4));
+            if (w2.spawnItems.Count > 0) waves.Add(w2);
+
+            // Wave 3: 50 mixed enemies in 20s
+            WaveData w3 = CreateMixedWave("Wave 3 - Kobold & Ork Raid", 50,
+                (zombiePrefab, 10), (koboldPrefab, 14), (cannibalPrefab, 12), (orkPrefab, 8), (harpyPrefab, 6));
+            if (w3.spawnItems.Count > 0) waves.Add(w3);
+
+            // Wave 4: 50 mixed enemies in 20s
+            WaveData w4 = CreateMixedWave("Wave 4 - Ork Vanguard", 50,
+                (cannibalPrefab, 8), (orkPrefab, 18), (trollPrefab, 10), (harpyPrefab, 14));
+            if (w4.spawnItems.Count > 0) waves.Add(w4);
+
+            // Wave 5: 50 mixed enemies including Tauren boss
+            WaveData w5 = CreateMixedWave("Wave 5 - Tauren Chieftain", 50,
+                (orkPrefab, 16), (trollPrefab, 12), (harpyPrefab, 12), (cannibalPrefab, 9), (taurenPrefab, 1));
+            if (w5.spawnItems.Count > 0) waves.Add(w5);
+        }
+
+        private WaveData CreateMixedWave(string name, int targetTotal, params (GameObject prefab, int count)[] entries)
+        {
+            WaveData wave = new WaveData { waveName = name };
+            float interval = targetTotal > 0 && waveSpawnDuration > 0f ? waveSpawnDuration / targetTotal : 0.4f;
+            int total = 0;
+
+            foreach (var entry in entries)
             {
-                WaveData w1 = new WaveData { waveName = "Wave 1 - Slime Invasion" };
-                w1.spawnItems.Add(new WaveSpawnItem { enemyPrefab = slimePrefab, count = 10, spawnInterval = 1.2f });
-                waves.Add(w1);
+                if (entry.prefab == null || entry.count <= 0) continue;
+                wave.spawnItems.Add(new WaveSpawnItem
+                {
+                    enemyPrefab = entry.prefab,
+                    count = entry.count,
+                    spawnInterval = interval
+                });
+                total += entry.count;
             }
 
-            // Wave 2: Slimes + Zombies
-            if (zombiePrefab != null)
+            if (wave.spawnItems.Count > 0 && total < targetTotal)
             {
-                WaveData w2 = new WaveData { waveName = "Wave 2 - The Walking Dead" };
-                if (slimePrefab != null) w2.spawnItems.Add(new WaveSpawnItem { enemyPrefab = slimePrefab, count = 6, spawnInterval = 1.0f });
-                w2.spawnItems.Add(new WaveSpawnItem { enemyPrefab = zombiePrefab, count = 7, spawnInterval = 1.2f });
-                waves.Add(w2);
+                wave.spawnItems[0].count += (targetTotal - total);
             }
 
-            // Wave 3: Zombies + Kobolds
-            if (koboldPrefab != null)
-            {
-                WaveData w3 = new WaveData { waveName = "Wave 3 - Kobold Patrol" };
-                if (zombiePrefab != null) w3.spawnItems.Add(new WaveSpawnItem { enemyPrefab = zombiePrefab, count = 8, spawnInterval = 1.0f });
-                w3.spawnItems.Add(new WaveSpawnItem { enemyPrefab = koboldPrefab, count = 7, spawnInterval = 1.2f });
-                waves.Add(w3);
-            }
-
-            // Wave 4: Orks & Trolls
-            if (orkPrefab != null)
-            {
-                WaveData w4 = new WaveData { waveName = "Wave 4 - Ork Vanguard" };
-                w4.spawnItems.Add(new WaveSpawnItem { enemyPrefab = orkPrefab, count = 13, spawnInterval = 1.0f });
-                if (trollPrefab != null) w4.spawnItems.Add(new WaveSpawnItem { enemyPrefab = trollPrefab, count = 4, spawnInterval = 2.0f });
-                waves.Add(w4);
-            }
-
-            // Wave 5: Ork escort, flying Harpies and the Tauren boss
-            if (taurenPrefab != null)
-            {
-                WaveData w5 = new WaveData { waveName = "Wave 5 - Tauren Chieftain" };
-                if (orkPrefab != null) w5.spawnItems.Add(new WaveSpawnItem { enemyPrefab = orkPrefab, count = 10, spawnInterval = 1.0f });
-                if (harpyPrefab != null) w5.spawnItems.Add(new WaveSpawnItem { enemyPrefab = harpyPrefab, count = 8, spawnInterval = 1.5f });
-                w5.spawnItems.Add(new WaveSpawnItem { enemyPrefab = taurenPrefab, count = 1, spawnInterval = 1.0f });
-                waves.Add(w5);
-            }
+            return wave;
         }
 
         [ContextMenu("Start Next Wave")]
@@ -198,15 +206,65 @@ namespace UngrownCastle.Wave
             isWaveRunning = true;
             Debug.Log($"=== Starting {wave.waveName} ===");
 
+            List<GameObject> spawnQueue = new List<GameObject>(waveSize);
             foreach (var item in wave.spawnItems)
             {
                 if (item.enemyPrefab == null) continue;
-
                 for (int i = 0; i < item.count; i++)
                 {
+                    spawnQueue.Add(item.enemyPrefab);
+                }
+            }
+
+            if (randomizeSpawnOrder && spawnQueue.Count > 1)
+            {
+                for (int i = spawnQueue.Count - 1; i > 0; i--)
+                {
+                    int j = UnityEngine.Random.Range(0, i + 1);
+                    GameObject temp = spawnQueue[i];
+                    spawnQueue[i] = spawnQueue[j];
+                    spawnQueue[j] = temp;
+                }
+            }
+
+            if (waveSpawnDuration > 0f && spawnQueue.Count > 0)
+            {
+                float[] spawnTimes = new float[spawnQueue.Count];
+                spawnTimes[0] = 0f;
+                for (int i = 1; i < spawnTimes.Length; i++)
+                {
+                    spawnTimes[i] = UnityEngine.Random.Range(0f, waveSpawnDuration);
+                }
+                Array.Sort(spawnTimes);
+
+                float elapsed = 0f;
+                int nextIndex = 0;
+                while (nextIndex < spawnQueue.Count)
+                {
                     if (EndDefeatedWave()) yield break;
-                    SpawnEnemy(item.enemyPrefab);
-                    yield return new WaitForSeconds(item.spawnInterval);
+
+                    while (nextIndex < spawnQueue.Count && elapsed >= spawnTimes[nextIndex])
+                    {
+                        SpawnEnemy(spawnQueue[nextIndex]);
+                        nextIndex++;
+                    }
+
+                    elapsed += Time.deltaTime;
+                    yield return null;
+                }
+            }
+            else
+            {
+                foreach (var item in wave.spawnItems)
+                {
+                    if (item.enemyPrefab == null) continue;
+
+                    for (int i = 0; i < item.count; i++)
+                    {
+                        if (EndDefeatedWave()) yield break;
+                        SpawnEnemy(item.enemyPrefab);
+                        yield return new WaitForSeconds(item.spawnInterval);
+                    }
                 }
             }
 
