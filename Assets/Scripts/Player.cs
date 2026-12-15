@@ -19,6 +19,7 @@ public class PlayerSaveData
     public int archerPurchases;
     public List<HeroPlacement> heroes = new List<HeroPlacement>();
     public int clearedWaves;
+    public int wonWaves;
     public int playerLevel = 1;
     public int experience;
 

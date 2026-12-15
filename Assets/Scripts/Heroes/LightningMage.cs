@@ -9,7 +9,6 @@ public class LightningMage : Heroes
     public override float BaseAttack => attackDamage;
     public override float BaseSpeed => attackInterval > 0f ? 1f / attackInterval : base.BaseSpeed;
     public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;
-    protected override bool UsesManualTargetingFreeze => true;
 
     public LightningMage()
     {
@@ -256,19 +255,27 @@ public class LightningMage : Heroes
             {
                 Vector2 skillPosition = GetMouseWorldPosition();
                 FinishSkillTargeting(keepDim: true);
-                SkillFreezeController.TriggerSkillFreeze(this, 0.25f);
                 StartCoroutine(CastUltimateRoutine(skillPosition));
             }
             else if (Input.GetMouseButtonDown(1))
             {
                 FinishSkillTargeting(keepDim: false);
-                currentMana = maxMana;
+                RefundSkillMana();
             }
 
             return;
         }
 
         base.Update();
+    }
+
+    public override void CancelActiveTargeting()
+    {
+        if (isSelectingArea)
+        {
+            FinishSkillTargeting(keepDim: false);
+            RefundSkillMana();
+        }
     }
 
     protected override bool CanUseSkill()

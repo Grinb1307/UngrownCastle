@@ -36,6 +36,11 @@ namespace UngrownCastle.Wave
         [SerializeField] private bool autoStartNextWave = false;
         [SerializeField] private bool randomizeSpawnOrder = true;
         [SerializeField] private float waveSpawnDuration = 20f;
+        [SerializeField] private int initialWaveEnemies = 10;
+        [SerializeField] private int enemyIncreasePerWave = 5;
+        [SerializeField] private int maxWaveEnemies = 50;
+        [SerializeField] private int flyingUnlockWave = 10;
+        [SerializeField] private float enemyStatGrowthPerWave = 0.025f;
 
         [Header("Enemy Prefab Library")]
         [SerializeField] private GameObject slimePrefab;
@@ -53,6 +58,8 @@ namespace UngrownCastle.Wave
 
         private int currentWaveIndex = 0;
         private bool isWaveRunning = false;
+        private bool useDynamicWaves = false;
+        private Coroutine activeWaveCoroutine;
         private List<GameObject> activeEnemies = new List<GameObject>();
 
         public int CurrentWave { get; private set; } = 1;
@@ -76,19 +83,18 @@ namespace UngrownCastle.Wave
 
         private void Start()
         {
-            // Auto configure default waves if list is empty
-            if (waves == null || waves.Count == 0)
-            {
-                SetupDefaultWaves();
-            }
+            useDynamicWaves = waves == null || waves.Count == 0;
 
             if (castle != null && castle.Owner != null)
-                currentWaveIndex = Mathf.Clamp(castle.Owner.ClearedWaves, 0, waves.Count);
+            {
+                currentWaveIndex = useDynamicWaves
+                    ? Mathf.Max(0, castle.Owner.ClearedWaves)
+                    : Mathf.Clamp(castle.Owner.ClearedWaves, 0, waves.Count);
+            }
 
             BindBattleButtonIfUnwired();
 
-            // Auto-start wave 1 if enabled
-            if (autoStartNextWave && waves.Count > 0)
+            if (autoStartNextWave && (useDynamicWaves || waves.Count > 0))
             {
                 StartNextWave();
             }
@@ -116,85 +122,269 @@ namespace UngrownCastle.Wave
             btn.onClick.AddListener(StartNextWave);
         }
 
-        private void SetupDefaultWaves()
+        public int GetEnemyCountForWave(int waveNumber)
         {
-            waves = new List<WaveData>();
-
-            // Wave 1: 50 mixed enemies in 20s (unordered)
-            WaveData w1 = CreateMixedWave("Wave 1 - Forest Ambush", 50,
-                (slimePrefab, 20), (zombiePrefab, 18), (koboldPrefab, 8), (harpyPrefab, 4));
-            if (w1.spawnItems.Count > 0) waves.Add(w1);
-
-            // Wave 2: 50 mixed enemies in 20s
-            WaveData w2 = CreateMixedWave("Wave 2 - The Walking Dead", 50,
-                (slimePrefab, 12), (zombiePrefab, 16), (koboldPrefab, 12), (cannibalPrefab, 6), (harpyPrefab, 4));
-            if (w2.spawnItems.Count > 0) waves.Add(w2);
-
-            // Wave 3: 50 mixed enemies in 20s
-            WaveData w3 = CreateMixedWave("Wave 3 - Kobold & Ork Raid", 50,
-                (zombiePrefab, 10), (koboldPrefab, 14), (cannibalPrefab, 12), (orkPrefab, 8), (harpyPrefab, 6));
-            if (w3.spawnItems.Count > 0) waves.Add(w3);
-
-            // Wave 4: 50 mixed enemies in 20s
-            WaveData w4 = CreateMixedWave("Wave 4 - Ork Vanguard", 50,
-                (cannibalPrefab, 8), (orkPrefab, 18), (trollPrefab, 10), (harpyPrefab, 14));
-            if (w4.spawnItems.Count > 0) waves.Add(w4);
-
-            // Wave 5: 50 mixed enemies including Tauren boss
-            WaveData w5 = CreateMixedWave("Wave 5 - Tauren Chieftain", 50,
-                (orkPrefab, 16), (trollPrefab, 12), (harpyPrefab, 12), (cannibalPrefab, 9), (taurenPrefab, 1));
-            if (w5.spawnItems.Count > 0) waves.Add(w5);
+            int step = Mathf.Max(0, waveNumber - 1);
+            return Mathf.Min(maxWaveEnemies, initialWaveEnemies + step * enemyIncreasePerWave);
         }
 
-        private WaveData CreateMixedWave(string name, int targetTotal, params (GameObject prefab, int count)[] entries)
+        private WaveData GetWaveData(int index)
         {
-            WaveData wave = new WaveData { waveName = name };
-            float interval = targetTotal > 0 && waveSpawnDuration > 0f ? waveSpawnDuration / targetTotal : 0.4f;
-            int total = 0;
-
-            foreach (var entry in entries)
+            int waveNumber = Mathf.Max(1, index + 1);
+            if (!useDynamicWaves && waves != null && waves.Count > 0)
             {
-                if (entry.prefab == null || entry.count <= 0) continue;
-                wave.spawnItems.Add(new WaveSpawnItem
-                {
-                    enemyPrefab = entry.prefab,
-                    count = entry.count,
-                    spawnInterval = interval
-                });
-                total += entry.count;
+                return waves[Mathf.Clamp(index, 0, waves.Count - 1)];
             }
 
-            if (wave.spawnItems.Count > 0 && total < targetTotal)
+            return BuildDynamicWave(waveNumber);
+        }
+
+        private WaveData BuildDynamicWave(int waveNumber)
+        {
+            int targetTotal = GetEnemyCountForWave(waveNumber);
+            bool allowFlying = waveNumber >= flyingUnlockWave;
+            bool includeBoss = taurenPrefab != null && waveNumber % 5 == 0;
+
+            WaveData wave = new WaveData
             {
-                wave.spawnItems[0].count += (targetTotal - total);
+                waveName = $"Wave {waveNumber}"
+            };
+
+            float interval = targetTotal > 0 && waveSpawnDuration > 0f
+                ? waveSpawnDuration / targetTotal
+                : 0.4f;
+
+            int remaining = targetTotal;
+            int bossCount = 0;
+            if (includeBoss && remaining > 0)
+            {
+                bossCount = 1;
+                remaining -= bossCount;
+            }
+
+            int flyingCount = 0;
+            if (allowFlying && harpyPrefab != null && remaining > 1)
+            {
+                float flyingRatio = Mathf.Lerp(0.18f, 0.28f, Mathf.Clamp01((waveNumber - flyingUnlockWave) / 15f));
+                flyingCount = Mathf.Clamp(Mathf.RoundToInt(remaining * flyingRatio), 1, remaining - 1);
+                remaining -= flyingCount;
+            }
+
+            List<(GameObject prefab, float weight)> groundPool = BuildGroundPool(waveNumber);
+            if (groundPool.Count == 0)
+            {
+                AddGroundFallbackPrefabs(groundPool);
+            }
+
+            int assignedGround = 0;
+            if (groundPool.Count > 0 && remaining > 0)
+            {
+                float totalWeight = 0f;
+                for (int i = 0; i < groundPool.Count; i++)
+                {
+                    totalWeight += groundPool[i].weight;
+                }
+
+                for (int i = 0; i < groundPool.Count; i++)
+                {
+                    int count = i == groundPool.Count - 1
+                        ? Mathf.Max(0, remaining - assignedGround)
+                        : Mathf.FloorToInt(remaining * (groundPool[i].weight / Mathf.Max(0.001f, totalWeight)));
+
+                    if (count <= 0) continue;
+                    wave.spawnItems.Add(new WaveSpawnItem
+                    {
+                        enemyPrefab = groundPool[i].prefab,
+                        count = count,
+                        spawnInterval = interval
+                    });
+                    assignedGround += count;
+                }
+
+                int leftover = remaining - assignedGround;
+                if (leftover > 0 && wave.spawnItems.Count > 0)
+                {
+                    wave.spawnItems[0].count += leftover;
+                }
+                else if (leftover > 0)
+                {
+                    wave.spawnItems.Add(new WaveSpawnItem
+                    {
+                        enemyPrefab = groundPool[0].prefab,
+                        count = leftover,
+                        spawnInterval = interval
+                    });
+                }
+            }
+
+            if (flyingCount > 0 && harpyPrefab != null)
+            {
+                wave.spawnItems.Add(new WaveSpawnItem
+                {
+                    enemyPrefab = harpyPrefab,
+                    count = flyingCount,
+                    spawnInterval = interval
+                });
+            }
+
+            if (bossCount > 0 && taurenPrefab != null)
+            {
+                wave.spawnItems.Add(new WaveSpawnItem
+                {
+                    enemyPrefab = taurenPrefab,
+                    count = bossCount,
+                    spawnInterval = interval
+                });
             }
 
             return wave;
         }
 
+        private List<(GameObject prefab, float weight)> BuildGroundPool(int waveNumber)
+        {
+            var pool = new List<(GameObject prefab, float weight)>();
+
+            if (waveNumber <= 2)
+            {
+                AddIfGround(pool, slimePrefab, 0.55f);
+                AddIfGround(pool, zombiePrefab, 0.45f);
+            }
+            else if (waveNumber <= 4)
+            {
+                AddIfGround(pool, slimePrefab, 0.35f);
+                AddIfGround(pool, zombiePrefab, 0.35f);
+                AddIfGround(pool, koboldPrefab, 0.30f);
+            }
+            else if (waveNumber <= 6)
+            {
+                AddIfGround(pool, zombiePrefab, 0.30f);
+                AddIfGround(pool, koboldPrefab, 0.35f);
+                AddIfGround(pool, cannibalPrefab, 0.35f);
+            }
+            else if (waveNumber <= 9)
+            {
+                AddIfGround(pool, koboldPrefab, 0.25f);
+                AddIfGround(pool, cannibalPrefab, 0.25f);
+                AddIfGround(pool, orkPrefab, 0.30f);
+                AddIfGround(pool, trollPrefab, 0.20f);
+            }
+            else
+            {
+                AddIfGround(pool, koboldPrefab, 0.18f);
+                AddIfGround(pool, cannibalPrefab, 0.20f);
+                AddIfGround(pool, orkPrefab, 0.34f);
+                AddIfGround(pool, trollPrefab, 0.28f);
+            }
+
+            return pool;
+        }
+
+        private void AddGroundFallbackPrefabs(List<(GameObject prefab, float weight)> pool)
+        {
+            AddIfGround(pool, slimePrefab, 1f);
+            AddIfGround(pool, zombiePrefab, 1f);
+            AddIfGround(pool, koboldPrefab, 1f);
+            AddIfGround(pool, cannibalPrefab, 1f);
+            AddIfGround(pool, orkPrefab, 1f);
+            AddIfGround(pool, trollPrefab, 1f);
+        }
+
+        private static void AddIfGround(List<(GameObject prefab, float weight)> pool, GameObject prefab, float weight)
+        {
+            if (prefab == null || weight <= 0f) return;
+            Enemy enemyComp = prefab.GetComponent<Enemy>();
+            if (enemyComp != null && enemyComp.IsFlying) return;
+            pool.Add((prefab, weight));
+        }
+
         [ContextMenu("Start Next Wave")]
         public void StartNextWave()
         {
-            if (isWaveRunning || waves.Count == 0) return;
-            BeginWave(Mathf.Min(currentWaveIndex, waves.Count - 1));
+            if (isWaveRunning) return;
+            if (!useDynamicWaves && (waves == null || waves.Count == 0)) return;
+
+            int nextIndex = useDynamicWaves
+                ? currentWaveIndex
+                : Mathf.Min(currentWaveIndex, waves.Count - 1);
+            BeginWave(nextIndex);
         }
 
         public void ReplayWave()
         {
-            if (isWaveRunning || waves.Count == 0) return;
+            if (isWaveRunning) return;
+            if (!useDynamicWaves && (waves == null || waves.Count == 0)) return;
+
             BeginWave(Mathf.Max(0, currentWaveIndex - 1));
+        }
+
+        public void ExitCombat()
+        {
+            if (activeWaveCoroutine != null)
+            {
+                StopCoroutine(activeWaveCoroutine);
+                activeWaveCoroutine = null;
+            }
+
+            ClearAllCombatEnemies();
+
+            Heroes[] heroes = FindObjectsByType<Heroes>(FindObjectsSortMode.None);
+            foreach (Heroes hero in heroes)
+            {
+                if (hero != null)
+                {
+                    hero.CancelActiveTargeting();
+                }
+            }
+
+            isWaveRunning = false;
+            spawned = 0;
+            waveSize = 0;
+            waveGold = 0;
+            waveExperience = 0;
+            LastLoot = null;
+
+            if (castle != null)
+            {
+                castle.RestoreHealth();
+                castle.RestoreMana();
+            }
+
+            if (preparationMenu != null)
+            {
+                preparationMenu.SetActive(true);
+            }
+        }
+
+        private void ClearAllCombatEnemies()
+        {
+            foreach (GameObject enemyObj in activeEnemies)
+            {
+                if (enemyObj != null) Destroy(enemyObj);
+            }
+            activeEnemies.Clear();
+
+            Enemy[] strayEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+            foreach (Enemy enemy in strayEnemies)
+            {
+                if (enemy == null || enemy.IsTrainingDummy) continue;
+                Destroy(enemy.gameObject);
+            }
         }
 
         private void BeginWave(int index)
         {
-            if (castle != null) castle.RestoreHealth();
+            if (castle != null)
+            {
+                castle.RestoreHealth();
+                castle.RestoreMana();
+            }
             if (preparationMenu != null) preparationMenu.SetActive(false);
-            StartCoroutine(SpawnWaveRoutine(index));
+            activeWaveCoroutine = StartCoroutine(SpawnWaveRoutine(index));
         }
 
         private IEnumerator SpawnWaveRoutine(int index)
         {
-            WaveData wave = waves[index];
+            WaveData wave = GetWaveData(index);
             LastLoot = null;
             CurrentWave = index + 1;
             spawned = 0;
@@ -204,7 +394,7 @@ namespace UngrownCastle.Wave
             foreach (var group in wave.spawnItems)
                 if (group.enemyPrefab != null) waveSize += group.count;
             isWaveRunning = true;
-            Debug.Log($"=== Starting {wave.waveName} ===");
+            Debug.Log($"=== Starting {wave.waveName} ({waveSize} enemies in {waveSpawnDuration:0.#}s) ===");
 
             List<GameObject> spawnQueue = new List<GameObject>(waveSize);
             foreach (var item in wave.spawnItems)
@@ -278,10 +468,14 @@ namespace UngrownCastle.Wave
 
             Debug.Log($"=== {wave.waveName} CLEARED! ===");
             isWaveRunning = false;
+            activeWaveCoroutine = null;
             WaveResult? result = null;
             if (castle != null && castle.Owner != null)
+            {
                 result = castle.Owner.CompleteWave(index + 1, wave.spawnItems.Exists(group =>
                     group.enemyPrefab != null && group.enemyPrefab == taurenPrefab), waveGold, waveExperience);
+                castle.RestoreMana();
+            }
             currentWaveIndex = Mathf.Max(currentWaveIndex, index + 1);
             if (preparationMenu != null) preparationMenu.SetActive(true);
 
@@ -291,7 +485,7 @@ namespace UngrownCastle.Wave
                 WaveCleared?.Invoke(result.Value);
             }
 
-            if (autoStartNextWave && currentWaveIndex < waves.Count)
+            if (autoStartNextWave && (useDynamicWaves || currentWaveIndex < waves.Count))
             {
                 yield return new WaitForSeconds(wave.delayBeforeNextWave);
                 StartNextWave();
@@ -301,10 +495,10 @@ namespace UngrownCastle.Wave
         private bool EndDefeatedWave()
         {
             if (castle == null || castle.Health > 0) return false;
-            foreach (GameObject enemy in activeEnemies)
-                if (enemy != null) Destroy(enemy);
-            activeEnemies.Clear();
+            ClearAllCombatEnemies();
             isWaveRunning = false;
+            activeWaveCoroutine = null;
+            castle.RestoreMana();
             if (preparationMenu != null) preparationMenu.SetActive(true);
             return true;
         }
@@ -317,10 +511,8 @@ namespace UngrownCastle.Wave
 
         private void SpawnEnemy(GameObject prefab)
         {
-            // Base X from spawnPoint (or defaultSpawnX fallback)
             float baseX = spawnPoint != null ? spawnPoint.position.x : defaultSpawnX;
 
-            // Check if flying enemy
             bool isFlying = false;
             Enemy enemyComp = prefab.GetComponent<Enemy>();
             if (enemyComp != null)
@@ -328,18 +520,17 @@ namespace UngrownCastle.Wave
                 isFlying = enemyComp.IsFlying;
             }
 
-            // Y: flying enemies go higher, ground enemies use groundY
             float spawnY = isFlying ? flyingY : groundY;
-
-            // Slight X variation so enemies don't all stack at same X
             float offsetX = UnityEngine.Random.Range(-0.15f, 0.15f);
-
             Vector3 pos = new Vector3(baseX + offsetX, spawnY, 0f);
 
             GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
 
-            if (castle && enemy.TryGetComponent<Enemy>(out var combatant))
-                combatant.WaveKillReward = CountKillReward;
+            if (enemy.TryGetComponent<Enemy>(out var combatant))
+            {
+                combatant.ApplyWaveScaling(CurrentWave, enemyStatGrowthPerWave);
+                if (castle) combatant.WaveKillReward = CountKillReward;
+            }
             spawned++;
             activeEnemies.Add(enemy);
             Debug.Log($"[WaveSpawner] Spawned {prefab.name} at {pos}");

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UngrownCastle.Wave;
 
 public class GameManager : MonoBehaviour
 {
@@ -45,6 +46,43 @@ public class GameManager : MonoBehaviour
     public void BackHome()
     {
         isHome = true;
+        isPause = false;
+        isPlayerSkillsActive = false;
+        isInventoryActive = false;
+        isCalendarActive = false;
+        isTreasureActive = false;
+
+        if (PauseGamePanel != null) PauseGamePanel.SetActive(false);
+        if (PlayerSkillsPanel != null) PlayerSkillsPanel.SetActive(false);
+        if (InventoryPanel != null) InventoryPanel.SetActive(false);
+        if (CalendarPanel != null) CalendarPanel.SetActive(false);
+        if (TreasurePanel != null) TreasurePanel.SetActive(false);
+
+        SkillFreezeController.CancelAllFreezes();
+        if (Round1Settings.Instance == null || !Round1Settings.Instance.IsOpen)
+        {
+            Time.timeScale = 1f;
+        }
+
+        WaveSpawner[] spawners = FindObjectsByType<WaveSpawner>(FindObjectsSortMode.None);
+        foreach (WaveSpawner spawner in spawners)
+        {
+            if (spawner != null)
+            {
+                spawner.ExitCombat();
+            }
+        }
+
+        CastleLobby lobby = FindFirstObjectByType<CastleLobby>();
+        if (lobby != null)
+        {
+            lobby.CloseModal();
+        }
+
+        if (NotificationPanel != null)
+        {
+            NotificationPanel.SetActive(true);
+        }
     }
 
     public  void Play()
@@ -137,7 +175,7 @@ public class GameManager : MonoBehaviour
 
         if(isHome)
         {
-            NotificationPanel.SetActive(true);
+            if (NotificationPanel != null) NotificationPanel.SetActive(true);
             isHome  = false;
             isPause = false;
         }

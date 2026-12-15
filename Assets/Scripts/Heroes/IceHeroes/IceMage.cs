@@ -5,7 +5,6 @@ using UnityEngine.Serialization;
 public class IceMage : IceHeroes
 {
     public override string SkillDetails => $"<b>Ice Spikes</b>\n{skillDamage:0.#} damage in a {skillRadius:0.#} radius. Freezes for {freezeDuration:0.#} s.";
-    protected override bool UsesManualTargetingFreeze => true;
 
     [Header("Ice Mage Skill")]
     [SerializeField] private GameObject iceSpikeZonePrefab;
@@ -182,12 +181,7 @@ public class IceMage : IceHeroes
             Destroy(zone);
         }
 
-        bool wasManual = isSelectingArea;
         FinishSkillSelection();
-        if (wasManual)
-        {
-            SkillFreezeController.TriggerSkillFreeze(this, 0.25f);
-        }
     }
 
     // Tạo nhiều thanh gai băng
@@ -232,13 +226,18 @@ public class IceMage : IceHeroes
         }
     }
 
+    public override void CancelActiveTargeting()
+    {
+        if (isSelectingArea) CancelSkill();
+    }
+
     // Hủy chọn vùng
     private void CancelSkill()
     {
         FinishSkillSelection();
 
         // Hoàn lại mana
-        currentMana = maxMana;
+        RefundSkillMana();
 
         Debug.Log("Đã hủy chọn vùng băng!");
     }
@@ -259,11 +258,6 @@ public class IceMage : IceHeroes
 
     private void OnDisable()
     {
-        bool wasManual = isSelectingArea;
         FinishSkillSelection();
-        if (wasManual)
-        {
-            SkillFreezeController.TriggerSkillFreeze(this, 0.25f);
-        }
     }
 }

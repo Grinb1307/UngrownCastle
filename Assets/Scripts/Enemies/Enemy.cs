@@ -103,6 +103,7 @@ namespace UngrownCastle.Enemies
         internal System.Action<int, int> WaveKillReward { get; set; }
         private Player rewardOwner;
         private float currentHp;
+        private bool waveScalingApplied;
         private EnemyState state = EnemyState.Moving;
         private float nextAttackTime;
         private Collider2D enemyCollider;
@@ -464,6 +465,23 @@ namespace UngrownCastle.Enemies
             expReward = exp;
             isFlying = flying;
             spriteFacesRight = facesRight;
+        }
+
+        public void ApplyWaveScaling(int waveNumber, float statGrowthPerWave = 0.025f)
+        {
+            if (waveScalingApplied || isTrainingDummy || waveNumber <= 1 || statGrowthPerWave <= 0f)
+                return;
+
+            waveScalingApplied = true;
+            float multiplier = 1f + (waveNumber - 1) * statGrowthPerWave;
+            maxHp *= multiplier;
+            currentHp = maxHp;
+            attackDamage *= multiplier;
+
+            if (goldReward > 0)
+                goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * multiplier));
+            if (expReward > 0)
+                expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * multiplier));
         }
         public void ApplyCharm(float duration, Sprite heartSprite, Quaternion heartRotation, Vector3 heartScale, Material heartMaterial = null, Color? heartColor = null)
         {

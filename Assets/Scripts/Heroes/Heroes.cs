@@ -44,8 +44,8 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     public virtual float ManaRatio => maxMana > 0f ? Mathf.Clamp01(currentMana / maxMana) : 0f;
     public virtual float RechargeSeconds => manaRegen > 0f ? maxMana / manaRegen : 0f;
     public virtual bool HasActiveSkill => true;
-    protected virtual bool UsesManualTargetingFreeze => false;
-    protected virtual float SkillFreezeDuration => 0.4f;
+    protected virtual bool ConsumesCastleMana => true;
+    public bool UsesCastleMana => ConsumesCastleMana && GetComponentInParent<TownArcherGroup>() == null;
     public HeroElement Elements => elements;
 
     public bool HasElement(HeroElement element)
@@ -126,6 +126,26 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         return currentMana >= maxMana;
     }
 
+    public bool HasEnoughCastleMana()
+    {
+        if (!UsesCastleMana) return true;
+        CastleUpgrades castle = CastleUpgrades.ActiveCastle;
+        return castle == null || castle.HasEnoughMana(ManaCost);
+    }
+
+    protected void RefundSkillMana()
+    {
+        currentMana = maxMana;
+        if (UsesCastleMana && CastleUpgrades.ActiveCastle != null)
+        {
+            CastleUpgrades.ActiveCastle.GainMana(ManaCost);
+        }
+    }
+
+    public virtual void CancelActiveTargeting()
+    {
+    }
+
 
     protected virtual void Update()
     {
@@ -143,7 +163,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
         // Có Enemy thì xoay hướng tấn công
         UpdateAim();
-        if (AutoSkill && IsManaFull() && CanUseSkill()) TryActivateSkill();
+        if (AutoSkill && IsManaFull() && CanUseSkill() && HasEnoughCastleMana()) TryActivateSkill();
 
         float effectiveAttackSpeed = GetEffectiveAttackSpeed();
         if (effectiveAttackSpeed <= 0f)
@@ -182,6 +202,8 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     private void OnMouseDown()
     {
         if (Round1Settings.BlocksGameplay) return;
+        if (SkillFreezeController.IsFrozen) return;
+        if (CastleLobby.IsLobbyModeActive) return;
         Debug.Log($"{gameObject.name}: Click detected!");
 
         TryActivateSkill();
@@ -190,6 +212,11 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     // Kích hoạt skill từ bên ngoài (vd: nhóm TownArcherGroup hoặc nút UI)
     public bool TryActivateSkill()
     {
+        if (!HasActiveSkill)
+        {
+            return false;
+        }
+
         if (!IsManaFull())
         {
             Debug.Log("Mana chưa đầy!");
@@ -202,14 +229,14 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
             return false;
         }
 
-        currentMana = 0f;
-
-        Debug.Log($"{gameObject.name}: Skill activated!");
-
-        if (!UsesManualTargetingFreeze || (AutoSkill && target != null))
+        CastleUpgrades castle = UsesCastleMana ? CastleUpgrades.ActiveCastle : null;
+        if (castle != null && !castle.TrySpendMana(ManaCost))
         {
-            SkillFreezeController.TriggerSkillFreeze(this, SkillFreezeDuration);
+            Debug.Log($"{gameObject.name}: Không đủ mana tổng ({castle.Mana:0}/{ManaCost:0})!");
+            return false;
         }
+
+        currentMana = 0f;
 
         UseSkill();
         return true;

@@ -26,10 +26,17 @@ public sealed class CastleLobby : MonoBehaviour
     private static readonly Color ManaCharging = new(.20f, .68f, .98f, .96f);
     private static readonly Color ManaReady = new(.45f, .95f, 1f, 1f);
     private static readonly Color ManaPassive = new(.62f, .70f, .78f, .75f);
+    public static CastleLobby Instance { get; private set; }
+    public bool IsModalOpen => modal != null;
+    public static bool IsLobbyModeActive => Instance != null &&
+        (Instance.modal != null || (Instance.slots != null && Instance.slots.gameObject.activeSelf));
+
+    private static readonly Color ManaInsufficient = new(.36f, .44f, .58f, .92f);
     private Player Owner => castle.Owner;
 
     public void Initialize(CastleUpgrades owner, Image levelBar)
     {
+        Instance = this;
         castle = owner;
         waves = owner.GetComponent<WaveSpawner>();
         if (waves == null) waves = FindFirstObjectByType<WaveSpawner>();
@@ -235,8 +242,15 @@ public sealed class CastleLobby : MonoBehaviour
             }
             else if (hero.IsManaFull())
             {
-                float pulse = 0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 7f);
-                manaBarFills[i].color = Color.Lerp(ManaCharging, ManaReady, pulse);
+                if (hero.HasEnoughCastleMana())
+                {
+                    float pulse = 0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 7f);
+                    manaBarFills[i].color = Color.Lerp(ManaCharging, ManaReady, pulse);
+                }
+                else
+                {
+                    manaBarFills[i].color = ManaInsufficient;
+                }
             }
             else
             {
@@ -257,9 +271,12 @@ public sealed class CastleLobby : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instance == this) Instance = null;
         if (waves) waves.WaveCleared -= ShowWaveResult;
         if (waveBar) Destroy(waveBar.gameObject);
     }
+
+    public void CloseModal() => Close();
 
     private void ShowWaveResult(WaveResult result)
     {

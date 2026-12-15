@@ -6,7 +6,6 @@ using UngrownCastle.Enemies;
 public class IceSocceress : IceHeroes
 {
     public override string SkillDetails => $"<b>Ice Rain</b>\n{rainDropCount} ice shards over {rainDuration:0.#} s. Freezes for {freezeDuration:0.#} s.";
-    protected override bool UsesManualTargetingFreeze => true;
 
     [Header("Ice Rain Sprites")]
     [SerializeField] private Sprite[] iceRainSprites;
@@ -148,12 +147,7 @@ public class IceSocceress : IceHeroes
         // Tạo hiệu ứng mưa băng
         StartCoroutine(SpawnIceRain(skillPosition));
 
-        bool wasManual = isSelectingArea;
         FinishSkillSelection();
-        if (wasManual)
-        {
-            SkillFreezeController.TriggerSkillFreeze(this, 0.25f);
-        }
 
         Debug.Log("Ice Socceress: Đã sử dụng Mưa Băng!");
     }
@@ -284,12 +278,17 @@ public class IceSocceress : IceHeroes
             Destroy(iceDrop);
     }
 
+    public override void CancelActiveTargeting()
+    {
+        if (isSelectingArea) CancelSkill();
+    }
+
     private void CancelSkill()
     {
         FinishSkillSelection();
 
         // Hoàn lại mana nếu người chơi hủy
-        currentMana = maxMana;
+        RefundSkillMana();
 
         Debug.Log("Đã hủy Mưa Băng!");
     }

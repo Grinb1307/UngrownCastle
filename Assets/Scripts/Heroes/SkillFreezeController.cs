@@ -141,6 +141,18 @@ public sealed class SkillFreezeController : MonoBehaviour
         Instance.EndTargetingInternal(token);
     }
 
+    public static void CancelAllFreezes()
+    {
+        if (Instance == null) return;
+        Instance.targetingTokens.Clear();
+        if (Instance.castFreezeCoroutine != null)
+        {
+            Instance.StopCoroutine(Instance.castFreezeCoroutine);
+            Instance.castFreezeCoroutine = null;
+        }
+        Instance.ReleaseFreezeImmediate();
+    }
+
     public static void TriggerSkillFreeze(Heroes caster, float duration = 0.45f)
     {
         if (duration <= 0f) return;

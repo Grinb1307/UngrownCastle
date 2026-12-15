@@ -6,11 +6,9 @@ public static class DefenseProgression
     public const int BonusRecruitmentUpgrades = 3;
     public const int RecruitmentUpgrades = 9;
     public const int MaxArchers = 20;
-    public const int MaxHeroes = 12;
-
-    public const int HeroTier2CastleLevel = 5;  // 4 purchases -> 6 heroes
-    public const int HeroTier3CastleLevel = 12; // 11 purchases -> 9 heroes
-    public const int HeroTier4CastleLevel = 24; // 23 purchases -> 12 heroes
+    public const int StartingHeroes = 3;
+    public const int HeroSlotUnlockLevelInterval = 10;
+    public const int MaxHeroes = 9;
 
     // Per-rank Town Archer stat increments (applied to 1 archer per upgrade after reaching 20 archers).
     public const float ArcherDamagePerRank = 0.5f;
@@ -27,22 +25,23 @@ public static class DefenseProgression
     public static long ArcherPrice(int purchases) => 60L + 15L * Math.Max(0, purchases);
     public static long CastleHealth(int purchases) => 100L + 20L * Math.Max(0, purchases);
 
+    public const float StartingCastleMana = 400f;
+    public const float CastleManaPerWaveWin = 10f;
+    public static float CastleMaxMana(int waveWins) =>
+        StartingCastleMana + CastleManaPerWaveWin * Math.Max(0, waveWins);
+
     public static int HeroCapacity(int castlePurchases)
     {
         int level = CastleLevel(castlePurchases);
-        if (level >= HeroTier4CastleLevel) return MaxHeroes;
-        if (level >= HeroTier3CastleLevel) return 9;
-        if (level >= HeroTier2CastleLevel) return 6;
-        return 3;
+        return Math.Min(MaxHeroes, StartingHeroes + level / HeroSlotUnlockLevelInterval);
     }
 
     public static int NextHeroMilestoneLevel(int castlePurchases)
     {
+        int capacity = HeroCapacity(castlePurchases);
+        if (capacity >= MaxHeroes) return -1;
         int level = CastleLevel(castlePurchases);
-        if (level < HeroTier2CastleLevel) return HeroTier2CastleLevel;
-        if (level < HeroTier3CastleLevel) return HeroTier3CastleLevel;
-        if (level < HeroTier4CastleLevel) return HeroTier4CastleLevel;
-        return -1;
+        return (level / HeroSlotUnlockLevelInterval + 1) * HeroSlotUnlockLevelInterval;
     }
 
     // Start at 8 archers; first 3 upgrades add +2 each (10, 12, 14);

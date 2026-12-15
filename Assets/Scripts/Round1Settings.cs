@@ -18,8 +18,55 @@ public sealed class Round1Settings : MonoBehaviour
     public RectTransform safeArea;
 
     public static Round1Settings Instance { get; private set; }
-    public static bool BlocksGameplay => Instance != null && (Instance.IsOpen ||
-        (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()));
+    private static readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
+    public static bool BlocksGameplay
+    {
+        get
+        {
+            if (Instance != null && Instance.IsOpen) return true;
+            if (GameManager._i != null &&
+                (GameManager._i.isPause || GameManager._i.isInventoryActive ||
+                 GameManager._i.isCalendarActive || GameManager._i.isPlayerSkillsActive))
+                return true;
+            return IsPointerOverBlockingUI();
+        }
+    }
+
+    private static bool IsPointerOverBlockingUI()
+    {
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null) return false;
+
+        Vector2 pointerPos = Input.mousePosition;
+#if ENABLE_INPUT_SYSTEM
+        if (UnityEngine.InputSystem.Mouse.current != null)
+            pointerPos = UnityEngine.InputSystem.Mouse.current.position.ReadValue();
+#endif
+        var pointer = new PointerEventData(eventSystem) { position = pointerPos };
+        pointerHits.Clear();
+        eventSystem.RaycastAll(pointer, pointerHits);
+
+        for (int i = 0; i < pointerHits.Count; i++)
+        {
+            GameObject hit = pointerHits[i].gameObject;
+            if (hit == null) continue;
+
+            if (hit.GetComponentInParent<Selectable>() != null ||
+                ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit) != null ||
+                ExecuteEvents.GetEventHandler<IDragHandler>(hit) != null)
+            {
+                return true;
+            }
+
+            Graphic graphic = hit.GetComponent<Graphic>();
+            if (graphic != null && graphic.color.a > 0.01f)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
     public bool IsOpen => panel != null && panel.activeSelf;
     public bool EffectsEnabled => effectDropdown.value == 0;
     private float previousTimeScale;

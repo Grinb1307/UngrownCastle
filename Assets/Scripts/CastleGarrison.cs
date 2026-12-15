@@ -52,7 +52,12 @@ public class CastleGarrison : MonoBehaviour
                 hero.transform.position += SlotCenter(placement.slot) - SlotCenter(oldSlot);
         }
         System.Array.Clear(occupants, 0, occupants.Length);
-        foreach (var hero in deployedHeroes) occupants[Owner.OwnedHero(hero.name).slot] = hero;
+        foreach (var hero in deployedHeroes)
+        {
+            var placement = Owner.OwnedHero(hero.name);
+            if (placement != null && placement.slot >= 0 && placement.slot < occupants.Length)
+                occupants[placement.slot] = hero;
+        }
         bool spawnedHero = false;
         for (int slot = 0; Owner != null && slot < capacity; slot++)
         {
@@ -171,7 +176,27 @@ public class CastleGarrison : MonoBehaviour
             hero.transform.position = SlotCenter(slot) - offset;
         }
 
+        FitSlotCollider(hero, slot);
         return hero;
+    }
+
+    private void FitSlotCollider(Heroes hero, int slot)
+    {
+        if (hero == null) return;
+        BoxCollider2D box = hero.GetComponent<BoxCollider2D>();
+        if (box == null && hero.GetComponent<Collider2D>() == null)
+        {
+            box = hero.gameObject.AddComponent<BoxCollider2D>();
+        }
+        if (box == null) return;
+
+        box.enabled = true;
+        Vector3 localCenter = hero.transform.InverseTransformPoint(SlotCenter(slot));
+        Vector3 lossy = hero.transform.lossyScale;
+        float scaleX = Mathf.Max(0.001f, Mathf.Abs(lossy.x));
+        float scaleY = Mathf.Max(0.001f, Mathf.Abs(lossy.y));
+        box.offset = new Vector2(localCenter.x, localCenter.y);
+        box.size = new Vector2(0.84f / scaleX, 0.84f / scaleY);
     }
 
     private static IEnumerator PulseTransform(Transform target)

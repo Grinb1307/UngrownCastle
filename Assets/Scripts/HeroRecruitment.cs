@@ -93,6 +93,7 @@ public readonly struct WaveResult
 public partial class Player
 {
     public int ClearedWaves => data.clearedWaves;
+    public int WonWaves => Math.Max(data.wonWaves, data.clearedWaves);
     public HeroPlacement AtSlot(int slot) => data.heroes.Find(h => h.slot == slot);
     public HeroPlacement OwnedHero(string id) => data.heroes.Find(h => h.id == id);
 
@@ -168,6 +169,7 @@ public partial class Player
     public WaveResult? CompleteWave(int number, bool boss, int gold, int xp)
     {
         if (!IsReady) return null;
+        data.wonWaves = Math.Max(data.wonWaves, data.clearedWaves) + 1;
         data.clearedWaves = Math.Max(number, data.clearedWaves);
         string loot = null;
         if (boss)

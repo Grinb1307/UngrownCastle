@@ -42,6 +42,11 @@ public class WhiteMage : Heroes
             hero.RestoreMana(hero.ManaCost * manaRestorePercent);
         }
 
+        if (CastleUpgrades.ActiveCastle != null)
+        {
+            CastleUpgrades.ActiveCastle.GainMana(CastleUpgrades.ActiveCastle.MaxMana * 0.15f);
+        }
+
         if (target != null)
         {
             Enemy enemy = target.GetComponentInParent<Enemy>();
