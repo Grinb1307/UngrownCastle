@@ -179,6 +179,24 @@ MonoBehaviour:
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
       count: 4
       spawnInterval: 0.6
+    - enemyPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
+      count: 4
+      spawnInterval: 0.6
+    - enemyPrefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
+      count: 4
+      spawnInterval: 0.6
+    - enemyPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
+      count: 4
+      spawnInterval: 0.6
+    - enemyPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
+      count: 4
+      spawnInterval: 0.6
+    - enemyPrefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
+      count: 4
+      spawnInterval: 0.6
+    - enemyPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
+      count: 4
+      spawnInterval: 0.6
     delayBeforeNextWave: 5
   autoStartNextWave: 1
   randomizeSpawnOrder: 1
@@ -188,7 +206,7 @@ MonoBehaviour:
   maxWaveEnemies: 50
   flyingUnlockWave: 10
   enemyStatGrowthPerWave: 0.025
-  useAutoRounds: 1
+  useAutoRounds: 0
   maxRounds: 100
   cycleLength: 10
   deterministicSeedPerRound: 1
@@ -202,6 +220,11 @@ MonoBehaviour:
   trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
   harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
   taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
+  slimeKingPrefab: {fileID: 2060006283800141364, guid: 834a2e5670a0cb747a32de105fc776a4, type: 3}
+  zombieKingPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
+  giantKingPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
+  sexySlimePrefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
+  orcZeppelinPrefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
   enemyRoster:
   - label: Slime
     enabled: 1
@@ -312,6 +335,81 @@ MonoBehaviour:
     enabled: 1
     prefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
     unlockRound: 5
+    spawnWeight: 1
+    isBoss: 1
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: SlimeKing (Mini-Boss)
+    enabled: 1
+    prefab: {fileID: 2060006283800141364, guid: 834a2e5670a0cb747a32de105fc776a4, type: 3}
+    unlockRound: 5
+    spawnWeight: 1
+    isBoss: 1
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: ZombieKing (Mini-Boss)
+    enabled: 1
+    prefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
+    unlockRound: 15
+    spawnWeight: 1
+    isBoss: 1
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: SexySlime (Mini-Boss)
+    enabled: 1
+    prefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
+    unlockRound: 10
+    spawnWeight: 1
+    isBoss: 1
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: GiantKing (Mini-Boss)
+    enabled: 1
+    prefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
+    unlockRound: 20
+    spawnWeight: 1
+    isBoss: 1
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: OrcZeppelin (Mini-Boss)
+    enabled: 1
+    prefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
+    unlockRound: 25
     spawnWeight: 1
     isBoss: 1
     overrideStats: 0
@@ -577,7 +675,7 @@ Transform:
   m_GameObject: {fileID: 922077181}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.5, y: -1.5, z: 0}
+  m_LocalPosition: {x: 9.463, y: -2.168, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -81,6 +81,11 @@ namespace UngrownCastle.Wave
         [SerializeField] private GameObject trollPrefab;
         [SerializeField] private GameObject harpyPrefab;
         [SerializeField] private GameObject taurenPrefab;
+        [SerializeField] private GameObject slimeKingPrefab;
+        [SerializeField] private GameObject zombieKingPrefab;
+        [SerializeField] private GameObject giantKingPrefab;
+        [SerializeField] private GameObject sexySlimePrefab;
+        [SerializeField] private GameObject orcZeppelinPrefab;
 
         [Header("Enemy Roster & Stat Overrides")]
         [SerializeField] private List<EnemySpawnOption> enemyRoster = new List<EnemySpawnOption>();
@@ -127,6 +132,7 @@ namespace UngrownCastle.Wave
         private void OnValidate()
         {
             PopulateDefaultRosterIfEmpty();
+            SyncLibraryToRoster();
         }
 
         [ContextMenu("Populate Default Enemy Roster")]
@@ -137,7 +143,10 @@ namespace UngrownCastle.Wave
 
             bool hasAnyPrefab = slimePrefab != null || zombiePrefab != null || koboldPrefab != null ||
                                 cannibalPrefab != null || orkPrefab != null || trollPrefab != null ||
-                                harpyPrefab != null || taurenPrefab != null;
+                                harpyPrefab != null || taurenPrefab != null ||
+                                slimeKingPrefab != null || zombieKingPrefab != null ||
+                                giantKingPrefab != null || sexySlimePrefab != null ||
+                                orcZeppelinPrefab != null;
             if (!hasAnyPrefab) return;
 
             TryAddRosterEntry("Slime", slimePrefab, 1, 1f, false);
@@ -148,6 +157,29 @@ namespace UngrownCastle.Wave
             TryAddRosterEntry("Troll", trollPrefab, 8, 1f, false);
             TryAddRosterEntry("Harpy (Flying)", harpyPrefab, Mathf.Max(1, flyingUnlockWave), 1f, false);
             TryAddRosterEntry("Tauren (Boss)", taurenPrefab, 5, 1f, true);
+            TryAddRosterEntry("SlimeKing (Mini-Boss)", slimeKingPrefab, 5, 1f, true);
+            TryAddRosterEntry("SexySlime (Mini-Boss)", sexySlimePrefab, 10, 1f, true);
+            TryAddRosterEntry("ZombieKing (Mini-Boss)", zombieKingPrefab, 15, 1f, true);
+            TryAddRosterEntry("GiantKing (Mini-Boss)", giantKingPrefab, 20, 1f, true);
+            TryAddRosterEntry("OrcZeppelin (Mini-Boss)", orcZeppelinPrefab, 25, 1f, true);
+        }
+
+        [ContextMenu("Sync Missing Mini-Bosses Into Roster")]
+        public void SyncLibraryToRoster()
+        {
+            if (enemyRoster == null) enemyRoster = new List<EnemySpawnOption>();
+
+            TrySyncMissingRosterEntry("SlimeKing (Mini-Boss)", slimeKingPrefab, 5, 1f, true);
+            TrySyncMissingRosterEntry("SexySlime (Mini-Boss)", sexySlimePrefab, 10, 1f, true);
+            TrySyncMissingRosterEntry("ZombieKing (Mini-Boss)", zombieKingPrefab, 15, 1f, true);
+            TrySyncMissingRosterEntry("GiantKing (Mini-Boss)", giantKingPrefab, 20, 1f, true);
+            TrySyncMissingRosterEntry("OrcZeppelin (Mini-Boss)", orcZeppelinPrefab, 25, 1f, true);
+        }
+
+        private void TrySyncMissingRosterEntry(string label, GameObject prefab, int unlockRound, float weight, bool isBoss)
+        {
+            if (prefab == null || FindRosterOption(prefab) != null) return;
+            TryAddRosterEntry(label, prefab, unlockRound, weight, isBoss);
         }
 
         private void TryAddRosterEntry(string label, GameObject prefab, int unlockRound, float weight, bool isBoss)
@@ -167,6 +199,7 @@ namespace UngrownCastle.Wave
         private void Start()
         {
             PopulateDefaultRosterIfEmpty();
+            SyncLibraryToRoster();
             useDynamicWaves = useAutoRounds || waves == null || waves.Count == 0;
 
             if (overrideStartRound)
@@ -279,7 +312,12 @@ namespace UngrownCastle.Wave
             if (prefab == null) return false;
             EnemySpawnOption opt = FindRosterOption(prefab);
             if (opt != null) return opt.isBoss;
-            return prefab == taurenPrefab;
+            return prefab == taurenPrefab ||
+                   prefab == slimeKingPrefab ||
+                   prefab == zombieKingPrefab ||
+                   prefab == giantKingPrefab ||
+                   prefab == sexySlimePrefab ||
+                   prefab == orcZeppelinPrefab;
         }
 
         private List<EnemySpawnOption> GetAllowedFlyingOptions(int roundNumber)
@@ -313,6 +351,26 @@ namespace UngrownCastle.Wave
                 if (taurenPrefab != null)
                 {
                     list.Add(new EnemySpawnOption { prefab = taurenPrefab, spawnWeight = 1f, isBoss = true });
+                }
+                if (slimeKingPrefab != null && roundNumber >= 5)
+                {
+                    list.Add(new EnemySpawnOption { prefab = slimeKingPrefab, spawnWeight = 1f, isBoss = true });
+                }
+                if (sexySlimePrefab != null && roundNumber >= 10)
+                {
+                    list.Add(new EnemySpawnOption { prefab = sexySlimePrefab, spawnWeight = 1f, isBoss = true });
+                }
+                if (zombieKingPrefab != null && roundNumber >= 15)
+                {
+                    list.Add(new EnemySpawnOption { prefab = zombieKingPrefab, spawnWeight = 1f, isBoss = true });
+                }
+                if (giantKingPrefab != null && roundNumber >= 20)
+                {
+                    list.Add(new EnemySpawnOption { prefab = giantKingPrefab, spawnWeight = 1f, isBoss = true });
+                }
+                if (orcZeppelinPrefab != null && roundNumber >= 25)
+                {
+                    list.Add(new EnemySpawnOption { prefab = orcZeppelinPrefab, spawnWeight = 1f, isBoss = true });
                 }
                 return list;
             }
@@ -458,7 +516,20 @@ namespace UngrownCastle.Wave
 
             if (bossCount > 0 && allowedBosses.Count > 0)
             {
-                AddWeightedSpawnGroup(wave.spawnItems, allowedBosses, bossCount, interval);
+                if (bossCount == 1 && allowedBosses.Count > 1)
+                {
+                    int bossIdx = Mathf.Max(0, (roundNumber / 5) - 1) % allowedBosses.Count;
+                    wave.spawnItems.Add(new WaveSpawnItem
+                    {
+                        enemyPrefab = allowedBosses[bossIdx].prefab,
+                        count = 1,
+                        spawnInterval = interval
+                    });
+                }
+                else
+                {
+                    AddWeightedSpawnGroup(wave.spawnItems, allowedBosses, bossCount, interval);
+                }
             }
 
             return wave;
