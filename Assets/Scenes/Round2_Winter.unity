@@ -7450,6 +7450,11 @@ MonoBehaviour:
   trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
   harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
   taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
+  slimeKingPrefab: {fileID: 2060006283800141364, guid: 834a2e5670a0cb747a32de105fc776a4, type: 3}
+  zombieKingPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
+  giantKingPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
+  sexySlimePrefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
+  orcZeppelinPrefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

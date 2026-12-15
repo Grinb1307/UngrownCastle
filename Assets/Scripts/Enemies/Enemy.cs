@@ -35,6 +35,20 @@ namespace UngrownCastle.Enemies
         [SerializeField] private SpriteRenderer[] renderersToFlash;
         [SerializeField] private SortingGroup sortingGroup;
 
+        [Header("Ranged Attack")]
+        [SerializeField] private bool isRangedAttacker = false;
+        [SerializeField] private float rangedStopDistance = 4.5f;
+        [SerializeField] private float projectileSpeed = 7.5f;
+        [SerializeField] private float projectileArcHeight = 0.85f;
+        [SerializeField] private float muzzleFlashDuration = 0.14f;
+        [SerializeField] private Sprite muzzleFlashSprite;
+        [SerializeField] private Sprite cannonballSprite;
+        [SerializeField] private Vector2[] muzzleLocalOffsets = new Vector2[]
+        {
+            new Vector2(-0.42f, 0.23f),
+            new Vector2(0.06f, 0.21f)
+        };
+
         [Header("Ice Effects")]
         private float slowMultiplier = 1f;
         private Coroutine slowCoroutine;
@@ -251,9 +265,13 @@ namespace UngrownCastle.Enemies
             float dx = targetX - transform.position.x;
             UpdateFacingDirection(dx >= 0f ? 1f : -1f);
 
-            if (IsCollidingWithCastle())
+            bool canAttack = isRangedAttacker
+                ? (IsInRangedAttackDistance() || IsCollidingWithCastle())
+                : IsCollidingWithCastle();
+
+            if (canAttack)
             {
-                // Reached Castle - switch to attack
+                // Reached Castle (or ranged firing distance) - switch to attack
                 if (state != EnemyState.Attacking)
                 {
                     state = EnemyState.Attacking;
@@ -291,17 +309,113 @@ namespace UngrownCastle.Enemies
             }
         }
 
+        private bool IsInRangedAttackDistance()
+        {
+            if (!isRangedAttacker) return false;
+            float edgeX = castleCollider != null
+                ? castleCollider.bounds.max.x
+                : (targetCastle != null ? targetCastle.position.x : castleStopX);
+            return transform.position.x <= edgeX + Mathf.Max(0.5f, rangedStopDistance);
+        }
+
         private void PerformAttack()
         {
-            if (walkAnimation != null)
-            {
-                walkAnimation.TriggerAttackSwing();
-            }
-
             float finalDamage = EffectiveAttackDamage;
 
-            if (castleDefense != null) castleDefense.TakeDamage(finalDamage);
-            Debug.Log($"[{enemyName}] attacks Castle for {finalDamage:F1} damage!");
+            if (!isRangedAttacker)
+            {
+                if (walkAnimation != null)
+                {
+                    walkAnimation.TriggerAttackSwing();
+                }
+
+                if (castleDefense != null) castleDefense.TakeDamage(finalDamage);
+                Debug.Log($"[{enemyName}] attacks Castle for {finalDamage:F1} damage!");
+                return;
+            }
+
+            StartCoroutine(FireRangedVolleyRoutine(finalDamage));
+        }
+
+        private IEnumerator FireRangedVolleyRoutine(float totalDamage)
+        {
+            int shotCount = muzzleLocalOffsets != null && muzzleLocalOffsets.Length > 0
+                ? muzzleLocalOffsets.Length
+                : 1;
+            float damagePerShot = totalDamage / shotCount;
+            Sprite flashSprite = muzzleFlashSprite != null
+                ? muzzleFlashSprite
+                : Resources.Load<Sprite>("Extracted/FireBlast");
+
+            for (int i = 0; i < shotCount; i++)
+            {
+                if (state == EnemyState.Dead || isFrozen || isCharmed || isFrog)
+                    yield break;
+
+                if (walkAnimation != null)
+                {
+                    walkAnimation.TriggerAttackSwing();
+                }
+
+                Vector2 localOffset = muzzleLocalOffsets != null && muzzleLocalOffsets.Length > 0
+                    ? muzzleLocalOffsets[i]
+                    : new Vector2(-0.35f, 0.22f);
+                Vector3 muzzleWorld = transform.TransformPoint(new Vector3(localOffset.x, localOffset.y, 0f));
+
+                if (flashSprite != null)
+                {
+                    StartCoroutine(SpawnMuzzleFlashRoutine(muzzleWorld, flashSprite));
+                }
+
+                Vector3 impactTarget = GetCastleImpactTargetPosition(i);
+                GameObject ballObj = new GameObject($"{enemyName}_Cannonball");
+                EnemyCannonball ball = ballObj.AddComponent<EnemyCannonball>();
+                ball.Launch(muzzleWorld, impactTarget, projectileSpeed, projectileArcHeight, damagePerShot, castleDefense, cannonballSprite);
+
+                if (i < shotCount - 1)
+                {
+                    yield return new WaitForSeconds(0.12f);
+                }
+            }
+        }
+
+        private Vector3 GetCastleImpactTargetPosition(int shotIndex)
+        {
+            if (castleCollider != null)
+            {
+                Bounds b = castleCollider.bounds;
+                float yOffset = (shotIndex % 2 == 0 ? 0.15f : -0.15f);
+                return new Vector3(b.max.x - 0.15f, b.center.y + yOffset, 0f);
+            }
+
+            float targetX = targetCastle != null ? targetCastle.position.x : castleStopX;
+            float targetY = targetCastle != null ? targetCastle.position.y + 0.5f : 0.5f;
+            return new Vector3(targetX, targetY, 0f);
+        }
+
+        private IEnumerator SpawnMuzzleFlashRoutine(Vector3 pos, Sprite flashSprite)
+        {
+            GameObject flashObj = new GameObject($"{enemyName}_MuzzleFlash");
+            flashObj.transform.position = pos + new Vector3(-0.18f, 0f, 0f);
+            flashObj.transform.localScale = new Vector3(-0.35f, 0.35f, 1f);
+
+            SpriteRenderer sr = flashObj.AddComponent<SpriteRenderer>();
+            sr.sprite = flashSprite;
+            sr.sortingOrder = 10;
+
+            float duration = Mathf.Max(0.05f, muzzleFlashDuration);
+            float e = 0f;
+            while (e < duration)
+            {
+                e += Time.deltaTime;
+                float t = Mathf.Clamp01(e / duration);
+                Color c = sr.color;
+                c.a = Mathf.Lerp(1f, 0f, t);
+                sr.color = c;
+                yield return null;
+            }
+
+            Destroy(flashObj);
         }
 
         private static float GetGlobalEnemyMoveSpeedMultiplier()
