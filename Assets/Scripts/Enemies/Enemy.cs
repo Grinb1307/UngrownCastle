@@ -483,6 +483,38 @@ namespace UngrownCastle.Enemies
             if (expReward > 0)
                 expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * multiplier));
         }
+
+        public void ApplyRuntimeStatOverrides(
+            float hpMultiplier = 1f,
+            float damageMultiplier = 1f,
+            float speedMultiplier = 1f,
+            float rewardMultiplier = 1f,
+            float flatMaxHp = 0f,
+            float flatAttackDamage = 0f,
+            float flatMoveSpeed = 0f,
+            int flatGoldReward = 0,
+            int flatExpReward = 0)
+        {
+            if (isTrainingDummy)
+                return;
+
+            if (flatMaxHp > 0f) maxHp = flatMaxHp;
+            if (flatAttackDamage > 0f) attackDamage = flatAttackDamage;
+            if (flatMoveSpeed > 0f) moveSpeed = flatMoveSpeed;
+            if (flatGoldReward > 0) goldReward = flatGoldReward;
+            if (flatExpReward > 0) expReward = flatExpReward;
+
+            maxHp *= Mathf.Max(0.01f, hpMultiplier);
+            currentHp = maxHp;
+            attackDamage *= Mathf.Max(0.01f, damageMultiplier);
+            moveSpeed *= Mathf.Max(0.01f, speedMultiplier);
+
+            float clampedRewardMult = Mathf.Max(0.01f, rewardMultiplier);
+            if (goldReward > 0)
+                goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * clampedRewardMult));
+            if (expReward > 0)
+                expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * clampedRewardMult));
+        }
         public void ApplyCharm(float duration, Sprite heartSprite, Quaternion heartRotation, Vector3 heartScale, Material heartMaterial = null, Color? heartColor = null)
         {
             if (state == EnemyState.Dead || isTrainingDummy)

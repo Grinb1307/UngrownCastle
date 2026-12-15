@@ -181,6 +181,19 @@ MonoBehaviour:
       spawnInterval: 0.6
     delayBeforeNextWave: 5
   autoStartNextWave: 1
+  randomizeSpawnOrder: 1
+  waveSpawnDuration: 20
+  initialWaveEnemies: 10
+  enemyIncreasePerWave: 5
+  maxWaveEnemies: 50
+  flyingUnlockWave: 10
+  enemyStatGrowthPerWave: 0.025
+  useAutoRounds: 1
+  maxRounds: 100
+  cycleLength: 10
+  deterministicSeedPerRound: 1
+  deterministicSeedBase: 1337
+  loopAfterMaxRound: 1
   slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
   zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
   koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
@@ -189,6 +202,133 @@ MonoBehaviour:
   trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
   harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
   taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
+  enemyRoster:
+  - label: Slime
+    enabled: 1
+    prefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
+    unlockRound: 1
+    spawnWeight: 1
+    isBoss: 0
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: Zombie
+    enabled: 1
+    prefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
+    unlockRound: 1
+    spawnWeight: 1
+    isBoss: 0
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: Kobold
+    enabled: 1
+    prefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
+    unlockRound: 3
+    spawnWeight: 1
+    isBoss: 0
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: Cannibal
+    enabled: 1
+    prefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
+    unlockRound: 5
+    spawnWeight: 1
+    isBoss: 0
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: Ork
+    enabled: 1
+    prefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
+    unlockRound: 7
+    spawnWeight: 1
+    isBoss: 0
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: Troll
+    enabled: 1
+    prefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
+    unlockRound: 8
+    spawnWeight: 1
+    isBoss: 0
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: Harpy (Flying)
+    enabled: 1
+    prefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
+    unlockRound: 10
+    spawnWeight: 1
+    isBoss: 0
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  - label: Tauren (Boss)
+    enabled: 1
+    prefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
+    unlockRound: 5
+    spawnWeight: 1
+    isBoss: 1
+    overrideStats: 0
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    flatMaxHp: 0
+    flatAttackDamage: 0
+    flatMoveSpeed: 0
+    flatGoldReward: 0
+    flatExpReward: 0
+  overrideStartRound: 0
+  testStartRound: 1
+  globalHpMultiplier: 1
+  globalDamageMultiplier: 1
+  globalSpeedMultiplier: 1
+  globalRewardMultiplier: 1
   castle: {fileID: 0}
   preparationMenu: {fileID: 0}
 --- !u!1 &519420028
