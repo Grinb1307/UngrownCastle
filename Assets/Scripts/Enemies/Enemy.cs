@@ -14,36 +14,38 @@ namespace UngrownCastle.Enemies
     [SelectionBase]
     public class Enemy : MonoBehaviour
     {
-        [Header("Enemy Info")]
-        [SerializeField] private string enemyName = "Monster";
-        [SerializeField] private float maxHp = 10f;
-        [SerializeField] private float moveSpeed = 1f;
-        [SerializeField] private float attackDamage = 5f;
-        [SerializeField] private float attackRange = 0.6f;
-        [SerializeField] private float attackSpeed = 1f; // seconds per attack
-        [SerializeField] private int goldReward = 10;
-        [SerializeField] private int expReward = 10;
-        [SerializeField] private bool isFlying = false;
+        [Header("Stats Data (ScriptableObject)")]
+        [SerializeField] private EnemyStatsSO statsData;
 
         [Header("Target & Movement")]
         [SerializeField] public float castleStopX = -3.77f; // Position where castle stands
         [SerializeField] public Transform targetCastle;
-        [SerializeField] private bool spriteFacesRight = false;
 
         [Header("Components")]
         [SerializeField] private EnemyWalkAnimation walkAnimation;
         [SerializeField] private SpriteRenderer[] renderersToFlash;
         [SerializeField] private SortingGroup sortingGroup;
 
-        [Header("Ranged Attack")]
-        [SerializeField] private bool isRangedAttacker = false;
-        [SerializeField] private float rangedStopDistance = 4.5f;
-        [SerializeField] private float projectileSpeed = 7.5f;
-        [SerializeField] private float projectileArcHeight = 0.85f;
-        [SerializeField] private float muzzleFlashDuration = 0.14f;
-        [SerializeField] private Sprite muzzleFlashSprite;
-        [SerializeField] private Sprite cannonballSprite;
-        [SerializeField] private Vector2[] muzzleLocalOffsets = new Vector2[]
+        // Runtime stats populated from statsData in Awake()
+        private string enemyName = "Monster";
+        private float maxHp = 10f;
+        private float moveSpeed = 1f;
+        private float attackDamage = 5f;
+        private float attackRange = 0.6f;
+        private float attackSpeed = 1f;
+        private int goldReward = 10;
+        private int expReward = 10;
+        private bool isFlying = false;
+        private float flyY = 1.5f;
+        private bool spriteFacesRight = false;
+        private bool isRangedAttacker = false;
+        private float rangedStopDistance = 4.5f;
+        private float projectileSpeed = 7.5f;
+        private float projectileArcHeight = 0.85f;
+        private float muzzleFlashDuration = 0.14f;
+        private Sprite muzzleFlashSprite;
+        private Sprite cannonballSprite;
+        private Vector2[] muzzleLocalOffsets = new Vector2[]
         {
             new Vector2(-0.42f, 0.23f),
             new Vector2(0.06f, 0.21f)
@@ -126,21 +128,55 @@ namespace UngrownCastle.Enemies
         private bool isTouchingCastle = false;
         private float baseScaleX = 1f;
 
-        public string EnemyName => enemyName;
+        public string EnemyName => statsData != null && !string.IsNullOrEmpty(statsData.enemyName) ? statsData.enemyName : enemyName;
         public float CurrentHp => currentHp;
         public float MaxHp => maxHp;
         public float MoveSpeed => moveSpeed * 1.12f;
         public EnemyState State => state;
         public bool IsDead => state == EnemyState.Dead;
-        public bool IsFlying => isFlying;
+        public EnemyStatsSO StatsData => statsData;
+        public bool IsFlying => statsData != null ? statsData.isFlying : isFlying;
+        public float FlyY => statsData != null ? statsData.flyY : flyY;
         public bool IsCharmed => isCharmed;
         public bool IsFrog => isFrog;
         public bool IsTrainingDummy => isTrainingDummy;
         [Header("Training Dummy")]
         [SerializeField] private bool isTrainingDummy = false;
 
+        public void ApplyStatsData()
+        {
+            if (statsData == null) return;
+
+            if (!string.IsNullOrEmpty(statsData.enemyName))
+            {
+                enemyName = statsData.enemyName;
+            }
+            maxHp = statsData.maxHp;
+            moveSpeed = statsData.moveSpeed;
+            attackDamage = statsData.attackDamage;
+            attackRange = statsData.attackRange;
+            attackSpeed = statsData.attackSpeed;
+            goldReward = statsData.goldReward;
+            expReward = statsData.expReward;
+            isFlying = statsData.isFlying;
+            flyY = statsData.flyY;
+            spriteFacesRight = statsData.spriteFacesRight;
+            isRangedAttacker = statsData.isRangedAttacker;
+            rangedStopDistance = statsData.rangedStopDistance;
+            projectileSpeed = statsData.projectileSpeed;
+            projectileArcHeight = statsData.projectileArcHeight;
+            muzzleFlashDuration = statsData.muzzleFlashDuration;
+            muzzleFlashSprite = statsData.muzzleFlashSprite;
+            cannonballSprite = statsData.cannonballSprite;
+            if (statsData.muzzleLocalOffsets != null && statsData.muzzleLocalOffsets.Length > 0)
+            {
+                muzzleLocalOffsets = (Vector2[])statsData.muzzleLocalOffsets.Clone();
+            }
+        }
+
         private void Awake()
         {
+            ApplyStatsData();
             currentHp = maxHp;
             enemyCollider = GetComponent<Collider2D>();
             if (enemyCollider == null)
@@ -370,7 +406,7 @@ namespace UngrownCastle.Enemies
                 Vector3 impactTarget = GetCastleImpactTargetPosition(i);
                 GameObject ballObj = new GameObject($"{enemyName}_Cannonball");
                 EnemyCannonball ball = ballObj.AddComponent<EnemyCannonball>();
-                ball.Launch(muzzleWorld, impactTarget, projectileSpeed, projectileArcHeight, damagePerShot, castleDefense, cannonballSprite);
+                ball.Launch(muzzleWorld, impactTarget, projectileSpeed, projectileArcHeight, damagePerShot, castleDefense, cannonballSprite, castleCollider);
 
                 if (i < shotCount - 1)
                 {
@@ -381,11 +417,14 @@ namespace UngrownCastle.Enemies
 
         private Vector3 GetCastleImpactTargetPosition(int shotIndex)
         {
+            float yOffset = shotIndex % 2 == 0 ? 0.35f : -0.15f;
+
             if (castleCollider != null)
             {
                 Bounds b = castleCollider.bounds;
-                float yOffset = (shotIndex % 2 == 0 ? 0.15f : -0.15f);
-                return new Vector3(b.max.x - 0.15f, b.center.y + yOffset, 0f);
+                float baseY = targetCastle != null ? targetCastle.position.y : b.center.y;
+                float impactY = Mathf.Clamp(baseY + yOffset, b.min.y + 0.1f, b.max.y - 0.1f);
+                return new Vector3(b.center.x, impactY, 0f);
             }
 
             float targetX = targetCastle != null ? targetCastle.position.x : castleStopX;

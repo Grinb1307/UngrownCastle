@@ -163,270 +163,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e94ac7e6370462997b37e925b3d7a4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  waveConfig: {fileID: 11400000, guid: f6782aba96c943b47842652d417e03a0, type: 2}
   spawnPoint: {fileID: 922077182}
   defaultSpawnX: 10
   groundY: -1.5
-  flyingY: 1.5
-  waves:
-  - waveName: Wave 1 - Test Wave
-    spawnItems:
-    - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 12
-      spawnInterval: 0.3
-    - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 12
-      spawnInterval: 0.4
-    - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    - enemyPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    - enemyPrefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    - enemyPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    - enemyPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    - enemyPrefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    - enemyPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
-      count: 4
-      spawnInterval: 0.6
-    delayBeforeNextWave: 5
+  flyingY: 0.2
   autoStartNextWave: 1
-  randomizeSpawnOrder: 1
-  waveSpawnDuration: 20
-  initialWaveEnemies: 10
-  enemyIncreasePerWave: 5
-  maxWaveEnemies: 50
-  flyingUnlockWave: 10
-  enemyStatGrowthPerWave: 0.025
-  useAutoRounds: 0
-  maxRounds: 100
-  cycleLength: 10
-  deterministicSeedPerRound: 1
-  deterministicSeedBase: 1337
-  loopAfterMaxRound: 1
-  slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-  zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-  koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-  cannibalPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-  orkPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-  trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-  harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-  taurenPrefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
-  slimeKingPrefab: {fileID: 2060006283800141364, guid: 834a2e5670a0cb747a32de105fc776a4, type: 3}
-  zombieKingPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
-  giantKingPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
-  sexySlimePrefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
-  orcZeppelinPrefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
-  enemyRoster:
-  - label: Slime
-    enabled: 1
-    prefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-    unlockRound: 1
-    spawnWeight: 1
-    isBoss: 0
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: Zombie
-    enabled: 1
-    prefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-    unlockRound: 1
-    spawnWeight: 1
-    isBoss: 0
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: Kobold
-    enabled: 1
-    prefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-    unlockRound: 3
-    spawnWeight: 1
-    isBoss: 0
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: Cannibal
-    enabled: 1
-    prefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-    unlockRound: 5
-    spawnWeight: 1
-    isBoss: 0
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: Ork
-    enabled: 1
-    prefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-    unlockRound: 7
-    spawnWeight: 1
-    isBoss: 0
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: Troll
-    enabled: 1
-    prefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-    unlockRound: 8
-    spawnWeight: 1
-    isBoss: 0
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: Harpy (Flying)
-    enabled: 1
-    prefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-    unlockRound: 10
-    spawnWeight: 1
-    isBoss: 0
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: Tauren (Boss)
-    enabled: 1
-    prefab: {fileID: 8538147302685628731, guid: e3a22a62a62eb20469e05469fb93f025, type: 3}
-    unlockRound: 5
-    spawnWeight: 1
-    isBoss: 1
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: SlimeKing (Mini-Boss)
-    enabled: 1
-    prefab: {fileID: 2060006283800141364, guid: 834a2e5670a0cb747a32de105fc776a4, type: 3}
-    unlockRound: 5
-    spawnWeight: 1
-    isBoss: 1
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: ZombieKing (Mini-Boss)
-    enabled: 1
-    prefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
-    unlockRound: 15
-    spawnWeight: 1
-    isBoss: 1
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: SexySlime (Mini-Boss)
-    enabled: 1
-    prefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
-    unlockRound: 10
-    spawnWeight: 1
-    isBoss: 1
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: GiantKing (Mini-Boss)
-    enabled: 1
-    prefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
-    unlockRound: 20
-    spawnWeight: 1
-    isBoss: 1
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  - label: OrcZeppelin (Mini-Boss)
-    enabled: 1
-    prefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
-    unlockRound: 25
-    spawnWeight: 1
-    isBoss: 1
-    overrideStats: 0
-    hpMultiplier: 1
-    damageMultiplier: 1
-    speedMultiplier: 1
-    flatMaxHp: 0
-    flatAttackDamage: 0
-    flatMoveSpeed: 0
-    flatGoldReward: 0
-    flatExpReward: 0
-  overrideStartRound: 0
-  testStartRound: 1
-  globalHpMultiplier: 1
-  globalDamageMultiplier: 1
-  globalSpeedMultiplier: 1
-  globalRewardMultiplier: 1
   castle: {fileID: 0}
   preparationMenu: {fileID: 0}
 --- !u!1 &519420028
@@ -689,6 +431,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3355271440859692026, guid: 51eec38801226314e876b231318f893e, type: 3}
+      propertyPath: attackHitRadius
+      value: 8.58
+      objectReference: {fileID: 0}
     - target: {fileID: 4225802153300832841, guid: 51eec38801226314e876b231318f893e, type: 3}
       propertyPath: m_LocalPosition.x
       value: -5.34
@@ -820,8 +566,8 @@ Transform:
   m_GameObject: {fileID: 1814477279}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.17, y: -1.08, z: 0.1}
-  m_LocalScale: {x: 0.3351661, y: 0.34505937, z: 1}
+  m_LocalPosition: {x: -5.2564, y: -0.9417, z: 0.1}
+  m_LocalScale: {x: 0.320593, y: 0.3227617, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -860,7 +606,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 4.9532986}
+  m_Offset: {x: 0.22475839, y: 0.56712437}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -870,7 +616,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 11.870725, y: 25.416592}
+  m_Size: {x: 10.314705, y: 14.0226345}
   m_EdgeRadius: 0
 --- !u!1001 &2022818087
 PrefabInstance:
@@ -880,47 +626,55 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1482670584022664544, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 1482670584022664544, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_Name
       value: Alchemist
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3101352373098918720, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
+      propertyPath: skillData
+      value: 
+      objectReference: {fileID: 11400000, guid: a0abe74c5f1eaac45a3a968f422b2685, type: 2}
+    - target: {fileID: 3101352373098918720, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
+      propertyPath: statsData
+      value: 
+      objectReference: {fileID: 11400000, guid: 2197ea77d39aedd40ba608341c4a4d0a, type: 2}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalPosition.x
       value: -6.33
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.94
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalPosition.z
       value: -0.011271568
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3599564592852416760, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+    - target: {fileID: 3599564592852416760, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
@@ -928,7 +682,7 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 06724df6543508743b97c5b187dd40c8, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 5a47eaf82b6b9bf45aeba45ced343e03, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

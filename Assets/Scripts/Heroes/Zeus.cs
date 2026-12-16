@@ -6,10 +6,12 @@ using UngrownCastle.Enemies;
 public class Zeus : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Lightning;
-    public override string SkillDetails => $"<b>Thunder Wrath</b>\nStrikes up to {skillMaxTargets} enemies with lightning dealing {skillDamage:0.#} crit-capable damage.";
-    public override float BaseAttack => attackDamage;
-    public override float BaseSpeed => attackInterval > 0f ? 1f / attackInterval : base.BaseSpeed;
-    public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;
+    public override string SkillDetails => $"<b>Thunder Wrath</b>\nStrikes up to {SkillMaxTargets} enemies with lightning dealing {SkillDamage:0.#} crit-capable damage.";
+    public override float RechargeSeconds => CooldownTime > 0f ? CooldownTime : base.RechargeSeconds;
+
+    private float SkillDamage => skillData != null ? skillData.skillDamage : 35f;
+    private int SkillMaxTargets => skillData != null ? skillData.maxTargets : 4;
+    private float CooldownTime => skillData != null ? skillData.cooldownTime : 6f;
 
     public Zeus()
     {
@@ -41,21 +43,14 @@ public class Zeus : Heroes
     [Header("Target Options")]
     [SerializeField] private bool targetAllEnemiesInWave = false;
 
-    [Header("Combat & Skill")]
-    [SerializeField] private float attackInterval = 1.5f;
-    [SerializeField] private float attackDamage = 15f;
+    [Header("Combat Options")]
     [SerializeField] private int autoAttackMaxTargets = 4;
-    [SerializeField] private float skillDamage = 35f;
-    [SerializeField] private int skillMaxTargets = 4;
-    [SerializeField] private float cooldownTime = 6f;
 
     protected override void Awake()
     {
         elements = HeroElement.Lightning;
-        damage = attackDamage;
-        attackSpeed = attackInterval > 0f ? 1f / attackInterval : 1f;
-        if (cooldownTime > 0f) manaRegen = maxMana / cooldownTime;
         base.Awake();
+        if (CooldownTime > 0f) manaRegen = maxMana / CooldownTime;
     }
 
     void Start()
@@ -90,10 +85,9 @@ public class Zeus : Heroes
         {
             if (e == null || !e.gameObject.activeInHierarchy || e.IsDead) continue;
 
-            if (!targetAllEnemiesInWave)
+            if (!targetAllEnemiesInWave && !IsEnemyVisibleOnScreen(e))
             {
-                float dist = Vector2.Distance(transform.position, GetEnemyAimPosition(e));
-                if (dist > attackRange) continue;
+                continue;
             }
 
             alive.Add(e);
@@ -115,7 +109,7 @@ public class Zeus : Heroes
         {
             Enemy currentEnemy = target.GetComponentInParent<Enemy>();
             if (currentEnemy != null && currentEnemy.gameObject.activeInHierarchy && !currentEnemy.IsDead &&
-                (targetAllEnemiesInWave || Vector2.Distance(transform.position, GetEnemyAimPosition(currentEnemy)) <= attackRange))
+                (targetAllEnemiesInWave || IsEnemyVisibleOnScreen(currentEnemy)))
             {
                 return;
             }
@@ -189,7 +183,7 @@ public class Zeus : Heroes
 
         if (isSkill)
         {
-            List<Transform> targets = FindNearestEnemies(skillMaxTargets);
+            List<Transform> targets = FindNearestEnemies(SkillMaxTargets);
             ZeusSkill controller = Skill != null ? Skill.GetComponent<ZeusSkill>() : null;
 
             if (targets.Count > 0)
@@ -205,7 +199,7 @@ public class Zeus : Heroes
                     Enemy e = t.GetComponentInParent<Enemy>();
                     if (e != null && !e.IsDead)
                     {
-                        e.TakeDamage(CalculateDamageFromBase(skillDamage));
+                        e.TakeDamage(CalculateDamageFromBase(SkillDamage));
                         ElementSynergyManager.NotifyEnemyHit(e, Elements);
                     }
                 }
@@ -235,7 +229,7 @@ public class Zeus : Heroes
                     Enemy enemy = t.GetComponentInParent<Enemy>();
                     if (enemy != null && !enemy.IsDead)
                     {
-                        enemy.TakeDamage(CalculateDamageFromBase(attackDamage));
+                        enemy.TakeDamage(CalculateDamageFromBase(damage));
                         ElementSynergyManager.NotifyEnemyHit(enemy, Elements);
                     }
                 }

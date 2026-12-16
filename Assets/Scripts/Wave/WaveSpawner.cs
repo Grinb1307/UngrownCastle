@@ -47,60 +47,44 @@ namespace UngrownCastle.Wave
 
     public class WaveSpawner : MonoBehaviour
     {
+        [Header("Wave Config (ScriptableObject)")]
+        [SerializeField] private WaveConfigSO waveConfig;
+
         [Header("Spawn Settings")]
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private float defaultSpawnX = 10f;
         [SerializeField] private float groundY = 0f;
-        [SerializeField] private float flyingY = 1.5f;
-
-        [Header("Waves Configuration")]
-        [SerializeField] private List<WaveData> waves = new List<WaveData>();
         [SerializeField] private bool autoStartNextWave = false;
-        [SerializeField] private bool randomizeSpawnOrder = true;
-        [SerializeField] private float waveSpawnDuration = 20f;
-        [SerializeField] private int initialWaveEnemies = 10;
-        [SerializeField] private int enemyIncreasePerWave = 5;
-        [SerializeField] private int maxWaveEnemies = 50;
-        [SerializeField] private int flyingUnlockWave = 10;
-        [SerializeField] private float enemyStatGrowthPerWave = 0.025f;
-
-        [Header("Auto Round 1-100 Settings")]
-        [SerializeField] private bool useAutoRounds = true;
-        [SerializeField] private int maxRounds = 100;
-        [SerializeField] private int cycleLength = 10;
-        [SerializeField] private bool deterministicSeedPerRound = true;
-        [SerializeField] private int deterministicSeedBase = 1337;
-        [SerializeField] private bool loopAfterMaxRound = true;
-
-        [Header("Enemy Prefab Library")]
-        [SerializeField] private GameObject slimePrefab;
-        [SerializeField] private GameObject zombiePrefab;
-        [SerializeField] private GameObject koboldPrefab;
-        [SerializeField] private GameObject cannibalPrefab;
-        [SerializeField] private GameObject orkPrefab;
-        [SerializeField] private GameObject trollPrefab;
-        [SerializeField] private GameObject harpyPrefab;
-        [SerializeField] private GameObject taurenPrefab;
-        [SerializeField] private GameObject slimeKingPrefab;
-        [SerializeField] private GameObject zombieKingPrefab;
-        [SerializeField] private GameObject giantKingPrefab;
-        [SerializeField] private GameObject sexySlimePrefab;
-        [SerializeField] private GameObject orcZeppelinPrefab;
-
-        [Header("Enemy Roster & Stat Overrides")]
-        [SerializeField] private List<EnemySpawnOption> enemyRoster = new List<EnemySpawnOption>();
-
-        [Header("Debug / Test Overrides")]
-        [SerializeField] private bool overrideStartRound = false;
-        [SerializeField, Range(1, 100)] private int testStartRound = 1;
-        [SerializeField, Min(0.01f)] private float globalHpMultiplier = 1f;
-        [SerializeField, Min(0.01f)] private float globalDamageMultiplier = 1f;
-        [SerializeField, Min(0.01f)] private float globalSpeedMultiplier = 1f;
-        [SerializeField, Min(0.01f)] private float globalRewardMultiplier = 1f;
 
         [Header("Round upgrade board")]
         [SerializeField] private CastleUpgrades castle;
         [SerializeField] private GameObject preparationMenu;
+
+        // Runtime config populated from waveConfig
+        private float flyingY = 1.5f;
+        private List<WaveData> waves = new List<WaveData>();
+        private bool randomizeSpawnOrder = true;
+        private float waveSpawnDuration = 20f;
+        private bool useAutoRounds = true;
+        private int maxRounds = 100;
+        private bool loopAfterMaxRound = true;
+        private float enemyCountGrowthPerCycle = 0.25f;
+        private float enemyStatGrowthPerWave = 0.025f;
+
+        private GameObject slimePrefab;
+        private GameObject zombiePrefab;
+        private GameObject koboldPrefab;
+        private GameObject cannibalPrefab;
+        private GameObject orkPrefab;
+        private GameObject trollPrefab;
+        private GameObject harpyPrefab;
+        private GameObject slimeKingPrefab;
+        private GameObject zombieKingPrefab;
+        private GameObject giantKingPrefab;
+        private GameObject sexySlimePrefab;
+        private GameObject orcZeppelinPrefab;
+
+        private List<EnemySpawnOption> enemyRoster = new List<EnemySpawnOption>();
 
         private int currentWaveIndex = 0;
         private bool isWaveRunning = false;
@@ -126,13 +110,50 @@ namespace UngrownCastle.Wave
         private int waveGold;
         private int waveExperience;
         public bool IsWaveRunning => isWaveRunning;
-        public int MaxRounds => Mathf.Max(1, maxRounds);
+        public int MaxRounds => Mathf.Max(1, waveConfig != null ? waveConfig.maxRounds : maxRounds);
         public int NextRoundNumber => GetRoundNumberForIndex(currentWaveIndex);
 
         private void OnValidate()
         {
+            ApplyWaveConfig();
             PopulateDefaultRosterIfEmpty();
             SyncLibraryToRoster();
+        }
+
+        public void ApplyWaveConfig()
+        {
+            if (waveConfig == null) return;
+
+            if (waveConfig.waves != null && waveConfig.waves.Count > 0)
+            {
+                waves = waveConfig.waves;
+            }
+
+            randomizeSpawnOrder = waveConfig.randomizeSpawnOrder;
+            waveSpawnDuration = waveConfig.waveSpawnDuration;
+            useAutoRounds = waveConfig.useAutoRounds;
+            maxRounds = waveConfig.maxRounds;
+            loopAfterMaxRound = waveConfig.loopAfterMaxRound;
+            enemyCountGrowthPerCycle = waveConfig.enemyCountGrowthPerCycle;
+            enemyStatGrowthPerWave = waveConfig.enemyStatGrowthPerWave;
+
+            slimePrefab = waveConfig.slimePrefab;
+            zombiePrefab = waveConfig.zombiePrefab;
+            koboldPrefab = waveConfig.koboldPrefab;
+            cannibalPrefab = waveConfig.cannibalPrefab;
+            orkPrefab = waveConfig.orkPrefab;
+            trollPrefab = waveConfig.trollPrefab;
+            harpyPrefab = waveConfig.harpyPrefab;
+            slimeKingPrefab = waveConfig.slimeKingPrefab;
+            zombieKingPrefab = waveConfig.zombieKingPrefab;
+            giantKingPrefab = waveConfig.giantKingPrefab;
+            sexySlimePrefab = waveConfig.sexySlimePrefab;
+            orcZeppelinPrefab = waveConfig.orcZeppelinPrefab;
+
+            if (waveConfig.enemyRoster != null && waveConfig.enemyRoster.Count > 0)
+            {
+                enemyRoster = waveConfig.enemyRoster;
+            }
         }
 
         [ContextMenu("Populate Default Enemy Roster")]
@@ -143,7 +164,7 @@ namespace UngrownCastle.Wave
 
             bool hasAnyPrefab = slimePrefab != null || zombiePrefab != null || koboldPrefab != null ||
                                 cannibalPrefab != null || orkPrefab != null || trollPrefab != null ||
-                                harpyPrefab != null || taurenPrefab != null ||
+                                harpyPrefab != null ||
                                 slimeKingPrefab != null || zombieKingPrefab != null ||
                                 giantKingPrefab != null || sexySlimePrefab != null ||
                                 orcZeppelinPrefab != null;
@@ -155,8 +176,7 @@ namespace UngrownCastle.Wave
             TryAddRosterEntry("Cannibal", cannibalPrefab, 5, 1f, false);
             TryAddRosterEntry("Ork", orkPrefab, 7, 1f, false);
             TryAddRosterEntry("Troll", trollPrefab, 8, 1f, false);
-            TryAddRosterEntry("Harpy (Flying)", harpyPrefab, Mathf.Max(1, flyingUnlockWave), 1f, false);
-            TryAddRosterEntry("Tauren (Boss)", taurenPrefab, 5, 1f, true);
+            TryAddRosterEntry("Harpy (Flying)", harpyPrefab, 10, 1f, false);
             TryAddRosterEntry("SlimeKing (Mini-Boss)", slimeKingPrefab, 5, 1f, true);
             TryAddRosterEntry("SexySlime (Mini-Boss)", sexySlimePrefab, 10, 1f, true);
             TryAddRosterEntry("ZombieKing (Mini-Boss)", zombieKingPrefab, 15, 1f, true);
@@ -198,15 +218,12 @@ namespace UngrownCastle.Wave
 
         private void Start()
         {
+            ApplyWaveConfig();
             PopulateDefaultRosterIfEmpty();
             SyncLibraryToRoster();
             useDynamicWaves = useAutoRounds || waves == null || waves.Count == 0;
 
-            if (overrideStartRound)
-            {
-                currentWaveIndex = Mathf.Clamp(testStartRound, 1, MaxRounds) - 1;
-            }
-            else if (castle != null && castle.Owner != null)
+            if (castle != null && castle.Owner != null)
             {
                 if (useDynamicWaves)
                 {
@@ -262,12 +279,6 @@ namespace UngrownCastle.Wave
             return Mathf.Clamp(index, 0, cap - 1) + 1;
         }
 
-        public int GetEnemyCountForWave(int waveNumber)
-        {
-            int step = Mathf.Max(0, waveNumber - 1);
-            return Mathf.Min(maxWaveEnemies, initialWaveEnemies + step * enemyIncreasePerWave);
-        }
-
         private WaveData GetWaveData(int index)
         {
             int roundNumber = GetRoundNumberForIndex(index);
@@ -295,13 +306,6 @@ namespace UngrownCastle.Wave
             return opt != null && opt.enabled && opt.prefab != null && roundNumber >= Mathf.Max(1, opt.unlockRound);
         }
 
-        private static bool IsFlyingPrefab(GameObject prefab)
-        {
-            if (prefab == null) return false;
-            Enemy enemyComp = prefab.GetComponent<Enemy>();
-            return enemyComp != null && enemyComp.IsFlying;
-        }
-
         private bool HasConfiguredRoster()
         {
             return enemyRoster != null && enemyRoster.Count > 0;
@@ -312,391 +316,174 @@ namespace UngrownCastle.Wave
             if (prefab == null) return false;
             EnemySpawnOption opt = FindRosterOption(prefab);
             if (opt != null) return opt.isBoss;
-            return prefab == taurenPrefab ||
-                   prefab == slimeKingPrefab ||
+            return prefab == slimeKingPrefab ||
                    prefab == zombieKingPrefab ||
                    prefab == giantKingPrefab ||
                    prefab == sexySlimePrefab ||
                    prefab == orcZeppelinPrefab;
         }
 
-        private List<EnemySpawnOption> GetAllowedFlyingOptions(int roundNumber)
+        private List<GameObject> GetEnabledBossPrefabs()
         {
-            var list = new List<EnemySpawnOption>();
-            if (!HasConfiguredRoster())
+            var bosses = new List<GameObject>();
+            if (HasConfiguredRoster())
             {
-                if (harpyPrefab != null && roundNumber >= flyingUnlockWave)
+                for (int i = 0; i < enemyRoster.Count; i++)
                 {
-                    list.Add(new EnemySpawnOption { prefab = harpyPrefab, spawnWeight = 1f });
-                }
-                return list;
-            }
-
-            for (int i = 0; i < enemyRoster.Count; i++)
-            {
-                EnemySpawnOption opt = enemyRoster[i];
-                if (IsRosterEntryAllowed(opt, roundNumber) && !opt.isBoss && IsFlyingPrefab(opt.prefab))
-                {
-                    list.Add(opt);
+                    EnemySpawnOption opt = enemyRoster[i];
+                    if (opt != null && opt.enabled && opt.isBoss && opt.prefab != null && !bosses.Contains(opt.prefab))
+                    {
+                        bosses.Add(opt.prefab);
+                    }
                 }
             }
-            return list;
-        }
-
-        private List<EnemySpawnOption> GetAllowedBossOptions(int roundNumber)
-        {
-            var list = new List<EnemySpawnOption>();
-            if (!HasConfiguredRoster())
+            else
             {
-                if (taurenPrefab != null)
+                GameObject[] fallbacks = { slimeKingPrefab, sexySlimePrefab, zombieKingPrefab, giantKingPrefab, orcZeppelinPrefab };
+                for (int i = 0; i < fallbacks.Length; i++)
                 {
-                    list.Add(new EnemySpawnOption { prefab = taurenPrefab, spawnWeight = 1f, isBoss = true });
-                }
-                if (slimeKingPrefab != null && roundNumber >= 5)
-                {
-                    list.Add(new EnemySpawnOption { prefab = slimeKingPrefab, spawnWeight = 1f, isBoss = true });
-                }
-                if (sexySlimePrefab != null && roundNumber >= 10)
-                {
-                    list.Add(new EnemySpawnOption { prefab = sexySlimePrefab, spawnWeight = 1f, isBoss = true });
-                }
-                if (zombieKingPrefab != null && roundNumber >= 15)
-                {
-                    list.Add(new EnemySpawnOption { prefab = zombieKingPrefab, spawnWeight = 1f, isBoss = true });
-                }
-                if (giantKingPrefab != null && roundNumber >= 20)
-                {
-                    list.Add(new EnemySpawnOption { prefab = giantKingPrefab, spawnWeight = 1f, isBoss = true });
-                }
-                if (orcZeppelinPrefab != null && roundNumber >= 25)
-                {
-                    list.Add(new EnemySpawnOption { prefab = orcZeppelinPrefab, spawnWeight = 1f, isBoss = true });
-                }
-                return list;
-            }
-
-            for (int i = 0; i < enemyRoster.Count; i++)
-            {
-                EnemySpawnOption opt = enemyRoster[i];
-                if (IsRosterEntryAllowed(opt, roundNumber) && opt.isBoss)
-                {
-                    list.Add(opt);
+                    if (fallbacks[i] != null && !bosses.Contains(fallbacks[i]))
+                    {
+                        bosses.Add(fallbacks[i]);
+                    }
                 }
             }
-            return list;
+            return bosses;
         }
 
         private WaveData BuildDynamicWave(int waveNumber)
         {
-            int cap = MaxRounds;
-            int roundNumber = Mathf.Clamp(waveNumber, 1, cap);
-            int safeCycle = Mathf.Max(5, cycleLength);
-            int tier = (roundNumber - 1) / safeCycle;
-            int stepInCycle = ((roundNumber - 1) % safeCycle) + 1;
+            int roundNumber = Mathf.Clamp(waveNumber, 1, MaxRounds);
 
-            int targetTotal = GetEnemyCountForWave(roundNumber);
-            List<EnemySpawnOption> allowedBosses = GetAllowedBossOptions(roundNumber);
-            List<EnemySpawnOption> allowedFlying = GetAllowedFlyingOptions(roundNumber);
+            if (waves == null || waves.Count == 0)
+            {
+                return BuildFallbackWaveFromRoster(roundNumber);
+            }
 
-            bool isHalfCycleBoss = stepInCycle == 5;
-            bool isCycleBoss = stepInCycle == safeCycle;
-            bool includeBoss = allowedBosses.Count > 0 && (roundNumber % 5 == 0 || isHalfCycleBoss || isCycleBoss);
+            int templateCount = waves.Count;
+            int cycleIndex = (roundNumber - 1) / templateCount;
+            int templateIndex = (roundNumber - 1) % templateCount;
+            WaveData template = waves[templateIndex];
+            float countMultiplier = 1f + cycleIndex * Mathf.Max(0f, enemyCountGrowthPerCycle);
+            bool isBossRound = (roundNumber % 5) == 0;
+            List<GameObject> enabledBosses = isBossRound ? GetEnabledBossPrefabs() : null;
 
-            string waveTitle;
-            if (roundNumber >= cap && includeBoss)
-                waveTitle = $"Round {roundNumber} - Final Boss";
-            else if (isCycleBoss && includeBoss)
-                waveTitle = $"Round {roundNumber} - Boss Wave (Tier {tier + 1})";
-            else if (includeBoss)
-                waveTitle = $"Round {roundNumber} - Mini Boss (Tier {tier + 1})";
-            else
-                waveTitle = $"Round {roundNumber} - Tier {tier + 1}";
+            string templateTitle = template != null && !string.IsNullOrEmpty(template.waveName)
+                ? template.waveName
+                : $"Wave {templateIndex + 1}";
 
             WaveData wave = new WaveData
             {
-                waveName = waveTitle
+                waveName = $"Round {roundNumber} - {templateTitle}",
+                delayBeforeNextWave = template != null ? template.delayBeforeNextWave : 5f
             };
 
-            float interval = targetTotal > 0 && waveSpawnDuration > 0f
-                ? waveSpawnDuration / targetTotal
-                : 0.4f;
-
-            int remaining = targetTotal;
-            int bossCount = 0;
-            if (includeBoss && remaining > 0)
+            bool addedBoss = false;
+            if (template != null && template.spawnItems != null)
             {
-                if (roundNumber >= cap) bossCount = 3;
-                else if (isCycleBoss && tier >= 5) bossCount = 2;
-                else bossCount = 1;
-
-                bossCount = Mathf.Min(bossCount, remaining);
-                remaining -= bossCount;
-            }
-
-            List<(GameObject prefab, float weight)> groundPool = BuildGroundPool(roundNumber);
-            if (groundPool.Count == 0 && !HasConfiguredRoster())
-            {
-                AddGroundFallbackPrefabs(groundPool);
-            }
-
-            int flyingCount = 0;
-            if (allowedFlying.Count > 0 && remaining > 0)
-            {
-                if (groundPool.Count == 0)
+                for (int i = 0; i < template.spawnItems.Count; i++)
                 {
-                    flyingCount = remaining;
-                }
-                else if (remaining > 1)
-                {
-                    float unlockSpan = Mathf.Max(1f, cap - flyingUnlockWave);
-                    float flyingRatio = Mathf.Lerp(0.18f, 0.30f, Mathf.Clamp01((roundNumber - flyingUnlockWave) / unlockSpan));
-                    flyingCount = Mathf.Clamp(Mathf.RoundToInt(remaining * flyingRatio), 1, remaining - 1);
-                }
-                remaining -= flyingCount;
-            }
+                    WaveSpawnItem item = template.spawnItems[i];
+                    if (item == null || item.enemyPrefab == null || item.count <= 0)
+                        continue;
 
-            if (groundPool.Count == 0 && flyingCount == 0 && remaining > 0 && HasConfiguredRoster())
-            {
-                // Fallback if user disabled all ground/flying enemies except bosses or future-round enemies
-                for (int i = 0; i < enemyRoster.Count; i++)
-                {
-                    EnemySpawnOption opt = enemyRoster[i];
-                    if (opt != null && opt.enabled && opt.prefab != null)
+                    if (IsBossPrefab(item.enemyPrefab))
                     {
-                        groundPool.Add((opt.prefab, Mathf.Max(0.01f, opt.spawnWeight)));
+                        if (!isBossRound || addedBoss || enabledBosses == null || enabledBosses.Count == 0)
+                            continue;
+
+                        GameObject rotatingBoss = enabledBosses[((roundNumber / 5) - 1) % enabledBosses.Count];
+                        float bossInterval = item.spawnInterval > 0f ? item.spawnInterval : 1f;
+                        wave.spawnItems.Add(new WaveSpawnItem
+                        {
+                            enemyPrefab = rotatingBoss,
+                            count = 1,
+                            spawnInterval = bossInterval
+                        });
+                        addedBoss = true;
+                        continue;
                     }
-                }
-            }
 
-            int assignedGround = 0;
-            if (groundPool.Count > 0 && remaining > 0)
-            {
-                float totalWeight = 0f;
-                for (int i = 0; i < groundPool.Count; i++)
-                {
-                    totalWeight += groundPool[i].weight;
-                }
+                    EnemySpawnOption opt = FindRosterOption(item.enemyPrefab);
+                    if (opt != null && !opt.enabled)
+                        continue;
 
-                for (int i = 0; i < groundPool.Count; i++)
-                {
-                    int count = i == groundPool.Count - 1
-                        ? Mathf.Max(0, remaining - assignedGround)
-                        : Mathf.FloorToInt(remaining * (groundPool[i].weight / Mathf.Max(0.001f, totalWeight)));
+                    int scaledCount = Mathf.Max(1, Mathf.RoundToInt(item.count * countMultiplier));
+                    float interval = item.spawnInterval > 0f
+                        ? item.spawnInterval
+                        : (waveSpawnDuration > 0f ? waveSpawnDuration / Mathf.Max(1, scaledCount) : 0.4f);
 
-                    if (count <= 0) continue;
                     wave.spawnItems.Add(new WaveSpawnItem
                     {
-                        enemyPrefab = groundPool[i].prefab,
-                        count = count,
-                        spawnInterval = interval
-                    });
-                    assignedGround += count;
-                }
-
-                int leftover = remaining - assignedGround;
-                if (leftover > 0 && wave.spawnItems.Count > 0)
-                {
-                    wave.spawnItems[0].count += leftover;
-                }
-                else if (leftover > 0)
-                {
-                    wave.spawnItems.Add(new WaveSpawnItem
-                    {
-                        enemyPrefab = groundPool[0].prefab,
-                        count = leftover,
+                        enemyPrefab = item.enemyPrefab,
+                        count = scaledCount,
                         spawnInterval = interval
                     });
                 }
             }
 
-            if (flyingCount > 0 && allowedFlying.Count > 0)
+            if (isBossRound && !addedBoss && enabledBosses != null && enabledBosses.Count > 0)
             {
-                AddWeightedSpawnGroup(wave.spawnItems, allowedFlying, flyingCount, interval);
-            }
-
-            if (bossCount > 0 && allowedBosses.Count > 0)
-            {
-                if (bossCount == 1 && allowedBosses.Count > 1)
+                GameObject rotatingBoss = enabledBosses[((roundNumber / 5) - 1) % enabledBosses.Count];
+                wave.spawnItems.Add(new WaveSpawnItem
                 {
-                    int bossIdx = Mathf.Max(0, (roundNumber / 5) - 1) % allowedBosses.Count;
-                    wave.spawnItems.Add(new WaveSpawnItem
-                    {
-                        enemyPrefab = allowedBosses[bossIdx].prefab,
-                        count = 1,
-                        spawnInterval = interval
-                    });
-                }
-                else
-                {
-                    AddWeightedSpawnGroup(wave.spawnItems, allowedBosses, bossCount, interval);
-                }
+                    enemyPrefab = rotatingBoss,
+                    count = 1,
+                    spawnInterval = 1f
+                });
             }
 
             return wave;
         }
 
-        private static void AddWeightedSpawnGroup(List<WaveSpawnItem> items, List<EnemySpawnOption> options, int totalCount, float interval)
+        private WaveData BuildFallbackWaveFromRoster(int roundNumber)
         {
-            if (options == null || options.Count == 0 || totalCount <= 0) return;
-
-            float totalWeight = 0f;
-            for (int i = 0; i < options.Count; i++)
+            WaveData wave = new WaveData
             {
-                totalWeight += Mathf.Max(0.01f, options[i].spawnWeight);
-            }
+                waveName = $"Round {roundNumber}"
+            };
 
-            int assigned = 0;
-            for (int i = 0; i < options.Count; i++)
-            {
-                int count = i == options.Count - 1
-                    ? Mathf.Max(0, totalCount - assigned)
-                    : Mathf.FloorToInt(totalCount * (Mathf.Max(0.01f, options[i].spawnWeight) / Mathf.Max(0.001f, totalWeight)));
-
-                if (count <= 0) continue;
-                items.Add(new WaveSpawnItem
-                {
-                    enemyPrefab = options[i].prefab,
-                    count = count,
-                    spawnInterval = interval
-                });
-                assigned += count;
-            }
-        }
-
-        private List<(GameObject prefab, float weight)> BuildGroundPool(int waveNumber)
-        {
-            var pool = new List<(GameObject prefab, float weight)>();
-            int safeCycle = Mathf.Max(5, cycleLength);
-            int tier = (Mathf.Max(1, waveNumber) - 1) / safeCycle;
-            int stepInCycle = ((Mathf.Max(1, waveNumber) - 1) % safeCycle) + 1;
-
-            if (tier == 0)
-            {
-                if (waveNumber <= 2)
-                {
-                    AddIfGroundAllowed(pool, slimePrefab, 0.55f, waveNumber);
-                    AddIfGroundAllowed(pool, zombiePrefab, 0.45f, waveNumber);
-                }
-                else if (waveNumber <= 4)
-                {
-                    AddIfGroundAllowed(pool, slimePrefab, 0.35f, waveNumber);
-                    AddIfGroundAllowed(pool, zombiePrefab, 0.35f, waveNumber);
-                    AddIfGroundAllowed(pool, koboldPrefab, 0.30f, waveNumber);
-                }
-                else if (waveNumber <= 6)
-                {
-                    AddIfGroundAllowed(pool, zombiePrefab, 0.30f, waveNumber);
-                    AddIfGroundAllowed(pool, koboldPrefab, 0.35f, waveNumber);
-                    AddIfGroundAllowed(pool, cannibalPrefab, 0.35f, waveNumber);
-                }
-                else if (waveNumber <= 9)
-                {
-                    AddIfGroundAllowed(pool, koboldPrefab, 0.25f, waveNumber);
-                    AddIfGroundAllowed(pool, cannibalPrefab, 0.25f, waveNumber);
-                    AddIfGroundAllowed(pool, orkPrefab, 0.30f, waveNumber);
-                    AddIfGroundAllowed(pool, trollPrefab, 0.20f, waveNumber);
-                }
-                else
-                {
-                    AddIfGroundAllowed(pool, koboldPrefab, 0.18f, waveNumber);
-                    AddIfGroundAllowed(pool, cannibalPrefab, 0.20f, waveNumber);
-                    AddIfGroundAllowed(pool, orkPrefab, 0.34f, waveNumber);
-                    AddIfGroundAllowed(pool, trollPrefab, 0.28f, waveNumber);
-                }
-            }
-            else
-            {
-                // Cyclic progression across Tiers 1..9 (Rounds 11..100), smoothly shifting toward elite enemies
-                float tierProgress = Mathf.Clamp01(tier / 9f);
-                if (stepInCycle <= 3)
-                {
-                    AddIfGroundAllowed(pool, slimePrefab, Mathf.Lerp(0.18f, 0.04f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, zombiePrefab, Mathf.Lerp(0.32f, 0.14f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, koboldPrefab, Mathf.Lerp(0.35f, 0.32f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, orkPrefab, Mathf.Lerp(0.15f, 0.30f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, cannibalPrefab, Mathf.Lerp(0.0f, 0.20f, tierProgress), waveNumber);
-                }
-                else if (stepInCycle <= 6)
-                {
-                    AddIfGroundAllowed(pool, zombiePrefab, Mathf.Lerp(0.20f, 0.06f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, koboldPrefab, Mathf.Lerp(0.28f, 0.20f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, cannibalPrefab, Mathf.Lerp(0.27f, 0.30f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, orkPrefab, Mathf.Lerp(0.20f, 0.28f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, trollPrefab, Mathf.Lerp(0.05f, 0.16f, tierProgress), waveNumber);
-                }
-                else if (stepInCycle <= 9)
-                {
-                    AddIfGroundAllowed(pool, koboldPrefab, Mathf.Lerp(0.18f, 0.10f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, cannibalPrefab, Mathf.Lerp(0.24f, 0.22f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, orkPrefab, Mathf.Lerp(0.34f, 0.36f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, trollPrefab, Mathf.Lerp(0.24f, 0.32f, tierProgress), waveNumber);
-                }
-                else
-                {
-                    AddIfGroundAllowed(pool, cannibalPrefab, Mathf.Lerp(0.20f, 0.18f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, orkPrefab, Mathf.Lerp(0.45f, 0.38f, tierProgress), waveNumber);
-                    AddIfGroundAllowed(pool, trollPrefab, Mathf.Lerp(0.35f, 0.44f, tierProgress), waveNumber);
-                }
-            }
-
+            var candidates = new List<GameObject>();
             if (HasConfiguredRoster())
             {
-                // Ensure custom or newly unlocked ground roster entries also participate (and act as fallback if tier filtered everything out)
                 for (int i = 0; i < enemyRoster.Count; i++)
                 {
                     EnemySpawnOption opt = enemyRoster[i];
-                    if (!IsRosterEntryAllowed(opt, waveNumber) || opt.isBoss || IsFlyingPrefab(opt.prefab))
-                        continue;
-
-                    bool alreadyInPool = pool.Exists(item => item.prefab == opt.prefab);
-                    if (!alreadyInPool && (pool.Count == 0 || !IsStandardGroundLibraryPrefab(opt.prefab)))
+                    if (IsRosterEntryAllowed(opt, roundNumber) && !opt.isBoss)
                     {
-                        pool.Add((opt.prefab, Mathf.Max(0.01f, opt.spawnWeight)));
+                        candidates.Add(opt.prefab);
                     }
                 }
             }
 
-            return pool;
-        }
-
-        private bool IsStandardGroundLibraryPrefab(GameObject prefab)
-        {
-            return prefab == slimePrefab || prefab == zombiePrefab || prefab == koboldPrefab ||
-                   prefab == cannibalPrefab || prefab == orkPrefab || prefab == trollPrefab;
-        }
-
-        private void AddIfGroundAllowed(List<(GameObject prefab, float weight)> pool, GameObject prefab, float weight, int roundNumber)
-        {
-            if (prefab == null || weight <= 0f) return;
-
-            if (HasConfiguredRoster())
+            if (candidates.Count == 0)
             {
-                EnemySpawnOption opt = FindRosterOption(prefab);
-                if (!IsRosterEntryAllowed(opt, roundNumber) || opt.isBoss || IsFlyingPrefab(prefab))
-                    return;
-
-                weight *= Mathf.Max(0.01f, opt.spawnWeight);
+                GameObject[] fallbacks = { slimePrefab, zombiePrefab, koboldPrefab, cannibalPrefab, orkPrefab, trollPrefab };
+                for (int i = 0; i < fallbacks.Length; i++)
+                {
+                    if (fallbacks[i] != null) candidates.Add(fallbacks[i]);
+                }
             }
 
-            AddIfGround(pool, prefab, weight);
-        }
+            if (candidates.Count > 0)
+            {
+                int perType = Mathf.Max(2, 6 / candidates.Count + (roundNumber - 1));
+                float interval = waveSpawnDuration > 0f
+                    ? waveSpawnDuration / Mathf.Max(1, perType * candidates.Count)
+                    : 0.4f;
 
-        private void AddGroundFallbackPrefabs(List<(GameObject prefab, float weight)> pool)
-        {
-            AddIfGround(pool, slimePrefab, 1f);
-            AddIfGround(pool, zombiePrefab, 1f);
-            AddIfGround(pool, koboldPrefab, 1f);
-            AddIfGround(pool, cannibalPrefab, 1f);
-            AddIfGround(pool, orkPrefab, 1f);
-            AddIfGround(pool, trollPrefab, 1f);
-        }
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    wave.spawnItems.Add(new WaveSpawnItem
+                    {
+                        enemyPrefab = candidates[i],
+                        count = perType,
+                        spawnInterval = interval
+                    });
+                }
+            }
 
-        private static void AddIfGround(List<(GameObject prefab, float weight)> pool, GameObject prefab, float weight)
-        {
-            if (prefab == null || weight <= 0f) return;
-            Enemy enemyComp = prefab.GetComponent<Enemy>();
-            if (enemyComp != null && enemyComp.IsFlying) return;
-            pool.Add((prefab, weight));
+            return wave;
         }
 
         [ContextMenu("Start Next Wave")]
@@ -801,9 +588,7 @@ namespace UngrownCastle.Wave
             isWaveRunning = true;
             Debug.Log($"=== Starting {wave.waveName} ({waveSize} enemies in {waveSpawnDuration:0.#}s) ===");
 
-            System.Random roundRng = deterministicSeedPerRound
-                ? new System.Random(unchecked(deterministicSeedBase + CurrentWave * 7919))
-                : null;
+            System.Random roundRng = new System.Random(unchecked(1337 + CurrentWave * 7919));
 
             List<GameObject> spawnQueue = new List<GameObject>(waveSize);
             foreach (var item in wave.spawnItems)
@@ -945,14 +730,12 @@ namespace UngrownCastle.Wave
         {
             float baseX = spawnPoint != null ? spawnPoint.position.x : defaultSpawnX;
 
-            bool isFlying = false;
             Enemy enemyComp = prefab.GetComponent<Enemy>();
-            if (enemyComp != null)
-            {
-                isFlying = enemyComp.IsFlying;
-            }
+            bool isFlying = enemyComp != null && enemyComp.IsFlying;
+            float spawnY = isFlying
+                ? (enemyComp.StatsData != null ? enemyComp.FlyY : flyingY)
+                : groundY;
 
-            float spawnY = isFlying ? flyingY : groundY;
             Vector3 pos = new Vector3(baseX + offsetX, spawnY, 0f);
 
             GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
@@ -962,30 +745,18 @@ namespace UngrownCastle.Wave
                 combatant.ApplyWaveScaling(CurrentWave, enemyStatGrowthPerWave);
 
                 EnemySpawnOption opt = FindRosterOption(prefab);
-                bool hasPerEnemyOverride = opt != null && opt.overrideStats;
-                bool hasGlobalOverride =
-                    !Mathf.Approximately(globalHpMultiplier, 1f) ||
-                    !Mathf.Approximately(globalDamageMultiplier, 1f) ||
-                    !Mathf.Approximately(globalSpeedMultiplier, 1f) ||
-                    !Mathf.Approximately(globalRewardMultiplier, 1f);
-
-                if (hasPerEnemyOverride || hasGlobalOverride)
+                if (opt != null && opt.overrideStats)
                 {
-                    float hpMult = Mathf.Max(0.01f, globalHpMultiplier) * (hasPerEnemyOverride ? Mathf.Max(0.01f, opt.hpMultiplier) : 1f);
-                    float dmgMult = Mathf.Max(0.01f, globalDamageMultiplier) * (hasPerEnemyOverride ? Mathf.Max(0.01f, opt.damageMultiplier) : 1f);
-                    float spdMult = Mathf.Max(0.01f, globalSpeedMultiplier) * (hasPerEnemyOverride ? Mathf.Max(0.01f, opt.speedMultiplier) : 1f);
-                    float rwdMult = Mathf.Max(0.01f, globalRewardMultiplier);
-
                     combatant.ApplyRuntimeStatOverrides(
-                        hpMult,
-                        dmgMult,
-                        spdMult,
-                        rwdMult,
-                        hasPerEnemyOverride ? opt.flatMaxHp : 0f,
-                        hasPerEnemyOverride ? opt.flatAttackDamage : 0f,
-                        hasPerEnemyOverride ? opt.flatMoveSpeed : 0f,
-                        hasPerEnemyOverride ? opt.flatGoldReward : 0,
-                        hasPerEnemyOverride ? opt.flatExpReward : 0
+                        Mathf.Max(0.01f, opt.hpMultiplier),
+                        Mathf.Max(0.01f, opt.damageMultiplier),
+                        Mathf.Max(0.01f, opt.speedMultiplier),
+                        1f,
+                        opt.flatMaxHp,
+                        opt.flatAttackDamage,
+                        opt.flatMoveSpeed,
+                        opt.flatGoldReward,
+                        opt.flatExpReward
                     );
                 }
 

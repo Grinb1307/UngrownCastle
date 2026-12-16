@@ -619,11 +619,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 683c17439f2092043afbfac755ececed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  knifeTransform: {fileID: 4554236788589793759}
+  statsData: {fileID: 11400000, guid: 6ca152e43c8dd584bb9afad75f9e17bc, type: 2}
+  elements: 0
+  damage: 12
+  attackSpeed: 0.83
+  critChance: 0.3
+  critMultiplier: 2
+  maxMana: 100
+  currentMana: 100
+  manaRegen: 10
   attackRange: 8
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
+  knifeTransform: {fileID: 4554236788589793759}
   idleLocalPos: {x: -0.03, y: 0.15, z: -0.025948687}
   idleEulerAngles: {x: 0, y: 0, z: 0}
   readyAttackLocalPos: {x: -0.2377, y: 0.2817, z: -0.025948687}
@@ -634,8 +643,6 @@ MonoBehaviour:
   recoverDelay: 0.1
   attackDamage: 12
   attackInterval: 1.2
-  critChance: 0.3
-  critMultiplier: 2
   cooldownTime: 6
   skillDamageMultiplier: 3
   skillRadius: 2.5

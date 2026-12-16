@@ -33,34 +33,7 @@ public class Slinger : SummonHeroes
 
     protected override void FindTarget()
     {
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            transform.position,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minSqrDistance = Mathf.Infinity;
-        Vector2 selfPos = transform.position;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null)
-                continue;
-
-            Enemy enemyComponent = col.GetComponentInParent<Enemy>();
-            if (enemyComponent == null || enemyComponent.IsDead || !enemyComponent.gameObject.activeInHierarchy)
-                continue;
-
-            float sqrDist = ((Vector2)enemyComponent.transform.position - selfPos).sqrMagnitude;
-            if (sqrDist < minSqrDistance)
-            {
-                minSqrDistance = sqrDist;
-                nearest = enemyComponent.transform;
-            }
-        }
-
-        target = nearest;
+        target = FindNearestOnScreenEnemy(transform.position);
     }
 
     // Đánh thường: ném ngọn giáo theo quỹ đạo vòng cung vật lý
