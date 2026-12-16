@@ -1131,6 +1131,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34176ee57dcc42aa8cf32e4bf55095d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: 622eb9fe7bf8e5a4783b23e11651043a, type: 2}
   enemyName: SexySlime
   maxHp: 450
   moveSpeed: 1.2

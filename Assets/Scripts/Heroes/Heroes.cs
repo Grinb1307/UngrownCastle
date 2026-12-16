@@ -1,25 +1,26 @@
 
 using UnityEngine;
+using UngrownCastle.Enemies;
 
 public abstract class Heroes : MonoBehaviour, IHeroElement
 {
-    [Header("Element")]
-    [SerializeField] protected HeroElement elements = HeroElement.None;
-
-    [Header("Combat Stats")]
-    [SerializeField] protected float damage = 10f;
-    [SerializeField] protected float attackSpeed = 1f;
-    [SerializeField] protected float critChance = 0.2f;
-    [SerializeField] protected float critMultiplier = 2f;
-
-    [Header("Mana")]
-    [SerializeField] protected float maxMana = 100f;
-    [SerializeField] protected float currentMana = 100f;
-    [SerializeField] protected float manaRegen = 10f;
+    [Header("Stats & Skill Data (ScriptableObject)")]
+    [SerializeField] protected HeroStatsSO statsData;
+    [SerializeField] protected HeroSkillSO skillData;
 
     [Header("Target")]
-    [SerializeField] protected float attackRange = 8f;
     [SerializeField] protected LayerMask enemyLayer;
+
+    // Runtime combat/mana values populated from statsData in Awake()
+    protected HeroElement elements = HeroElement.None;
+    protected float damage = 10f;
+    protected float attackSpeed = 1f;
+    protected float critChance = 0.2f;
+    protected float critMultiplier = 2f;
+    protected float maxMana = 100f;
+    protected float currentMana = 100f;
+    protected float manaRegen = 10f;
+    protected float attackRange = 8f;
 
     protected Transform target;
 
@@ -33,24 +34,41 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     public float DamageMultiplier { get; set; } = 1f;
     public float SpeedMultiplier { get; set; } = 1f;
     public bool AutoSkill { get; set; }
-    public virtual float CritChance => critChance;
-    public virtual float CritMultiplier => critMultiplier;
-    public virtual float Range => attackRange;
+    public virtual float CritChance => statsData != null ? statsData.critChance : critChance;
+    public virtual float CritMultiplier => statsData != null ? statsData.critMultiplier : critMultiplier;
+    public virtual float Range => statsData != null ? statsData.attackRange : attackRange;
     public virtual string SkillDetails => HeroMarket.Technique(name);
-    public virtual float BaseAttack => damage;
-    public virtual float BaseSpeed => attackSpeed;
-    public virtual float ManaCost => maxMana;
+    public virtual float BaseAttack => statsData != null ? statsData.damage : damage;
+    public virtual float BaseSpeed => statsData != null ? statsData.attackSpeed : attackSpeed;
+    public virtual float ManaCost => statsData != null ? statsData.maxMana : maxMana;
     public virtual float CurrentMana => currentMana;
-    public virtual float ManaRatio => maxMana > 0f ? Mathf.Clamp01(currentMana / maxMana) : 0f;
-    public virtual float RechargeSeconds => manaRegen > 0f ? maxMana / manaRegen : 0f;
+    public virtual float ManaRatio
+    {
+        get
+        {
+            float m = ManaCost;
+            return m > 0f ? Mathf.Clamp01(currentMana / m) : 0f;
+        }
+    }
+    public virtual float RechargeSeconds
+    {
+        get
+        {
+            float m = ManaCost;
+            float r = statsData != null ? statsData.manaRegen : manaRegen;
+            return r > 0f ? m / r : 0f;
+        }
+    }
     public virtual bool HasActiveSkill => true;
     protected virtual bool ConsumesCastleMana => true;
     public bool UsesCastleMana => ConsumesCastleMana && GetComponentInParent<TownArcherGroup>() == null;
-    public HeroElement Elements => elements;
+    public HeroElement Elements => statsData != null && statsData.elements != HeroElement.None ? statsData.elements : elements;
+    public HeroStatsSO StatsData => statsData;
+    public HeroSkillSO SkillData => skillData;
 
     public bool HasElement(HeroElement element)
     {
-        return elements.HasElement(element);
+        return Elements.HasElement(element);
     }
 
     protected virtual HeroElement DefaultElements => HeroElement.None;
@@ -60,9 +78,28 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         elements = DefaultElements;
     }
 
+    public void ApplyStatsData()
+    {
+        if (statsData == null) return;
+
+        if (statsData.elements != HeroElement.None)
+        {
+            elements = statsData.elements;
+        }
+        damage = statsData.damage;
+        attackSpeed = statsData.attackSpeed;
+        critChance = statsData.critChance;
+        critMultiplier = statsData.critMultiplier;
+        maxMana = statsData.maxMana;
+        manaRegen = statsData.manaRegen;
+        attackRange = statsData.attackRange;
+    }
+
     protected virtual void Awake()
     {
+        ApplyStatsData();
         currentMana = maxMana;
+        attackTimer = 999f;
         if (enemyLayer.value == 0)
         {
             int mask = LayerMask.GetMask("Enemy");
@@ -154,10 +191,16 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         // Tìm Enemy
         FindTarget();
 
-        // Không có Enemy thì không làm gì
+        float effectiveAttackSpeed = GetEffectiveAttackSpeed();
+        float attackCooldown = effectiveAttackSpeed > 0f ? 1f / effectiveAttackSpeed : 0f;
+
+        // Không có Enemy thì giữ sạc sẵn đòn đánh đầu tiên
         if (target == null)
         {
-            attackTimer = 0f;
+            if (attackCooldown > 0f && attackTimer < attackCooldown)
+            {
+                attackTimer += Time.deltaTime;
+            }
             return;
         }
 
@@ -165,13 +208,12 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         UpdateAim();
         if (AutoSkill && IsManaFull() && CanUseSkill() && HasEnoughCastleMana()) TryActivateSkill();
 
-        float effectiveAttackSpeed = GetEffectiveAttackSpeed();
         if (effectiveAttackSpeed <= 0f)
             return;
 
         attackTimer += Time.deltaTime;
 
-        if (attackTimer >= 1f / effectiveAttackSpeed)
+        if (attackTimer >= attackCooldown)
         {
             PerformAttack();
             attackTimer = 0f;
@@ -261,41 +303,72 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         );
     }
 
-    protected virtual void FindTarget()
+    protected static bool IsEnemyVisibleOnScreen(Enemy enemy)
     {
-        targetTimer += Time.deltaTime;
+        if (enemy == null || !enemy.gameObject.activeInHierarchy || enemy.IsDead)
+            return false;
 
-        if (targetTimer < 0.25f)
-            return;
+        Camera cam = Camera.main;
+        if (cam == null) return true;
 
-        targetTimer = 0f;
-
-        Collider2D[] enemies =
-            Physics2D.OverlapCircleAll(
-                transform.position,
-                attackRange,
-                enemyLayer
-            );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D enemy in enemies)
+        Vector3 worldPos = enemy.transform.position;
+        Collider2D col = enemy.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
         {
-            float distance = Vector2.Distance(
-                transform.position,
-                enemy.transform.position
-            );
+            worldPos = col.bounds.center;
+        }
 
-            if (distance < minDistance)
+        Vector3 vp = cam.WorldToViewportPoint(worldPos);
+        return vp.z > 0f && vp.x >= -0.02f && vp.x <= 1.02f && vp.y >= -0.05f && vp.y <= 1.05f;
+    }
+
+    protected Transform FindNearestOnScreenEnemy(Vector2 origin)
+    {
+        Enemy[] enemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+        Transform nearest = null;
+        float minSqrDistance = Mathf.Infinity;
+
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            Enemy enemy = enemies[i];
+            if (!IsEnemyVisibleOnScreen(enemy))
+                continue;
+
+            float sqrDist = ((Vector2)enemy.transform.position - origin).sqrMagnitude;
+            if (sqrDist < minSqrDistance)
             {
-                minDistance = distance;
+                minSqrDistance = sqrDist;
                 nearest = enemy.transform;
             }
         }
 
-        target = nearest;
+        return nearest;
+    }
 
+    protected virtual void FindTarget()
+    {
+        if (target != null)
+        {
+            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
+            if (!IsEnemyVisibleOnScreen(currentEnemy))
+            {
+                target = null;
+            }
+        }
+
+        if (target == null)
+        {
+            target = FindNearestOnScreenEnemy(transform.position);
+            targetTimer = 0f;
+            return;
+        }
+
+        targetTimer += Time.deltaTime;
+        if (targetTimer < 0.15f)
+            return;
+
+        targetTimer = 0f;
+        target = FindNearestOnScreenEnemy(transform.position);
     }
 
     protected float CalculateDamage()

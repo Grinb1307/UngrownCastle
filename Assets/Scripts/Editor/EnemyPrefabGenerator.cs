@@ -31,7 +31,6 @@ namespace UngrownCastle.Editor
                 CreateOrkPrefab();
                 CreateTrollPrefab();
                 CreateHarpyPrefab();
-                CreateTaurenPrefab();
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
@@ -323,39 +322,6 @@ namespace UngrownCastle.Editor
             enemy.InitializeStats("Harpy", hp: 15, speed: 1.25f, damage: 4, range: 0.5f, gold: 3, exp: 3, flying: true);
 
             SavePrefab(root, "Harpy");
-        }
-
-        private static void CreateTaurenPrefab()
-        {
-            GameObject root = new GameObject("Tauren");
-            CreateShadow(root, 0.9f);
-
-            GameObject visual = new GameObject("Visual");
-            visual.transform.SetParent(root.transform, false);
-
-            // Tauren limbs
-            GameObject backLeg = CreatePart(visual, "BackLeg", $"{SpriteBaseDir}/Tauren/TaurenLeg.png", new Vector3(-0.15f, 0.20f, 0), 1, 1.4f);
-            GameObject backArm = CreatePart(visual, "BackArm", $"{SpriteBaseDir}/Tauren/TaurenArm.png", new Vector3(-0.25f, 0.38f, 0), 1, 1.4f, new Vector3(0, 0, 30f));
-            GameObject tail = CreatePart(visual, "Tail", $"{SpriteBaseDir}/Tauren/TaurenTail.png", new Vector3(0.32f, 0.30f, 0), 1, 1.4f);
-
-            GameObject body = CreatePart(visual, "Body", $"{SpriteBaseDir}/Tauren/TaurenBody.png", new Vector3(0, 0.36f, 0), 2, 1.4f);
-            CreatePart(visual, "Drum", $"{SpriteBaseDir}/Tauren/TaurenDrum.png", new Vector3(-0.12f, 0.32f, 0), 3, 1.2f);
-            GameObject head = CreatePart(visual, "Head", $"{SpriteBaseDir}/Tauren/TaurenHead.png", new Vector3(-0.06f, 0.72f, 0), 4, 1.4f);
-
-            GameObject frontLeg = CreatePart(visual, "FrontLeg", $"{SpriteBaseDir}/Tauren/TaurenLeg.png", new Vector3(0.12f, 0.20f, 0), 3, 1.4f);
-            GameObject frontArm = CreatePart(visual, "FrontArm", $"{SpriteBaseDir}/Tauren/TaurenArm.png", new Vector3(0.20f, 0.38f, 0), 4, 1.4f, new Vector3(0, 0, -25f));
-
-            BoxCollider2D col = root.AddComponent<BoxCollider2D>();
-            col.offset = new Vector2(0, 0.52f);
-            col.size = new Vector2(0.85f, 1.05f);
-
-            EnemyWalkAnimation anim = root.AddComponent<EnemyWalkAnimation>();
-            anim.SetupBiped(visual.transform, head.transform, backLeg.transform, frontLeg.transform, backArm.transform, frontArm.transform, frontArm.transform, tail.transform);
-
-            Enemy enemy = root.AddComponent<Enemy>();
-            enemy.InitializeStats("Tauren", hp: 300, speed: 1.3f, damage: 12, range: 0.75f, gold: 100, exp: 50, facesRight: true);
-
-            SavePrefab(root, "Tauren");
         }
 
         private static void SavePrefab(GameObject root, string name)

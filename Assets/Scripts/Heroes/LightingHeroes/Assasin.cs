@@ -88,42 +88,7 @@ public class AssassinKnifeAttack : Heroes
     protected override void FindTarget()
     {
         Vector2 searchCenter = knife != null ? (Vector2)knife.position : (Vector2)transform.position;
-
-        if (target != null)
-        {
-            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
-            if (currentEnemy != null && !currentEnemy.IsDead &&
-                Vector2.Distance(searchCenter, target.position) <= attackRange)
-            {
-                return;
-            }
-            target = null;
-        }
-
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            searchCenter,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead) continue;
-
-            float distance = Vector2.Distance(searchCenter, enemyComp.transform.position);
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemyComp.transform;
-            }
-        }
-
-        target = nearest;
+        target = FindNearestOnScreenEnemy(searchCenter);
     }
 
     protected override void PerformAttack()

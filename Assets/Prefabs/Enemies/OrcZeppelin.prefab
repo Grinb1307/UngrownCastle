@@ -2450,6 +2450,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34176ee57dcc42aa8cf32e4bf55095d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: d91d83c2f0fbf044f847f5eec6ea3e2f, type: 2}
   enemyName: OrcZeppelin
   maxHp: 320
   moveSpeed: 1.5

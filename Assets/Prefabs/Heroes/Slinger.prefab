@@ -129,6 +129,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f66e0003000140018001000000000003, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Slinger
+  statsData: {fileID: 11400000, guid: cd0d895147d7329419ba84676632a972, type: 2}
+  elements: 24
   damage: 15
   attackSpeed: 1
   critChance: 0.2
@@ -142,6 +144,7 @@ MonoBehaviour:
     m_Bits: 64
   summonPrefab: {fileID: 310000000000000001, guid: f66e0005000140018001000000000005, type: 3}
   summonPoint: {fileID: 5147628312013358472}
+  multiSummonSpacing: 0.6
   spearPrefab: {fileID: 300000000000000001, guid: f66e0004000140018001000000000004, type: 3}
   spearSprite: {fileID: 81141373, guid: d208924b6a911a142846fadc82cd2ff7, type: 3}
   firePoint: {fileID: 7561906815222183772}
@@ -152,6 +155,40 @@ MonoBehaviour:
   cloneAttackSpeed: 1
   cloneVerticalSpacing: 0.55
   cloneHorizontalSpread: 0.25
+--- !u!114 &7710000000012000036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6494254161916259213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []
+--- !u!114 &7720000000001000017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6494254161916259213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a4b2c1d8e34f5a9b1c2d3e4f5a6b01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shadowSprite: {fileID: 21300000, guid: 324594b275d64f96b605baa81546fe8e, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.45}
+  widthRatio: 0.78
+  heightToWidthRatio: 0.28
+  verticalOffset: 0.02
+  sortingOrderOffset: -1
 --- !u!1 &8358812543328881174
 GameObject:
   m_ObjectHideFlags: 0
@@ -455,37 +492,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3789723754412918792, guid: cc7f9fa7ed8d8854caa45484f3877242, type: 3}
   m_PrefabInstance: {fileID: 6487094616139336002}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7710000000012000036
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6494254161916259213}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  bobHeight: 0.03
-  bobSpeed: 4.5
-  bodyParts: []
-  anchoredLegs: []
---- !u!114 &7720000000001000017
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6494254161916259213}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9a4b2c1d8e34f5a9b1c2d3e4f5a6b01, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shadowSprite: {fileID: 21300000, guid: 324594b275d64f96b605baa81546fe8e, type: 3}
-  shadowColor: {r: 0, g: 0, b: 0, a: 0.45}
-  widthRatio: 0.78
-  heightToWidthRatio: 0.28
-  verticalOffset: 0.02
-  sortingOrderOffset: -1

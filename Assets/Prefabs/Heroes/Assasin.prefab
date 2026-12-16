@@ -84,6 +84,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a6f421b81fa2f342a73fdc44495f450, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: 647234bb68084de42bb51144c5be47ad, type: 2}
+  elements: 4
+  damage: 15
+  attackSpeed: 0.83
+  critChance: 0.3
+  critMultiplier: 2.2
+  maxMana: 100
+  currentMana: 100
+  manaRegen: 10
+  attackRange: 8
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 64
   idleLocalPos: {x: -2.864, y: 2.235, z: 9.994007}
   idleEulerAngles: {x: 0, y: 0, z: -180}
   readyAttackLocalPos: {x: -2.76, y: 2.522, z: 9.994007}
@@ -92,15 +105,10 @@ MonoBehaviour:
   slashDuration: 0.15
   recoverDelay: 0.1
   throwForwardOffset: {x: 0.35, y: -0.15, z: 0}
-  attackRange: 8
-  enemyLayer:
-    serializedVersion: 2
-    m_Bits: 64
   attackInterval: 1.2
   attackDamage: 15
   knifeProjectilePrefab: {fileID: 5887905166021512037}
   knifeHorizontalSpeed: 8
-  knifeGravityScale: 1
 --- !u!61 &7166418173551601555
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -172,6 +180,40 @@ MonoBehaviour:
   cooldownTime: 6
   skillDamage: 40
   skillRadius: 2.5
+--- !u!114 &7710000000006000018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137103671331659283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bobHeight: 0.03
+  bobSpeed: 4.5
+  bodyParts: []
+  anchoredLegs: []
+--- !u!114 &7720000000001000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137103671331659283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a4b2c1d8e34f5a9b1c2d3e4f5a6b01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shadowSprite: {fileID: 21300000, guid: 324594b275d64f96b605baa81546fe8e, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.45}
+  widthRatio: 0.78
+  heightToWidthRatio: 0.28
+  verticalOffset: 0.02
+  sortingOrderOffset: -1
 --- !u!1 &5887905166021512037
 GameObject:
   m_ObjectHideFlags: 0
@@ -520,37 +562,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &7710000000006000018
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2137103671331659283}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7d1e001f4a84b2c9e10a2b3c4d5e601, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  bobHeight: 0.03
-  bobSpeed: 4.5
-  bodyParts: []
-  anchoredLegs: []
---- !u!114 &7720000000001000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2137103671331659283}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9a4b2c1d8e34f5a9b1c2d3e4f5a6b01, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shadowSprite: {fileID: 21300000, guid: 324594b275d64f96b605baa81546fe8e, type: 3}
-  shadowColor: {r: 0, g: 0, b: 0, a: 0.45}
-  widthRatio: 0.78
-  heightToWidthRatio: 0.28
-  verticalOffset: 0.02
-  sortingOrderOffset: -1

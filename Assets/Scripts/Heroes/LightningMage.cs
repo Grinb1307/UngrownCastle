@@ -5,10 +5,12 @@ using UngrownCastle.Enemies;
 public class LightningMage : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Lightning;
-    public override string SkillDetails => $"<b>Thunderstorm</b>\nCalls down lightning dealing {skillDamage:0.#} crit-capable damage in a {skillRadius:0.#} radius.";
-    public override float BaseAttack => attackDamage;
-    public override float BaseSpeed => attackInterval > 0f ? 1f / attackInterval : base.BaseSpeed;
-    public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;
+    public override string SkillDetails => $"<b>Thunderstorm</b>\nCalls down lightning dealing {SkillDamage:0.#} crit-capable damage in a {SkillRadius:0.#} radius.";
+    public override float RechargeSeconds => CooldownTime > 0f ? CooldownTime : base.RechargeSeconds;
+
+    private float SkillDamage => skillData != null ? skillData.skillDamage : 40f;
+    private float SkillRadius => skillData != null ? skillData.skillRadius : 3f;
+    private float CooldownTime => skillData != null ? skillData.cooldownTime : 6f;
 
     public LightningMage()
     {
@@ -34,13 +36,6 @@ public class LightningMage : Heroes
     public float StickDuration = 0.15f;
     public float recoverDelay = 0.1f;
 
-    [Header("Combat & Skill")]
-    [SerializeField] private float attackInterval = 1.5f;
-    [SerializeField] private float attackDamage = 15f;
-    [SerializeField] private float skillDamage = 40f;
-    [SerializeField] private float skillRadius = 3f;
-    [SerializeField] private float cooldownTime = 6f;
-
     [Header("Ultimate - Thunderstorm")]
     public LightningMageUltimate ultimateSkill;
     public GameObject lightningBoltPrefab;
@@ -65,10 +60,8 @@ public class LightningMage : Heroes
     protected override void Awake()
     {
         elements = HeroElement.Lightning;
-        damage = attackDamage;
-        attackSpeed = attackInterval > 0f ? 1f / attackInterval : 1f;
-        if (cooldownTime > 0f) manaRegen = maxMana / cooldownTime;
         base.Awake();
+        if (CooldownTime > 0f) manaRegen = maxMana / CooldownTime;
 
         if (ultimateSkill == null)
         {
@@ -315,7 +308,7 @@ public class LightningMage : Heroes
             }
 
             targetingCircleObject.SetActive(true);
-            targetingCircleObject.transform.localScale = Vector3.one * (skillRadius * targetingCircleScaleMultiplier);
+            targetingCircleObject.transform.localScale = Vector3.one * (SkillRadius * targetingCircleScaleMultiplier);
             UpdateTargetingPosition();
         }
     }
@@ -359,41 +352,7 @@ public class LightningMage : Heroes
 
     protected override void FindTarget()
     {
-        if (target != null)
-        {
-            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
-            if (currentEnemy != null && !currentEnemy.IsDead &&
-                Vector2.Distance(transform.position, target.position) <= attackRange)
-            {
-                return;
-            }
-            target = null;
-        }
-
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            transform.position,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead) continue;
-
-            float distance = Vector2.Distance(transform.position, enemyComp.transform.position);
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemyComp.transform;
-            }
-        }
-
-        target = nearest;
+        target = FindNearestOnScreenEnemy(transform.position);
     }
 
     protected override void PerformAttack()
@@ -432,7 +391,7 @@ public class LightningMage : Heroes
             LightningBallScript ballScript = clone.GetComponent<LightningBallScript>();
             if (ballScript != null)
             {
-                ballScript.Initialize(target, firePos, CalculateDamageFromBase(attackDamage));
+                ballScript.Initialize(target, firePos, CalculateDamageFromBase(damage));
             }
         }
 
@@ -469,8 +428,8 @@ public class LightningMage : Heroes
 
         if (ultimateSkill != null)
         {
-            ultimateSkill.strikeDamage = skillDamage;
-            ultimateSkill.stormRadius = skillRadius;
+            ultimateSkill.strikeDamage = SkillDamage;
+            ultimateSkill.stormRadius = SkillRadius;
             ultimateSkill.CastThunderstorm(stormCenter, enemyLayer, OnThunderstormFinished, this);
         }
         else

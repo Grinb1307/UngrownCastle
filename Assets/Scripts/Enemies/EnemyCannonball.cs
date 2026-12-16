@@ -15,6 +15,7 @@ namespace UngrownCastle.Enemies
         private float arcHeight;
         private float damage;
         private CastleUpgrades targetCastle;
+        private Collider2D targetCollider;
         private SpriteRenderer spriteRenderer;
         private float duration;
         private float elapsed;
@@ -31,13 +32,15 @@ namespace UngrownCastle.Enemies
             float arc,
             float hitDamage,
             CastleUpgrades castle,
-            Sprite sprite = null)
+            Sprite sprite = null,
+            Collider2D castleCollider = null)
         {
             startPos = startPosition;
             targetPos = targetPosition;
             arcHeight = Mathf.Max(0.15f, arc);
             damage = Mathf.Max(0f, hitDamage);
             targetCastle = castle;
+            targetCollider = castleCollider;
 
             float dist = Vector3.Distance(startPos, targetPos);
             duration = Mathf.Max(0.25f, dist / Mathf.Max(0.5f, speed));
@@ -75,6 +78,12 @@ namespace UngrownCastle.Enemies
             }
 
             transform.position = nextPos;
+
+            if (targetCollider != null && targetCollider.enabled && targetCollider.OverlapPoint(nextPos))
+            {
+                OnImpact();
+                return;
+            }
 
             if (t >= 1f)
             {

@@ -315,17 +315,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d512cf520451fa7488b52057dafba8e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  clawTransform: {fileID: 1605519324713650730}
-  bodyTransform: {fileID: 2890263618586219174}
-  attackInterval: 1.5
-  slashDuration: 0.3
-  slashDistance: 0.3
-  slashAngle: 70
-  attackRange: 8
+  statsData: {fileID: 11400000, guid: 0a448b92fb40f534e885e526dff46ad3, type: 2}
+  skillData: {fileID: 11400000, guid: 2af8c7e0392d5f14385b1c7ded517641, type: 2}
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
-  attackDamage: 12
+  clawTransform: {fileID: 1605519324713650730}
+  bodyTransform: {fileID: 2890263618586219174}
+  slashDuration: 0.3
+  slashDistance: 0.3
+  slashAngle: 70
 --- !u!114 &3942220082365735046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -346,15 +345,15 @@ MonoBehaviour:
   heartDuration: 0.25
   holdDuration: 0.5
   dropOffset: 1
+  skillHitRadius: 8
   attackRange: 8
   enemyLayer:
     serializedVersion: 2
     m_Bits: 0
-  skillDamage: 30
-  skillRadius: 3
   charmTargetCount: 4
   charmDuration: 3
   enemyHeartScaleMultiplier: 0.7
+  skillDamage: 30
 --- !u!1 &4546915728330681153
 GameObject:
   m_ObjectHideFlags: 0

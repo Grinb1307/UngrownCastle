@@ -5,8 +5,6 @@ public class Succubus : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Poison;
     public override string SkillDetails => "<b>Charming Heart</b>\nCharms up to 4 enemies and inflicts poison crit damage.";
-    public override float BaseAttack => attackDamage;
-    public override float BaseSpeed => attackInterval > 0f ? 1f / attackInterval : base.BaseSpeed;
     public override float RechargeSeconds
     {
         get
@@ -30,15 +28,10 @@ public class Succubus : Heroes
     public Transform clawTransform;        // Kéo object 'skill' vào đây
     public Transform bodyTransform;        // Kéo object 'body' vào đây
 
-    [Header("Thông số đánh thường")]
-    public float attackInterval = 1.5f;    // Thời gian hồi giữa mỗi lần cào
+    [Header("Thông số hiệu ứng nét cào")]
     public float slashDuration = 0.18f;    // Thời gian thực hiện 1 nét cào
     public float slashDistance = 0.6f;     // Quãng đường trượt từ trên-trái xuống dưới-phải
     public float slashAngle = 70f;         // Góc nghiêng chéo bên trái 70 độ
-    public float attackHitRadius = 8f;     // Phạm vi tìm Enemy để áp hiệu ứng đòn đánh thường
-
-    [Header("Combat")]
-    [SerializeField] private float attackDamage = 12f;
 
     private Vector3 baseScale;
     private Vector3 startWorldPos;
@@ -52,14 +45,12 @@ public class Succubus : Heroes
     {
         Application.targetFrameRate = 60;
         elements = HeroElement.Poison;
-        damage = attackDamage;
-        attackSpeed = attackInterval > 0f ? 1f / attackInterval : 1f;
+        base.Awake();
         ultimateComponent = GetComponent<SuccubusUltimate>();
         if (ultimateComponent != null && ultimateComponent.ultimateCooldown > 0f)
         {
             manaRegen = maxMana / ultimateComponent.ultimateCooldown;
         }
-        base.Awake();
 
         if (clawTransform == null) clawTransform = transform.Find("skill");
         if (bodyTransform == null) bodyTransform = transform.Find("body");
@@ -151,41 +142,7 @@ public class Succubus : Heroes
 
     protected override void FindTarget()
     {
-        if (target != null)
-        {
-            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
-            if (currentEnemy != null && !currentEnemy.IsDead &&
-                Vector2.Distance(transform.position, GetEnemyCenterPosition(currentEnemy)) <= attackRange)
-            {
-                return;
-            }
-            target = null;
-        }
-
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            transform.position,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead) continue;
-
-            float distance = Vector2.Distance(transform.position, GetEnemyCenterPosition(enemyComp));
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemyComp.transform;
-            }
-        }
-
-        target = nearest;
+        target = FindNearestOnScreenEnemy(transform.position);
     }
 
     protected override void PerformAttack()
@@ -231,7 +188,7 @@ public class Succubus : Heroes
 
         if (enemy != null && !enemy.IsDead)
         {
-            enemy.TakeDamage(CalculateDamageFromBase(attackDamage));
+            enemy.TakeDamage(CalculateDamageFromBase(damage));
             ElementSynergyManager.NotifyEnemyHit(enemy, Elements);
         }
 

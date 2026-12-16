@@ -6,10 +6,16 @@ using UngrownCastle.Enemies;
 public class Alchemist : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Poison;
-    public override string SkillDetails => $"<b>Frog Alchemy</b>\nTransforms up to {frogTargetCount} enemies into frogs for {frogDuration:0.#} s and deals {explosionDamage:0.#} poison damage.";
-    public override float BaseAttack => explosionDamage;
+    public override string SkillDetails => $"<b>Frog Alchemy</b>\nTransforms up to {FrogTargetCount} enemies into frogs for {FrogDuration:0.#} s and deals {ExplosionDamage:0.#} poison damage.";
+    public override float BaseAttack => ExplosionDamage;
     public override float BaseSpeed => 0f;
-    public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;
+    public override float RechargeSeconds => CooldownTime > 0f ? CooldownTime : base.RechargeSeconds;
+
+    private float ExplosionDamage => skillData != null ? skillData.skillDamage : 20f;
+    private float ExplosionHitRadius => skillData != null ? skillData.skillRadius : 4.0f;
+    private float CooldownTime => skillData != null ? skillData.cooldownTime : 6f;
+    private int FrogTargetCount => skillData != null ? skillData.maxTargets : 2;
+    private float FrogDuration => skillData != null && skillData.effectDuration > 0f ? skillData.effectDuration : 15f;
 
     public Alchemist()
     {
@@ -29,20 +35,13 @@ public class Alchemist : Heroes
     [Header("Cài đặt vị trí xuất hiện")]
     public float spawnOffsetX = 2.0f;  // Khoảng cách theo chiều ngang so với Alchemist
     public float spawnOffsetY = -0.5f; // Thấp hơn một chút so với Alchemist
-    public float explosionHitRadius = 4.0f; // Phạm vi áp hiệu ứng độc của vụ nổ
 
-    [Header("Cài đặt hiệu ứng & Hồi chiêu")]
+    [Header("Cài đặt hiệu ứng")]
     public float growDuration = 0.3f;    // Thời gian phình to từ nhỏ lên kích thước chuẩn
     public float holdDuration = 0.5f;    // Thời gian giữ vụ nổ hiển thị
     public float delayBetween = 0.15f;   // Độ trễ giữa 2 vụ nổ
-    public float cooldownTime = 6f;      // Thời gian hồi chiêu (6 giây)
     [SerializeField] private float explosionBottomYOffset = 0f; // Độ lệch Y so với đáy dưới collider Enemy
     [SerializeField] private float explosionRiseHeight = 0.35f; // Quãng đường trồi lên từ đáy dưới collider
-    [SerializeField] private float explosionDamage = 20f;
-
-    [Header("Ultimate Frog Transform")]
-    [SerializeField] private int frogTargetCount = 2;
-    [SerializeField] private float frogDuration = 15f;
 
     private Vector3 firstTargetScale;
     private Vector3 secondTargetScale;
@@ -52,10 +51,10 @@ public class Alchemist : Heroes
     {
         Application.targetFrameRate = 60;
         elements = HeroElement.Poison;
-        damage = explosionDamage;
-        attackSpeed = 0f;
-        if (cooldownTime > 0f) manaRegen = maxMana / cooldownTime;
         base.Awake();
+        damage = ExplosionDamage;
+        attackSpeed = 0f;
+        if (CooldownTime > 0f) manaRegen = maxMana / CooldownTime;
 
         if (firstExplosion == null) firstExplosion = transform.Find("FirstExplosion");
         if (secondExplosion == null) secondExplosion = transform.Find("SecondExplosion");
@@ -161,7 +160,7 @@ public class Alchemist : Heroes
 
     IEnumerator TriggerFrogUltimateSequence()
     {
-        List<Enemy> targets = PickRandomFrogTargets(frogTargetCount);
+        List<Enemy> targets = PickRandomFrogTargets(FrogTargetCount);
         Transform[] explosions = { firstExplosion, secondExplosion };
         Vector3[] explosionScales = { firstTargetScale, secondTargetScale };
 
@@ -180,7 +179,7 @@ public class Alchemist : Heroes
             {
                 effectPos = GetEnemyBottomPosition(chosenEnemy);
                 effectPos.y += explosionBottomYOffset;
-                chosenEnemy.ApplyFrogTransform(frogDuration, frogTemplate);
+                chosenEnemy.ApplyFrogTransform(FrogDuration, frogTemplate);
             }
             else
             {
@@ -207,7 +206,7 @@ public class Alchemist : Heroes
 
     private void ApplyExplosionOnHit(Vector3 position)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(position, explosionHitRadius, enemyLayer);
+        Collider2D[] hits = Physics2D.OverlapCircleAll(position, ExplosionHitRadius, enemyLayer);
         HashSet<Enemy> affected = new HashSet<Enemy>();
 
         foreach (Collider2D col in hits)
@@ -216,7 +215,7 @@ public class Alchemist : Heroes
             if (enemy == null || enemy.IsDead || enemy.IsFlying || !affected.Add(enemy))
                 continue;
 
-            float dmg = CalculateDamageFromBase(explosionDamage);
+            float dmg = CalculateDamageFromBase(ExplosionDamage);
             enemy.TakeDamage(dmg);
             ElementSynergyManager.NotifyEnemyHit(enemy, Elements);
         }
