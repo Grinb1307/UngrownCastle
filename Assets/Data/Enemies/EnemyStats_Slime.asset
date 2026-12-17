@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyStats_Slime
   m_EditorClassIdentifier: 
   enemyName: Slime
-  maxHp: 10
+  maxHp: 50
   moveSpeed: 0.8
   attackDamage: 5
   attackRange: 0.5

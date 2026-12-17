@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyStats_Kobold
   m_EditorClassIdentifier: 
   enemyName: Kobold
-  maxHp: 15
+  maxHp: 50
   moveSpeed: 1.2
   attackDamage: 7
   attackRange: 0.5

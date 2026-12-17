@@ -36,12 +36,34 @@ public class Archer : BaseHeroes
 
     private Coroutine skillCoroutine;
     private Coroutine externalBuffCoroutine;
+    private TownArcherGroup townArcherGroup;
+
+    protected override bool ShouldAutoAttack => townArcherGroup == null;
 
     protected override void Awake()
     {
         base.Awake();
         baseAttackSpeed = attackSpeed;
         baseDamage = damage;
+        townArcherGroup = GetComponentInParent<TownArcherGroup>();
+    }
+
+    private void OnTransformParentChanged()
+    {
+        townArcherGroup = GetComponentInParent<TownArcherGroup>();
+    }
+
+    public void FireCoordinatedShot()
+    {
+        if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
+            return;
+
+        FindTarget();
+        if (target == null)
+            return;
+
+        UpdateAim();
+        PerformAttack();
     }
 
     protected override bool CanUseSkill()

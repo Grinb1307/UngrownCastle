@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyStats_Cannibal
   m_EditorClassIdentifier: 
   enemyName: Cannibal
-  maxHp: 12
+  maxHp: 50
   moveSpeed: 1.5
   attackDamage: 8
   attackRange: 0.5

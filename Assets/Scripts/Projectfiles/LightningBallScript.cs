@@ -121,6 +121,13 @@ public class LightningBallScript : MonoBehaviour
         Vector2 nextPos = Vector2.MoveTowards(currentPos, lastKnownTargetPos, speed * Time.deltaTime);
         transform.position = new Vector3(nextPos.x, nextPos.y, 0f);
 
+        if (ProjectileGroundHelper.HasReachedGround(nextPos, nextPos - currentPos))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
+
         if (Vector2.Distance(nextPos, lastKnownTargetPos) <= 0.15f)
         {
             HitTargetAndDestroy();
@@ -152,6 +159,13 @@ public class LightningBallScript : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!isClone || hasHit || other == null) return;
+
+        if (ProjectileGroundHelper.IsGroundCollider(other))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
 
         if (targetEnemy != null)
         {

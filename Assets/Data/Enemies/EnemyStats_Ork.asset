@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyStats_Ork
   m_EditorClassIdentifier: 
   enemyName: Ork
-  maxHp: 20
+  maxHp: 50
   moveSpeed: 1.4
   attackDamage: 8
   attackRange: 0.5

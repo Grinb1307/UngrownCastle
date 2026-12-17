@@ -64,10 +64,17 @@ public class ArrowProjectile : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!initialized)
+        if (!initialized || hasHit)
             return;
 
         Vector2 velocity = rb.linearVelocity;
+
+        if (ProjectileGroundHelper.HasReachedGround(transform.position, velocity))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
 
         if (velocity.sqrMagnitude < 0.001f)
             return;
@@ -117,6 +124,13 @@ public class ArrowProjectile : MonoBehaviour
 
             Debug.Log($"Arrow gây {damage} damage cho Dummy");
 
+            Destroy(gameObject);
+            return;
+        }
+
+        if (ProjectileGroundHelper.IsGroundCollider(collision))
+        {
+            hasHit = true;
             Destroy(gameObject);
         }
     }

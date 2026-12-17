@@ -61,6 +61,16 @@ public class BazookaProjectile : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (!initialized || hasHit)
+            return;
+
+        if (ProjectileGroundHelper.HasReachedGround(transform.position, rb.linearVelocity))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
+
         if (rb.linearVelocity.sqrMagnitude > 0.01f)
         {
             UpdateRotation(rb.linearVelocity);
@@ -93,7 +103,17 @@ public class BazookaProjectile : MonoBehaviour
 
     private void CheckHit(Collider2D other)
     {
-        if (!initialized || hasHit || target == null)
+        if (!initialized || hasHit)
+            return;
+
+        if (ProjectileGroundHelper.IsGroundCollider(other))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
+
+        if (target == null)
             return;
 
         Transform hit = other.transform;

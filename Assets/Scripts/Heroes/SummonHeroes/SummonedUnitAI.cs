@@ -324,7 +324,10 @@ public abstract class SummonedUnitAI : SummonHealth
         float speedMult = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(ownerElements)
             : 1f;
-        float effectiveAttackSpeed = attackSpeed * speedMult * (Summoner ? Summoner.SpeedMultiplier : 1f);
+        float playerSpeedMult = Player.ActivePlayer != null
+            ? Player.ActivePlayer.AttackSpeedMultiplier
+            : 1f;
+        float effectiveAttackSpeed = attackSpeed * speedMult * playerSpeedMult * (Summoner ? Summoner.SpeedMultiplier : 1f);
         float attackInterval = effectiveAttackSpeed > 0f ? 1f / effectiveAttackSpeed : 1.5f;
         nextAttackTime = Time.time + attackInterval;
 
@@ -385,8 +388,11 @@ public abstract class SummonedUnitAI : SummonHealth
         float summonMult = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetSummonDamageMultiplier()
             : 1f;
+        float playerSummonMult = Player.ActivePlayer != null
+            ? Player.ActivePlayer.SummonDamageMultiplier
+            : 1f;
 
-        float scaledBaseDamage = baseAttackDamage * summonMult * (Summoner ? Summoner.DamageMultiplier : 1f);
+        float scaledBaseDamage = baseAttackDamage * summonMult * playerSummonMult * (Summoner ? Summoner.DamageMultiplier : 1f);
 
         if (useOwnerSynergyCombat && ElementSynergyManager.Instance != null)
         {

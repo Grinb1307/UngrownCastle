@@ -43,6 +43,13 @@ public class Fireball : MonoBehaviour
         transform.position +=
             (Vector3)(direction * speed * Time.deltaTime);
 
+        if (ProjectileGroundHelper.HasReachedGround(transform.position, direction * speed))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
+
         // Xoay Fireball theo hướng bay
         float angle = Mathf.Atan2(
             direction.y,
@@ -60,6 +67,13 @@ public class Fireball : MonoBehaviour
     {
         if (hasHit || target == null)
             return;
+
+        if (ProjectileGroundHelper.IsGroundCollider(other))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
 
         // Kiểm tra có chạm đúng Enemy đang nhắm
         if (other.transform == target ||

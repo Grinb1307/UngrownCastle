@@ -104,6 +104,13 @@ public class SpearProjectile : MonoBehaviour
         if (!initialized || hasHit)
             return;
 
+        if (ProjectileGroundHelper.HasReachedGround(transform.position, rb.linearVelocity))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
+
         UpdateRotation(rb.linearVelocity);
     }
 
@@ -141,6 +148,13 @@ public class SpearProjectile : MonoBehaviour
         {
             hasHit = true;
             dummy.TakeDamage(damage);
+            Destroy(gameObject);
+            return;
+        }
+
+        if (ProjectileGroundHelper.IsGroundCollider(collision))
+        {
+            hasHit = true;
             Destroy(gameObject);
         }
     }

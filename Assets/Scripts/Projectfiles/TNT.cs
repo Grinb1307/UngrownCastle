@@ -8,6 +8,7 @@ public class TNTProjectile : MonoBehaviour
     [Header("Physics")]
     [SerializeField] private float flightTime = 0.8f;
     [SerializeField] private float spinSpeed = 360f;
+    [SerializeField] private float lifeTime = 5f;
 
     [Header("Explosion")]
     [SerializeField] private GameObject explosionPrefab;
@@ -18,6 +19,7 @@ public class TNTProjectile : MonoBehaviour
     private Transform target;
     private HeroElement sourceElements = HeroElement.Fire;
 
+    private bool launched;
     private bool exploded;
 
     public float BaseDamage => damage;
@@ -57,6 +59,20 @@ public class TNTProjectile : MonoBehaviour
 
         rb.linearVelocity = new Vector2(vx, vy);
         rb.angularVelocity = spinSpeed;
+        launched = true;
+        Destroy(gameObject, lifeTime);
+    }
+
+    private void FixedUpdate()
+    {
+        if (!launched || exploded || rb == null)
+            return;
+
+        if (ProjectileGroundHelper.HasReachedGround(transform.position, rb.linearVelocity))
+        {
+            exploded = true;
+            Destroy(gameObject);
+        }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -73,6 +89,13 @@ public class TNTProjectile : MonoBehaviour
     {
         if (exploded || other == null)
             return;
+
+        if (ProjectileGroundHelper.IsGroundCollider(other))
+        {
+            exploded = true;
+            Destroy(gameObject);
+            return;
+        }
 
         Enemy hitEnemy = other.GetComponentInParent<Enemy>();
 

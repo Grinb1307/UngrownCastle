@@ -93,6 +93,9 @@ namespace UngrownCastle.Wave
         private Coroutine activeWaveCoroutine;
         private List<GameObject> activeEnemies = new List<GameObject>();
 
+        public static float ActiveGroundY { get; private set; } = -1.5f;
+
+        public float GroundY => groundY;
         public int CurrentWave { get; private set; } = 1;
         public float Progress
         {
@@ -218,8 +221,19 @@ namespace UngrownCastle.Wave
             });
         }
 
+        private void Awake()
+        {
+            ActiveGroundY = groundY;
+        }
+
+        private void OnEnable()
+        {
+            ActiveGroundY = groundY;
+        }
+
         private void Start()
         {
+            ActiveGroundY = groundY;
             ApplyWaveConfig();
             PopulateDefaultRosterIfEmpty();
             SyncLibraryToRoster();

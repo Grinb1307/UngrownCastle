@@ -29,7 +29,7 @@ namespace UngrownCastle.Enemies
 
         // Runtime stats populated from statsData in Awake()
         private string enemyName = "Monster";
-        private float maxHp = 10f;
+        private float maxHp = 50f;
         private float moveSpeed = 1f;
         private float attackDamage = 5f;
         private float attackRange = 0.6f;

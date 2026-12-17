@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyStats_Zombie
   m_EditorClassIdentifier: 
   enemyName: Zombie
-  maxHp: 12
+  maxHp: 50
   moveSpeed: 1
   attackDamage: 6
   attackRange: 0.5

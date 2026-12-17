@@ -13,6 +13,9 @@ public class BombArrowProjectile : MonoBehaviour
     [Header("Physics")]
     [SerializeField] private float gravityScale = 1.5f;
     [SerializeField] private float rotationOffset = -90f;
+    [SerializeField] private float lifeTime = 5f;
+
+    private bool launched;
 
     [Header("Explosion")]
     [SerializeField] private GameObject explosionPrefab;
@@ -52,13 +55,22 @@ public class BombArrowProjectile : MonoBehaviour
             flightTime * flightTime) / flightTime;
 
         rb.linearVelocity = velocity;
+        launched = true;
+        Destroy(gameObject, lifeTime);
     }
 
     private void Update()
     {
-        if (hasExploded) return;
+        if (hasExploded || !launched) return;
 
         Vector2 velocity = rb.linearVelocity;
+
+        if (ProjectileGroundHelper.HasReachedGround(transform.position, velocity))
+        {
+            hasExploded = true;
+            Destroy(gameObject);
+            return;
+        }
 
         if (velocity.sqrMagnitude > 0.01f)
         {
@@ -117,7 +129,14 @@ public class BombArrowProjectile : MonoBehaviour
         }
 
         if (!isTarget)
+        {
+            if (ProjectileGroundHelper.IsGroundCollider(other))
+            {
+                hasExploded = true;
+                Destroy(gameObject);
+            }
             return;
+        }
 
         Explode(other);
     }

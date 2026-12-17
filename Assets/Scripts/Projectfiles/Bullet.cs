@@ -54,6 +54,18 @@ public class Bullet : MonoBehaviour
         Destroy(gameObject, lifeTime);
     }
 
+    private void FixedUpdate()
+    {
+        if (hasHit || rb == null)
+            return;
+
+        if (ProjectileGroundHelper.HasReachedGround(transform.position, rb.linearVelocity))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+        }
+    }
+
     // Va chạm với Enemy khi Collider bật Is Trigger
     private void OnTriggerEnter2D(Collider2D other)
     {
@@ -68,7 +80,17 @@ public class Bullet : MonoBehaviour
 
     private void HitTarget(Collider2D other)
     {
-        if (hasHit || target == null)
+        if (hasHit)
+            return;
+
+        if (ProjectileGroundHelper.IsGroundCollider(other))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
+
+        if (target == null)
             return;
 
         Transform hitTransform = other.transform;

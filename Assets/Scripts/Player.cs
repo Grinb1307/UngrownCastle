@@ -46,8 +46,12 @@ public class PlayerSaveData
     public int wonWaves;
     public int playerLevel = 1;
     public int experience;
+<<<<<<< Updated upstream
     public int[] skillLevels = new int[9];
     public int skillPoints;
+=======
+    public int[] playerSkillLevels = new int[Player.PlayerSkillCount];
+>>>>>>> Stashed changes
 
     public List<InventoryEntry> inventory =
         new List<InventoryEntry>();
@@ -115,9 +119,11 @@ public partial class Player : MonoBehaviour
 
     private void Awake()
     {
+        ActivePlayer = this;
         if (session != null)
         {
             data = session;
+            EnsurePlayerSkillsInitialized();
             IsReady = true;
             return;
         }
@@ -150,6 +156,7 @@ public partial class Player : MonoBehaviour
             data.heroes.Add(new HeroPlacement { id = "Archer", slot = 1 });
         data.playerLevel = Math.Max(1, data.playerLevel);
         data.experience = Math.Max(0, data.experience);
+        EnsurePlayerSkillsInitialized();
         session = data;
         IsReady = true;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -157,7 +164,17 @@ public partial class Player : MonoBehaviour
 #endif
     }
 
+<<<<<<< Updated upstream
     private void OnDestroy() => GameLanguage.Changed -= RefreshUI;
+=======
+    private void OnDestroy()
+    {
+        if (ActivePlayer == this)
+        {
+            ActivePlayer = null;
+        }
+    }
+>>>>>>> Stashed changes
 
     private void Start()
     {

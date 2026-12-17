@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyStats_Troll
   m_EditorClassIdentifier: 
   enemyName: Troll
-  maxHp: 20
+  maxHp: 50
   moveSpeed: 1.5
   attackDamage: 9
   attackRange: 0.5

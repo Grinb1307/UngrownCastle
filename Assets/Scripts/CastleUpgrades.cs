@@ -46,9 +46,13 @@ public class CastleUpgrades : MonoBehaviour
     private float missingMana;
 
     public Player Owner => player;
-    public float MaxHealth => player != null ? DefenseProgression.CastleHealth(player.CastlePurchases) : 100f;
+    public float MaxHealth => player != null
+        ? DefenseProgression.CastleHealth(player.CastlePurchases) * player.CastleHealthMultiplier
+        : 100f;
     public float Health => Mathf.Max(0f, MaxHealth - missingHealth);
-    public float MaxMana => player != null ? DefenseProgression.CastleMaxMana(player.WonWaves) : DefenseProgression.StartingCastleMana;
+    public float MaxMana => player != null
+        ? DefenseProgression.CastleMaxMana(player.WonWaves) * player.CastleManaMultiplier
+        : DefenseProgression.StartingCastleMana;
     public float Mana => Mathf.Max(0f, MaxMana - missingMana);
     public CastleGarrison Garrison => garrison;
 
@@ -93,7 +97,8 @@ public class CastleUpgrades : MonoBehaviour
     {
         if (missingMana > 0f && manaRegenPerSecond > 0f)
         {
-            missingMana = Mathf.Max(0f, missingMana - manaRegenPerSecond * Time.deltaTime);
+            float manaMult = player != null ? player.CastleManaMultiplier : 1f;
+            missingMana = Mathf.Max(0f, missingMana - manaRegenPerSecond * manaMult * Time.deltaTime);
             RefreshMana();
         }
     }
@@ -122,6 +127,7 @@ public class CastleUpgrades : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (amount <= 0f || player == null || !player.IsReady) return;
+<<<<<<< Updated upstream
         amount *= 1f - Defender.GetTotalDamageReduction();
         amount = player.ApplySkillBonus(PlayerSkill.CastleDamageTaken, amount);
         float absorbed = Mathf.Min(itemShield, amount);
@@ -135,6 +141,12 @@ public class CastleUpgrades : MonoBehaviour
         }
         else if (Health <= MaxHealth * .35f && player.TriggerProtection("repair-kit"))
             missingHealth = Mathf.Max(0, missingHealth - MaxHealth * .3f);
+=======
+        float totalReduction = Mathf.Clamp(Defender.GetTotalDamageReduction() + player.CastleDamageReduction, 0f, 0.85f);
+        float mitigatedDamage = amount * (1f - totalReduction);
+        if (mitigatedDamage <= 0f) return;
+        missingHealth = Mathf.Min(MaxHealth, missingHealth + mitigatedDamage);
+>>>>>>> Stashed changes
         RefreshHealth();
     }
 

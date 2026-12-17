@@ -155,6 +155,13 @@ public class KnifeProjectile : MonoBehaviour
 
         transform.position = new Vector3(nextPos.x, nextPos.y, 0f);
 
+        if (ProjectileGroundHelper.HasReachedGround(nextPos, delta))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
+
         if (t >= 1f)
         {
             HitTargetAndDestroy();
@@ -196,6 +203,13 @@ public class KnifeProjectile : MonoBehaviour
     {
         if (!initialized || hasHit || collision == null)
             return;
+
+        if (ProjectileGroundHelper.IsGroundCollider(collision))
+        {
+            hasHit = true;
+            Destroy(gameObject);
+            return;
+        }
 
         // Nếu đang khóa 1 mục tiêu cụ thể, chỉ kích nổ khi chạm đúng mục tiêu đó (tránh bị chắn bởi Enemy khác trước mặt Enemy bay)
         if (targetTransform != null)

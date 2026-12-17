@@ -10,7 +10,7 @@ namespace UngrownCastle.Enemies
     {
         [Header("Enemy Info")]
         public string enemyName = "Monster";
-        [Min(1f)] public float maxHp = 10f;
+        [Min(1f)] public float maxHp = 50f;
         [Min(0f)] public float moveSpeed = 1f;
         [Min(0f)] public float attackDamage = 5f;
         [Min(0f)] public float attackRange = 0.6f;
