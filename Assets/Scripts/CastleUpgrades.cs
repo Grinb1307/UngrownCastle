@@ -22,6 +22,11 @@ public class CastleUpgrades : MonoBehaviour
     [SerializeField] private TMP_Text archerCost;
     [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private Image healthBar;
+    [SerializeField] private TMP_Text manaLabel;
+    [SerializeField] private Image manaBar;
+    [SerializeField] private float manaRegenPerSecond = 10f;
+
+    public static CastleUpgrades ActiveCastle { get; private set; }
 
     [Header("Lobby artwork")]
     [SerializeField] internal Sprite closeIcon;
@@ -38,14 +43,23 @@ public class CastleUpgrades : MonoBehaviour
     private bool deployed;
     private float missingHealth;
     private float itemShield;
+    private float missingMana;
 
     public Player Owner => player;
     public float MaxHealth => player != null ? DefenseProgression.CastleHealth(player.CastlePurchases) : 100f;
     public float Health => Mathf.Max(0f, MaxHealth - missingHealth);
+    public float MaxMana => player != null ? DefenseProgression.CastleMaxMana(player.WonWaves) : DefenseProgression.StartingCastleMana;
+    public float Mana => Mathf.Max(0f, MaxMana - missingMana);
     public CastleGarrison Garrison => garrison;
+
+    private void Awake()
+    {
+        ActiveCastle = this;
+    }
 
     private void Start()
     {
+        ActiveCastle = this;
         if (castleButton != null) castleButton.interactable = false;
         if (archerButton != null) archerButton.interactable = false;
         if (player == null || !player.IsReady || garrisonPrefab == null) return;
@@ -75,8 +89,18 @@ public class CastleUpgrades : MonoBehaviour
     }
 #endif
 
+    private void Update()
+    {
+        if (missingMana > 0f && manaRegenPerSecond > 0f)
+        {
+            missingMana = Mathf.Max(0f, missingMana - manaRegenPerSecond * Time.deltaTime);
+            RefreshMana();
+        }
+    }
+
     private void OnDestroy()
     {
+        if (ActiveCastle == this) ActiveCastle = null;
         GameLanguage.Changed -= RefreshCaptions;
         if (player != null) player.EconomyChanged -= Refresh;
         if (castleButton != null) castleButton.onClick.RemoveListener(BuyCastleUpgrade);
@@ -98,6 +122,7 @@ public class CastleUpgrades : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (amount <= 0f || player == null || !player.IsReady) return;
+        amount *= 1f - Defender.GetTotalDamageReduction();
         amount = player.ApplySkillBonus(PlayerSkill.CastleDamageTaken, amount);
         float absorbed = Mathf.Min(itemShield, amount);
         itemShield -= absorbed;
@@ -127,6 +152,39 @@ public class CastleUpgrades : MonoBehaviour
         RefreshHealth();
     }
 #endif
+    public void Heal(float amount)
+    {
+        if (amount <= 0f || player == null || !player.IsReady) return;
+        missingHealth = Mathf.Max(0f, missingHealth - amount);
+        RefreshHealth();
+    }
+
+    public bool HasEnoughMana(float amount)
+    {
+        return amount <= 0f || Mana >= amount;
+    }
+
+    public bool TrySpendMana(float amount)
+    {
+        if (amount <= 0f) return true;
+        if (Mana < amount) return false;
+        missingMana = Mathf.Min(MaxMana, missingMana + amount);
+        RefreshMana();
+        return true;
+    }
+
+    public void GainMana(float amount)
+    {
+        if (amount <= 0f) return;
+        missingMana = Mathf.Max(0f, missingMana - amount);
+        RefreshMana();
+    }
+
+    public void RestoreMana()
+    {
+        missingMana = 0f;
+        RefreshMana();
+    }
 
     private void BindStatusBars()
     {
@@ -137,12 +195,25 @@ public class CastleUpgrades : MonoBehaviour
             if (child.name != "Status_bar") continue;
             healthBar = child.Find("Blackbar_HP/HP_bar").GetComponent<Image>();
             healthLabel = child.Find("Blackbar_HP/HP_value").GetComponent<TMP_Text>();
+            Transform mpBarTransform = child.Find("Blackbar_MP/MP_bar");
+            if (mpBarTransform != null) manaBar = mpBarTransform.GetComponent<Image>();
+            Transform mpValueTransform = child.Find("Blackbar_MP/MP_value");
+            if (mpValueTransform != null)
+            {
+                manaLabel = mpValueTransform.GetComponent<TMP_Text>();
+                if (manaLabel != null)
+                {
+                    manaLabel.textWrappingMode = TextWrappingModes.NoWrap;
+                    manaLabel.overflowMode = TextOverflowModes.Overflow;
+                }
+            }
             levelLabel = child.Find("Blackbar_Level/Level_value").GetComponent<TMP_Text>();
             experienceBar = child.Find("Blackbar_Level/Level_bar").GetComponent<Image>();
             experienceBar.transform.parent.GetComponent<Image>().color = Color.black;
             break;
         }
         SetHorizontalFill(healthBar);
+        SetHorizontalFill(manaBar);
         SetHorizontalFill(experienceBar);
     }
 
@@ -160,6 +231,14 @@ public class CastleUpgrades : MonoBehaviour
             healthLabel.text = Mathf.CeilToInt(Health).ToString();
         if (healthBar != null)
             healthBar.fillAmount = MaxHealth > 0f ? Health / MaxHealth : 0f;
+    }
+
+    private void RefreshMana()
+    {
+        if (manaLabel != null)
+            manaLabel.text = Mathf.FloorToInt(Mana).ToString();
+        if (manaBar != null)
+            manaBar.fillAmount = MaxMana > 0f ? Mathf.Clamp01(Mana / MaxMana) : 0f;
     }
 
     private void Refresh()
@@ -182,6 +261,7 @@ public class CastleUpgrades : MonoBehaviour
 
         RefreshCaptions();
         RefreshHealth();
+        RefreshMana();
     }
 
     private void RefreshCaptions()

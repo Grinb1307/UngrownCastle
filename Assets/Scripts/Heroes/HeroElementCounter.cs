@@ -13,9 +13,9 @@ public class HeroElementCounter : MonoBehaviour
 
     [Header("HUD Display")]
     [SerializeField] private bool showHudOverlay = true;
-    [SerializeField] private bool hideZeroElements = false;
-    [SerializeField] private Vector2 hudMargin = new Vector2(14f, 14f);
-    [SerializeField] private float panelWidth = 285f;
+    [SerializeField] private bool hideZeroElements = true;
+    [SerializeField] private Vector2 hudMargin = new Vector2(14f, 118f);
+    [SerializeField] private float cardWidth = 158f;
 
     [Header("Live Element Counts (Read Only)")]
     [SerializeField] private int totalHeroCount;
@@ -31,23 +31,28 @@ public class HeroElementCounter : MonoBehaviour
 
     private readonly Dictionary<HeroElement, int> elementCounts = new Dictionary<HeroElement, int>();
     private readonly HashSet<GameObject> seenHeroObjects = new HashSet<GameObject>();
+    private readonly List<int> sortedRowIndices = new List<int>(5);
 
     private float refreshTimer;
-    private bool isCollapsed;
 
     // Cached GUI resources
     private Font uiFont;
-    private Texture2D panelBgTex;
-    private Texture2D headerBgTex;
-    private Texture2D rowActiveBgTex;
-    private Texture2D rowIdleBgTex;
+    private Texture2D cardInactiveTex;
+    private Texture2D cardPartialTex;
+    private Texture2D cardTier3Tex;
+    private Texture2D cardTier5Tex;
+    private Texture2D tooltipBgTex;
+    private Texture2D hexInactiveTex;
+    private Texture2D hexPartialTex;
+    private Texture2D hexTier3Tex;
+    private Texture2D hexTier5Tex;
     private Texture2D whiteTex;
-    private GUIStyle headerStyle;
-    private GUIStyle labelStyle;
-    private GUIStyle countStyle;
-    private GUIStyle tierStyle;
-    private GUIStyle synergyDescStyle;
-    private GUIStyle collapseBtnStyle;
+    private Texture2D[] elementIcons;
+
+    private GUIStyle nameStyle;
+    private GUIStyle milestoneStyle;
+    private GUIStyle tooltipTitleStyle;
+    private GUIStyle tooltipLineStyle;
     private bool stylesInitialized;
 
     public int TotalHeroCount => totalHeroCount;
@@ -58,23 +63,71 @@ public class HeroElementCounter : MonoBehaviour
     private struct ElementDisplayInfo
     {
         public HeroElement Element;
-        public Color Color;
+        public string DisplayName;
+        public string IconResourcePath;
+        public Color AccentColor;
+        public string Tier3Summary;
+        public string Tier5Summary;
 
-        public ElementDisplayInfo(HeroElement element, Color color)
+        public ElementDisplayInfo(
+            HeroElement element,
+            string displayName,
+            string iconResourcePath,
+            Color accentColor,
+            string tier3Summary,
+            string tier5Summary)
         {
             Element = element;
-            Color = color;
+            DisplayName = displayName;
+            IconResourcePath = iconResourcePath;
+            AccentColor = accentColor;
+            Tier3Summary = tier3Summary;
+            Tier5Summary = tier5Summary;
         }
     }
 
     private static readonly ElementDisplayInfo[] DisplayRows =
     {
-        new ElementDisplayInfo(HeroElement.Fire,      new Color(1.00f, 0.42f, 0.21f, 1f)),
-        new ElementDisplayInfo(HeroElement.Ice,       new Color(0.30f, 0.82f, 0.88f, 1f)),
-        new ElementDisplayInfo(HeroElement.Lightning, new Color(1.00f, 0.84f, 0.31f, 1f)),
-        new ElementDisplayInfo(HeroElement.Poison,    new Color(0.40f, 0.78f, 0.42f, 1f)),
-        new ElementDisplayInfo(HeroElement.Summon,    new Color(0.76f, 0.46f, 0.86f, 1f)),
-        new ElementDisplayInfo(HeroElement.None,      new Color(0.70f, 0.75f, 0.78f, 1f))
+        new ElementDisplayInfo(
+            HeroElement.Fire,
+            "Hỏa",
+            "textures/icons/FireElement",
+            new Color(1.00f, 0.45f, 0.22f, 1f),
+            "(3) +25% DMG, +25% Crit, +50% Crit DMG",
+            "(5) Thiêu đốt 10% MaxHP mỗi 0.5s (2.5s)"
+        ),
+        new ElementDisplayInfo(
+            HeroElement.Ice,
+            "Băng",
+            "textures/icons/ColdElement",
+            new Color(0.35f, 0.85f, 0.96f, 1f),
+            "(3) +30% Thời gian & +30% DMG Skill",
+            "(5) Enemy -50% Tốc chạy, -25% DMG"
+        ),
+        new ElementDisplayInfo(
+            HeroElement.Lightning,
+            "Điện",
+            "textures/icons/LightningElement",
+            new Color(1.00f, 0.85f, 0.30f, 1f),
+            "(3) Tướng Điện +50% Tốc đánh, -15% Hồi chiêu",
+            "(5) Điện +100% AS, -30% CD | Khác +50% AS"
+        ),
+        new ElementDisplayInfo(
+            HeroElement.Poison,
+            "Độc",
+            "textures/icons/PoisonElement",
+            new Color(0.42f, 0.84f, 0.42f, 1f),
+            "(3) Tối đa 30 stack, 0.2% MaxHP / 2s",
+            "(5) Tối đa 50 stack, 0.5% MaxHP / 4s"
+        ),
+        new ElementDisplayInfo(
+            HeroElement.Summon,
+            "Triệu hồi",
+            "textures/icons/SummonElement",
+            new Color(0.78f, 0.48f, 0.92f, 1f),
+            "(3) Vật triệu hồi +20% DMG & +20% Thời gian",
+            "(5) x2 Số lượng vật triệu hồi"
+        )
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -119,10 +172,15 @@ public class HeroElementCounter : MonoBehaviour
             Instance = null;
         }
 
-        DestroyTexture(ref panelBgTex);
-        DestroyTexture(ref headerBgTex);
-        DestroyTexture(ref rowActiveBgTex);
-        DestroyTexture(ref rowIdleBgTex);
+        DestroyTexture(ref cardInactiveTex);
+        DestroyTexture(ref cardPartialTex);
+        DestroyTexture(ref cardTier3Tex);
+        DestroyTexture(ref cardTier5Tex);
+        DestroyTexture(ref tooltipBgTex);
+        DestroyTexture(ref hexInactiveTex);
+        DestroyTexture(ref hexPartialTex);
+        DestroyTexture(ref hexTier3Tex);
+        DestroyTexture(ref hexTier5Tex);
         DestroyTexture(ref whiteTex);
 
         if (uiFont != null)
@@ -280,222 +338,438 @@ public class HeroElementCounter : MonoBehaviour
         return string.Join(" + ", parts);
     }
 
+    private bool ShouldHideForOverlay()
+    {
+        if (Round1Settings.Instance != null && Round1Settings.Instance.IsOpen)
+            return true;
+
+        GameManager gm = GameManager._i;
+        if (gm != null && (gm.isPause || gm.isInventoryActive || gm.isCalendarActive || gm.isPlayerSkillsActive))
+            return true;
+
+        if (CastleLobby.Instance != null && CastleLobby.Instance.IsModalOpen)
+            return true;
+
+        return false;
+    }
+
     private void EnsureStyles()
     {
-        if (stylesInitialized && panelBgTex != null)
+        if (stylesInitialized && hexInactiveTex != null)
             return;
 
-        uiFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Tahoma" }, 13);
+        uiFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Tahoma" }, 14);
         if (uiFont != null)
         {
             uiFont.hideFlags = HideFlags.HideAndDontSave;
         }
 
-        panelBgTex = MakeSolidTexture(new Color(0.08f, 0.10f, 0.14f, 0.88f));
-        headerBgTex = MakeSolidTexture(new Color(0.14f, 0.17f, 0.24f, 0.96f));
-        rowActiveBgTex = MakeSolidTexture(new Color(0.17f, 0.21f, 0.29f, 0.90f));
-        rowIdleBgTex = MakeSolidTexture(new Color(0.10f, 0.12f, 0.16f, 0.55f));
+        cardInactiveTex = MakeCardTexture(
+            new Color(0.06f, 0.08f, 0.12f, 0.62f),
+            new Color(0.24f, 0.29f, 0.36f, 0.55f)
+        );
+        cardPartialTex = MakeCardTexture(
+            new Color(0.09f, 0.12f, 0.18f, 0.86f),
+            new Color(0.42f, 0.50f, 0.62f, 0.85f)
+        );
+        cardTier3Tex = MakeCardTexture(
+            new Color(0.14f, 0.12f, 0.10f, 0.90f),
+            new Color(0.80f, 0.56f, 0.32f, 0.95f)
+        );
+        cardTier5Tex = MakeCardTexture(
+            new Color(0.18f, 0.15f, 0.07f, 0.93f),
+            new Color(0.96f, 0.80f, 0.30f, 1.00f)
+        );
+        tooltipBgTex = MakeCardTexture(
+            new Color(0.06f, 0.08f, 0.13f, 0.95f),
+            new Color(0.76f, 0.64f, 0.34f, 0.92f)
+        );
+
+        hexInactiveTex = MakeHexBadgeTexture(
+            new Color(0.10f, 0.13f, 0.18f, 0.88f),
+            new Color(0.28f, 0.34f, 0.42f, 0.85f)
+        );
+        hexPartialTex = MakeHexBadgeTexture(
+            new Color(0.14f, 0.19f, 0.27f, 0.96f),
+            new Color(0.54f, 0.63f, 0.75f, 0.95f)
+        );
+        hexTier3Tex = MakeHexBadgeTexture(
+            new Color(0.45f, 0.27f, 0.14f, 0.98f),
+            new Color(0.88f, 0.63f, 0.36f, 1.00f)
+        );
+        hexTier5Tex = MakeHexBadgeTexture(
+            new Color(0.68f, 0.50f, 0.12f, 1.00f),
+            new Color(1.00f, 0.87f, 0.40f, 1.00f)
+        );
+
         whiteTex = MakeSolidTexture(Color.white);
 
-        headerStyle = new GUIStyle(GUI.skin.label)
+        elementIcons = new Texture2D[DisplayRows.Length];
+        for (int i = 0; i < DisplayRows.Length; i++)
         {
-            font = uiFont,
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleLeft,
-            padding = new RectOffset(10, 8, 4, 4)
-        };
-        headerStyle.normal.textColor = new Color(0.95f, 0.97f, 1f, 1f);
+            elementIcons[i] = Resources.Load<Texture2D>(DisplayRows[i].IconResourcePath);
+        }
 
-        labelStyle = new GUIStyle(GUI.skin.label)
-        {
-            font = uiFont,
-            fontSize = 13,
-            alignment = TextAnchor.MiddleLeft
-        };
-
-        countStyle = new GUIStyle(GUI.skin.label)
+        nameStyle = new GUIStyle(GUI.skin.label)
         {
             font = uiFont,
             fontSize = 14,
             fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleRight
+            alignment = TextAnchor.LowerLeft,
+            clipping = TextClipping.Overflow,
+            padding = new RectOffset(0, 0, 0, 0)
         };
 
-        tierStyle = new GUIStyle(GUI.skin.label)
-        {
-            font = uiFont,
-            fontSize = 11,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleRight
-        };
-
-        synergyDescStyle = new GUIStyle(GUI.skin.label)
-        {
-            font = uiFont,
-            fontSize = 11,
-            wordWrap = true,
-            alignment = TextAnchor.UpperLeft
-        };
-        synergyDescStyle.normal.textColor = new Color(1f, 0.88f, 0.58f, 1f);
-
-        collapseBtnStyle = new GUIStyle(GUI.skin.button)
+        milestoneStyle = new GUIStyle(GUI.skin.label)
         {
             font = uiFont,
             fontSize = 12,
             fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter,
+            alignment = TextAnchor.UpperLeft,
+            clipping = TextClipping.Overflow,
             padding = new RectOffset(0, 0, 0, 0)
         };
-        collapseBtnStyle.normal.textColor = Color.white;
+
+        tooltipTitleStyle = new GUIStyle(GUI.skin.label)
+        {
+            font = uiFont,
+            fontSize = 14,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleLeft
+        };
+
+        tooltipLineStyle = new GUIStyle(GUI.skin.label)
+        {
+            font = uiFont,
+            fontSize = 12,
+            wordWrap = true,
+            alignment = TextAnchor.UpperLeft
+        };
 
         stylesInitialized = true;
     }
 
     private void OnGUI()
     {
-        if (!showHudOverlay || CastleLobby.GuideVisible)
+        if (!showHudOverlay || CastleLobby.GuideVisible || ShouldHideForOverlay())
             return;
 
         EnsureStyles();
 
-        const float headerHeight = 30f;
-        const float rowHeight = 26f;
-        const float rowSpacing = 4f;
-        const float padding = 8f;
+        float uiScale = Mathf.Clamp(Screen.height / 720f, 0.82f, 1.45f);
+        nameStyle.fontSize = Mathf.RoundToInt(14f * uiScale);
+        milestoneStyle.fontSize = Mathf.RoundToInt(12f * uiScale);
+        tooltipTitleStyle.fontSize = Mathf.RoundToInt(14f * uiScale);
+        tooltipLineStyle.fontSize = Mathf.RoundToInt(12f * uiScale);
 
-        List<string> activeSynergyDescs = null;
-        if (!isCollapsed && ElementSynergyManager.Instance != null)
-        {
-            activeSynergyDescs = ElementSynergyManager.Instance.GetActiveSynergyDescriptions();
-        }
-
-        int visibleRows = 0;
-        if (!isCollapsed)
-        {
-            for (int i = 0; i < DisplayRows.Length; i++)
-            {
-                int count = GetCount(DisplayRows[i].Element);
-                if (!hideZeroElements || count > 0)
-                {
-                    visibleRows++;
-                }
-            }
-        }
-
-        float synergySectionHeight = 0f;
-        if (!isCollapsed && activeSynergyDescs != null && activeSynergyDescs.Count > 0)
-        {
-            synergySectionHeight = 10f; // top divider spacing
-            float contentWidth = panelWidth - padding * 2f - 8f;
-            for (int i = 0; i < activeSynergyDescs.Count; i++)
-            {
-                float h = synergyDescStyle.CalcHeight(new GUIContent("• " + activeSynergyDescs[i]), contentWidth);
-                synergySectionHeight += Mathf.Max(16f, h) + 2f;
-            }
-        }
-
-        float bodyHeight = isCollapsed
-            ? 0f
-            : padding * 2f + visibleRows * rowHeight + Mathf.Max(0, visibleRows - 1) * rowSpacing + synergySectionHeight;
-
-        float totalHeight = headerHeight + bodyHeight;
-        Rect panelRect = new Rect(hudMargin.x, hudMargin.y, panelWidth, totalHeight);
-
-        // Panel background
-        GUI.DrawTexture(panelRect, panelBgTex);
-
-        // Header bar
-        Rect headerRect = new Rect(panelRect.x, panelRect.y, panelRect.width, headerHeight);
-        GUI.DrawTexture(headerRect, headerBgTex);
-
-        Rect titleRect = new Rect(headerRect.x, headerRect.y, headerRect.width - 34f, headerRect.height);
-        GUI.Label(titleRect, $"{GameLanguage.Pick("HỆ TRÊN SÂN", "ELEMENTS")} ({totalHeroCount})", headerStyle);
-
-        Rect toggleRect = new Rect(headerRect.xMax - 28f, headerRect.y + 4f, 22f, 22f);
-        if (GUI.Button(toggleRect, isCollapsed ? "+" : "-", collapseBtnStyle))
-        {
-            isCollapsed = !isCollapsed;
-        }
-
-        if (isCollapsed)
-            return;
-
-        float currentY = headerRect.yMax + padding;
-
+        sortedRowIndices.Clear();
         for (int i = 0; i < DisplayRows.Length; i++)
         {
-            ElementDisplayInfo info = DisplayRows[i];
-            int count = GetCount(info.Element);
-
-            if (hideZeroElements && count == 0)
-                continue;
-
-            int activeTier = ElementSynergyManager.Instance != null
-                ? ElementSynergyManager.Instance.GetActiveTier(info.Element)
-                : 0;
-
-            bool isActive = count > 0;
-            Rect rowRect = new Rect(panelRect.x + padding, currentY, panelRect.width - padding * 2f, rowHeight);
-            GUI.DrawTexture(rowRect, isActive ? rowActiveBgTex : rowIdleBgTex);
-
-            // Colored vertical accent bar on the left
-            Color prevColor = GUI.color;
-            GUI.color = isActive
-                ? info.Color
-                : new Color(info.Color.r, info.Color.g, info.Color.b, 0.30f);
-            GUI.DrawTexture(new Rect(rowRect.x, rowRect.y, 4f, rowRect.height), whiteTex);
-            GUI.color = prevColor;
-
-            // Element label
-            labelStyle.normal.textColor = isActive
-                ? new Color(0.96f, 0.97f, 0.99f, 1f)
-                : new Color(0.55f, 0.60f, 0.66f, 1f);
-            Rect nameRect = new Rect(rowRect.x + 12f, rowRect.y, rowRect.width - 95f, rowRect.height);
-            GUI.Label(nameRect, GameLanguage.Element(info.Element), labelStyle);
-
-            // Active tier badge (e.g. [Mốc 3] / [Mốc 5])
-            if (activeTier > 0)
+            int count = GetCount(DisplayRows[i].Element);
+            if (!hideZeroElements || count > 0)
             {
-                tierStyle.normal.textColor = info.Color;
-                Rect tierRect = new Rect(rowRect.xMax - 92f, rowRect.y, 54f, rowRect.height);
-                GUI.Label(tierRect, $"[{GameLanguage.Pick("Mốc", "Tier")} {activeTier}]", tierStyle);
+                sortedRowIndices.Add(i);
+            }
+        }
+
+        if (sortedRowIndices.Count == 0)
+            return;
+
+        // Sort TFT-style: active tier desc -> count desc -> canonical element order
+        sortedRowIndices.Sort((a, b) =>
+        {
+            int countA = GetCount(DisplayRows[a].Element);
+            int countB = GetCount(DisplayRows[b].Element);
+            int tierA = GetDisplayTier(DisplayRows[a].Element, countA);
+            int tierB = GetDisplayTier(DisplayRows[b].Element, countB);
+
+            int tierCmp = tierB.CompareTo(tierA);
+            if (tierCmp != 0) return tierCmp;
+
+            int countCmp = countB.CompareTo(countA);
+            if (countCmp != 0) return countCmp;
+
+            return a.CompareTo(b);
+        });
+
+        float leftX = hudMargin.x * uiScale;
+        float topY = Mathf.Max(hudMargin.y * uiScale, Screen.height * 0.18f);
+        float rowWidth = cardWidth * uiScale;
+        float rowHeight = 46f * uiScale;
+        float rowSpacing = 6f * uiScale;
+        float hexSize = 38f * uiScale;
+        float iconSize = 23f * uiScale;
+
+        int hoveredRowIndex = -1;
+        Rect hoveredRect = default;
+        Vector2 mousePos = Event.current != null ? Event.current.mousePosition : new Vector2(-999f, -999f);
+
+        float currentY = topY;
+        for (int s = 0; s < sortedRowIndices.Count; s++)
+        {
+            int idx = sortedRowIndices[s];
+            ElementDisplayInfo info = DisplayRows[idx];
+            int count = GetCount(info.Element);
+            int tier = GetDisplayTier(info.Element, count);
+
+            // Exact milestone format: x/3 when < 3, x/5 when >= 3
+            string milestoneText = count < 3 ? $"{count}/3" : $"{count}/5";
+
+            Rect rowRect = new Rect(leftX, currentY, rowWidth, rowHeight);
+
+            Texture2D cardTex = tier >= 5
+                ? cardTier5Tex
+                : tier >= 3
+                    ? cardTier3Tex
+                    : count > 0
+                        ? cardPartialTex
+                        : cardInactiveTex;
+
+            // Draw card body offset slightly right of hex center (TFT trait ribbon look)
+            Rect bodyRect = new Rect(rowRect.x + hexSize * 0.42f, rowRect.y + 3f * uiScale,
+                rowRect.width - hexSize * 0.42f, rowRect.height - 6f * uiScale);
+            GUI.DrawTexture(bodyRect, cardTex, ScaleMode.StretchToFill);
+
+            // Subtle colored accent bar on right edge for active synergies
+            if (tier >= 3)
+            {
+                Color prevAccent = GUI.color;
+                GUI.color = tier >= 5
+                    ? new Color(1.00f, 0.85f, 0.34f, 0.95f)
+                    : info.AccentColor;
+                GUI.DrawTexture(new Rect(bodyRect.xMax - 3f * uiScale, bodyRect.y + 3f * uiScale,
+                    2.5f * uiScale, bodyRect.height - 6f * uiScale), whiteTex);
+                GUI.color = prevAccent;
             }
 
-            // Count value
-            countStyle.normal.textColor = isActive
-                ? info.Color
-                : new Color(0.45f, 0.50f, 0.56f, 1f);
-            Rect countRect = new Rect(rowRect.xMax - 36f, rowRect.y, 28f, rowRect.height);
-            GUI.Label(countRect, count.ToString(), countStyle);
+            // Left hexagonal logo slot
+            Rect hexRect = new Rect(rowRect.x, rowRect.y + (rowHeight - hexSize) * 0.5f, hexSize, hexSize);
+            Texture2D hexTex = tier >= 5
+                ? hexTier5Tex
+                : tier >= 3
+                    ? hexTier3Tex
+                    : count > 0
+                        ? hexPartialTex
+                        : hexInactiveTex;
+            GUI.DrawTexture(hexRect, hexTex, ScaleMode.StretchToFill);
+
+            // Element logo inside hex slot
+            Rect iconRect = new Rect(
+                hexRect.x + (hexRect.width - iconSize) * 0.5f,
+                hexRect.y + (hexRect.height - iconSize) * 0.5f,
+                iconSize,
+                iconSize
+            );
+            Color prevColor = GUI.color;
+            Texture2D iconTex = elementIcons != null && idx < elementIcons.Length ? elementIcons[idx] : null;
+            if (iconTex != null)
+            {
+                GUI.color = count > 0
+                    ? Color.white
+                    : new Color(0.55f, 0.60f, 0.68f, 0.50f);
+                GUI.DrawTexture(iconRect, iconTex, ScaleMode.ScaleToFit);
+            }
+            else
+            {
+                GUI.color = count > 0
+                    ? info.AccentColor
+                    : new Color(info.AccentColor.r, info.AccentColor.g, info.AccentColor.b, 0.35f);
+                GUI.DrawTexture(iconRect, whiteTex);
+            }
+            GUI.color = prevColor;
+
+            // Right of logo: Element name (top) and active milestone x/3 or x/5 (bottom)
+            float textX = hexRect.xMax + 8f * uiScale;
+            float textW = Mathf.Max(40f, bodyRect.xMax - textX - 8f * uiScale);
+            float halfH = bodyRect.height * 0.5f;
+
+            nameStyle.normal.textColor = tier >= 5
+                ? new Color(1.00f, 0.91f, 0.55f, 1f)
+                : tier >= 3
+                    ? new Color(0.98f, 0.96f, 0.90f, 1f)
+                    : count > 0
+                        ? new Color(0.90f, 0.93f, 0.97f, 0.96f)
+                        : new Color(0.54f, 0.60f, 0.68f, 0.78f);
+
+            Rect nameRect = new Rect(textX, bodyRect.y + 2f * uiScale, textW, halfH - 1f * uiScale);
+            GUI.Label(nameRect, GameLanguage.Element(info.Element), nameStyle);
+
+            milestoneStyle.normal.textColor = tier >= 5
+                ? new Color(1.00f, 0.84f, 0.28f, 1f)
+                : tier >= 3
+                    ? new Color(0.95f, 0.74f, 0.44f, 1f)
+                    : count > 0
+                        ? new Color(0.68f, 0.76f, 0.85f, 0.95f)
+                        : new Color(0.45f, 0.50f, 0.58f, 0.70f);
+
+            Rect milestoneRect = new Rect(textX, bodyRect.y + halfH + 1f * uiScale, textW, halfH - 2f * uiScale);
+            GUI.Label(milestoneRect, milestoneText, milestoneStyle);
+
+            if (rowRect.Contains(mousePos))
+            {
+                hoveredRowIndex = idx;
+                hoveredRect = rowRect;
+            }
 
             currentY += rowHeight + rowSpacing;
         }
 
-        if (activeSynergyDescs != null && activeSynergyDescs.Count > 0)
+        if (hoveredRowIndex >= 0)
         {
-            currentY += 4f;
-            Color prevColor = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, 0.16f);
-            GUI.DrawTexture(new Rect(panelRect.x + padding, currentY, panelRect.width - padding * 2f, 1f), whiteTex);
-            GUI.color = prevColor;
-            currentY += 5f;
-
-            float contentWidth = panelRect.width - padding * 2f - 8f;
-            for (int i = 0; i < activeSynergyDescs.Count; i++)
-            {
-                string line = "• " + activeSynergyDescs[i];
-                float h = Mathf.Max(16f, synergyDescStyle.CalcHeight(new GUIContent(line), contentWidth));
-                GUI.Label(new Rect(panelRect.x + padding + 4f, currentY, contentWidth, h), line, synergyDescStyle);
-                currentY += h + 2f;
-            }
+            DrawTraitTooltip(hoveredRowIndex, hoveredRect, uiScale);
         }
+    }
+
+    private void DrawTraitTooltip(int idx, Rect anchorRect, float uiScale)
+    {
+        ElementDisplayInfo info = DisplayRows[idx];
+        int count = GetCount(info.Element);
+        string milestoneText = count < 3 ? $"{count}/3" : $"{count}/5";
+
+        float pad = 10f * uiScale;
+        float tipWidth = 248f * uiScale;
+        float contentWidth = tipWidth - pad * 2f;
+
+        float hTitle = 22f * uiScale;
+        float hTier3 = Mathf.Max(18f * uiScale, tooltipLineStyle.CalcHeight(new GUIContent(info.Tier3Summary), contentWidth));
+        float hTier5 = Mathf.Max(18f * uiScale, tooltipLineStyle.CalcHeight(new GUIContent(info.Tier5Summary), contentWidth));
+        float tipHeight = pad * 2f + hTitle + 6f * uiScale + hTier3 + 4f * uiScale + hTier5;
+
+        float tipX = anchorRect.xMax + 8f * uiScale;
+        float tipY = Mathf.Clamp(anchorRect.y, 10f, Mathf.Max(10f, Screen.height - tipHeight - 10f));
+        Rect tipRect = new Rect(tipX, tipY, tipWidth, tipHeight);
+
+        GUI.DrawTexture(tipRect, tooltipBgTex, ScaleMode.StretchToFill);
+
+        float y = tipRect.y + pad;
+        tooltipTitleStyle.normal.textColor = info.AccentColor;
+        GUI.Label(new Rect(tipRect.x + pad, y, contentWidth, hTitle), $"{GameLanguage.Element(info.Element)}  ({milestoneText})", tooltipTitleStyle);
+        y += hTitle + 6f * uiScale;
+
+        tooltipLineStyle.normal.textColor = count >= 3
+            ? new Color(1.00f, 0.92f, 0.62f, 1f)
+            : new Color(0.62f, 0.67f, 0.74f, 0.85f);
+        GUI.Label(new Rect(tipRect.x + pad, y, contentWidth, hTier3), info.Tier3Summary, tooltipLineStyle);
+        y += hTier3 + 4f * uiScale;
+
+        tooltipLineStyle.normal.textColor = count >= 5
+            ? new Color(1.00f, 0.86f, 0.34f, 1f)
+            : new Color(0.62f, 0.67f, 0.74f, 0.85f);
+        GUI.Label(new Rect(tipRect.x + pad, y, contentWidth, hTier5), info.Tier5Summary, tooltipLineStyle);
+    }
+
+    private static int GetDisplayTier(HeroElement element, int count)
+    {
+        if (ElementSynergyManager.Instance != null)
+        {
+            int activeTier = ElementSynergyManager.Instance.GetActiveTier(element);
+            if (activeTier > 0) return activeTier;
+        }
+
+        if (count >= 5) return 5;
+        if (count >= 3) return 3;
+        return 0;
     }
 
     private static Texture2D MakeSolidTexture(Color color)
     {
         Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         tex.SetPixel(0, 0, color);
+        tex.Apply();
+        tex.hideFlags = HideFlags.HideAndDontSave;
+        return tex;
+    }
+
+    private static Texture2D MakeCardTexture(Color fill, Color border)
+    {
+        const int w = 64;
+        const int h = 32;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                bool isBorder = x == 0 || x == w - 1 || y == 0 || y == h - 1;
+                if (isBorder)
+                {
+                    tex.SetPixel(x, y, border);
+                }
+                else
+                {
+                    float grad = 0.92f + 0.14f * (y / (float)h);
+                    tex.SetPixel(x, y, new Color(
+                        Mathf.Clamp01(fill.r * grad),
+                        Mathf.Clamp01(fill.g * grad),
+                        Mathf.Clamp01(fill.b * grad),
+                        fill.a
+                    ));
+                }
+            }
+        }
+
+        tex.Apply();
+        tex.hideFlags = HideFlags.HideAndDontSave;
+        return tex;
+    }
+
+    private static Texture2D MakeHexBadgeTexture(Color fill, Color border)
+    {
+        const int size = 64;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+
+        float half = (size - 1) * 0.5f;
+        float outerRadius = 0.92f;
+        float innerRadius = 0.77f;
+        const float sqrt3Half = 0.8660254f;
+
+        for (int y = 0; y < size; y++)
+        {
+            float ny = (y - half) / half;
+            for (int x = 0; x < size; x++)
+            {
+                float nx = (x - half) / half;
+                // Pointy-top hexagon signed distance approximation
+                float ax = Mathf.Abs(nx);
+                float ay = Mathf.Abs(ny);
+                float hexDist = Mathf.Max(ax, ax * 0.5f + ay * sqrt3Half);
+
+                if (hexDist > outerRadius + 0.04f)
+                {
+                    tex.SetPixel(x, y, Color.clear);
+                }
+                else if (hexDist > innerRadius)
+                {
+                    float alpha = 1f - Mathf.SmoothStep(outerRadius - 0.03f, outerRadius + 0.04f, hexDist);
+                    float bevel = 0.88f + 0.22f * ((ny + 1f) * 0.5f);
+                    tex.SetPixel(x, y, new Color(
+                        Mathf.Clamp01(border.r * bevel),
+                        Mathf.Clamp01(border.g * bevel),
+                        Mathf.Clamp01(border.b * bevel),
+                        border.a * alpha
+                    ));
+                }
+                else
+                {
+                    float grad = 0.82f + 0.28f * ((ny + 1f) * 0.5f);
+                    tex.SetPixel(x, y, new Color(
+                        Mathf.Clamp01(fill.r * grad),
+                        Mathf.Clamp01(fill.g * grad),
+                        Mathf.Clamp01(fill.b * grad),
+                        fill.a
+                    ));
+                }
+            }
+        }
+
         tex.Apply();
         tex.hideFlags = HideFlags.HideAndDontSave;
         return tex;

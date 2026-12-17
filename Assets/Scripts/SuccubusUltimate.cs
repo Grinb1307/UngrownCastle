@@ -26,6 +26,7 @@ public class SuccubusUltimate : MonoBehaviour
     [SerializeField] private int charmTargetCount = 4;
     [SerializeField] private float charmDuration = 3f;
     [SerializeField] private float enemyHeartScaleMultiplier = 0.7f;
+    [SerializeField] private float skillDamage = 20f;
 
     protected Transform target;
     private float targetTimer;
@@ -96,8 +97,20 @@ public class SuccubusUltimate : MonoBehaviour
         }
     }
 
+    public bool CanCastFromOwner() => !isExecuting;
+
+    public void TriggerFromOwner(Heroes owner)
+    {
+        if (isExecuting) return;
+        isExecuting = true;
+        StopAllCoroutines();
+        ApplyUltimateOnHit(owner);
+        StartCoroutine(RunUltimateAnimation());
+    }
+
     void Update()
     {
+        if (GetComponent<Heroes>() != null) return;
         FindTarget();
 
         if (isReadyToUse && !isExecuting && Input.GetMouseButtonDown(0) && Camera.main != null)
@@ -113,6 +126,7 @@ public class SuccubusUltimate : MonoBehaviour
 
     void OnMouseDown()
     {
+        if (GetComponent<Heroes>() != null) return;
         if (!isReadyToUse || isExecuting) return;
 
         TriggerUltimateSequence();
@@ -200,15 +214,15 @@ public class SuccubusUltimate : MonoBehaviour
         isReadyToUse = false;
         isExecuting = true;
         StopAllCoroutines();
-        ApplyUltimateOnHit();
+        ApplyUltimateOnHit(null);
         StartCoroutine(RunUltimateAnimation());
     }
 
-    private void ApplyUltimateOnHit()
+    private void ApplyUltimateOnHit(Heroes owner)
     {
-        HeroElement elem = ownerElement != null ? ownerElement.Elements : HeroElement.Poison;
+        HeroElement elem = owner != null ? owner.Elements : (ownerElement != null ? ownerElement.Elements : HeroElement.Poison);
         Vector2 origin = ultimateTransform != null ? (Vector2)ultimateTransform.position : (Vector2)transform.position;
-        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, skillHitRadius);
+        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, skillHitRadius, enemyLayer);
         HashSet<Enemy> affected = new HashSet<Enemy>();
 
         foreach (Collider2D col in hits)
@@ -217,6 +231,11 @@ public class SuccubusUltimate : MonoBehaviour
             if (enemy == null || enemy.IsDead || !affected.Add(enemy))
                 continue;
 
+            if (skillDamage > 0f)
+            {
+                float dmg = owner != null ? owner.CalculateDamageWithCrit(skillDamage) : skillDamage;
+                enemy.TakeDamage(dmg);
+            }
             ElementSynergyManager.NotifyEnemyHit(enemy, elem);
         }
     }

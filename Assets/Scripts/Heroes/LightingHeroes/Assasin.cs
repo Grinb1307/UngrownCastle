@@ -2,15 +2,33 @@ using System.Collections;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
+public class AssassinKnifeAttack : Heroes
 {
-    [Header("Element")]
-    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+    protected override HeroElement DefaultElements => HeroElement.Lightning;
+    public override string SkillDetails => "<b>Lightning Slash</b>\nStrikes enemies with a lightning bolt dealing area crit damage.";
+    public override float BaseAttack => Player.AttackDamage(attackDamage, false, false);
+    public override float BaseSpeed => attackInterval > 0f ? Player.CombatBonus(PlayerSkill.AttackSpeed, 1f / attackInterval) : base.BaseSpeed;
+    public override float RechargeSeconds
+    {
+        get
+        {
+            AssassinLightningSkill skill = GetComponent<AssassinLightningSkill>();
+            return skill != null && skill.CooldownTime > 0f ? skill.CooldownTime : base.RechargeSeconds;
+        }
+    }
 
-    public HeroElement Elements => elements;
-    public bool HasElement(HeroElement element) => elements.HasElement(element);
+    public AssassinKnifeAttack()
+    {
+        elements = HeroElement.Lightning;
+        damage = 15f;
+        attackSpeed = 0.83f;
+        critChance = 0.30f;
+        critMultiplier = 2.2f;
+        attackRange = 8f;
+    }
 
     private Transform knife;
+    private AssassinLightningSkill lightningSkill;
 
     [Header("Thông số từ Inspector của Knife")]
     public Vector3 idleLocalPos = new Vector3(-2.864f, 2.235f, 9.994007f);
@@ -25,9 +43,7 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
     public float recoverDelay = 0.1f;   // Thời gian dừng nhẹ sau khi ném trước khi thu tay
     [SerializeField] private Vector3 throwForwardOffset = new Vector3(0.35f, -0.15f, 0f);
 
-    [Header("Target & Combat")]
-    [SerializeField] protected float attackRange = 8f;
-    [SerializeField] protected LayerMask enemyLayer;
+    [Header("Combat")]
     [SerializeField] private float attackInterval = 1.2f;
     [SerializeField] private float attackDamage = 15f;
 
@@ -35,45 +51,19 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
     [SerializeField] private GameObject knifeProjectilePrefab;
     [SerializeField] private float knifeHorizontalSpeed = 8f;
 
-    protected Transform target;
-    private float targetTimer;
-    private float attackTimer = 0f;
     private bool isAttacking = false;
 
-    void Awake()
+    protected override void Awake()
     {
-        if (enemyLayer.value == 0)
+        elements = HeroElement.Lightning;
+        damage = attackDamage;
+        attackSpeed = attackInterval > 0f ? 1f / attackInterval : 1f;
+        lightningSkill = GetComponent<AssassinLightningSkill>();
+        if (lightningSkill != null && lightningSkill.CooldownTime > 0f)
         {
-            int mask = LayerMask.GetMask("Enemy");
-            enemyLayer = mask != 0 ? (LayerMask)mask : (LayerMask)(~0);
+            manaRegen = maxMana / lightningSkill.CooldownTime;
         }
-
-        EnsureBoxCollider2D();
-    }
-
-    private void EnsureBoxCollider2D()
-    {
-        if (GetComponent<Collider2D>() != null) return;
-        BoxCollider2D col = gameObject.AddComponent<BoxCollider2D>();
-        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(false);
-        if (renderers != null && renderers.Length > 0)
-        {
-            Bounds bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
-            }
-            col.offset = transform.InverseTransformPoint(bounds.center);
-            Vector3 lossy = transform.lossyScale;
-            col.size = new Vector2(
-                Mathf.Abs(lossy.x) > 0.0001f ? bounds.size.x / Mathf.Abs(lossy.x) : bounds.size.x,
-                Mathf.Abs(lossy.y) > 0.0001f ? bounds.size.y / Mathf.Abs(lossy.y) : bounds.size.y
-            );
-        }
-        else
-        {
-            col.size = new Vector2(1.5f, 1.5f);
-        }
+        base.Awake();
     }
 
     void Start()
@@ -82,9 +72,9 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
         knife = transform.Find("Knife");
         if (knife != null)
         {
-            // Đặt đúng thông số ban đầu
             knife.localPosition = idleLocalPos;
-            knife.GetComponent<SpriteRenderer>().flipX = false;
+            SpriteRenderer sr = knife.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.flipX = false;
             knife.localRotation = Quaternion.Euler(idleEulerAngles);
         }
 
@@ -95,66 +85,31 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
         }
     }
 
-    void Update()
-    {
-        FindTarget();
-
-        if (target != null && !isAttacking && knife != null)
-        {
-            attackTimer += Player.CombatBonus(PlayerSkill.AttackSpeed, Time.deltaTime);
-            if (attackTimer >= attackInterval)
-            {
-                attackTimer = 0f;
-                StartCoroutine(AttackRoutine());
-            }
-        }
-    }
-
-    protected void FindTarget()
+    protected override void FindTarget()
     {
         Vector2 searchCenter = knife != null ? (Vector2)knife.position : (Vector2)transform.position;
+        target = FindNearestOnScreenEnemy(searchCenter);
+    }
 
-        // Giữ nguyên mục tiêu hiện tại cho đến khi Enemy chết hoặc ra khỏi tầm đánh
-        if (target != null)
+    protected override void PerformAttack()
+    {
+        if (target == null || isAttacking || knife == null) return;
+        StartCoroutine(AttackRoutine());
+    }
+
+    protected override bool CanUseSkill()
+    {
+        if (lightningSkill == null) lightningSkill = GetComponent<AssassinLightningSkill>();
+        return lightningSkill != null && lightningSkill.CanCastFromOwner();
+    }
+
+    public override void UseSkill()
+    {
+        if (lightningSkill == null) lightningSkill = GetComponent<AssassinLightningSkill>();
+        if (lightningSkill != null)
         {
-            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
-            if (currentEnemy != null && !currentEnemy.IsDead &&
-                Vector2.Distance(searchCenter, target.position) <= attackRange)
-            {
-                return;
-            }
-            target = null;
-            targetTimer = 0.25f; // Tìm ngay Enemy gần nhất tiếp theo
+            lightningSkill.CastFromOwner(this, target);
         }
-
-        targetTimer += Time.deltaTime;
-        if (targetTimer < 0.25f) return;
-        targetTimer = 0f;
-
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            searchCenter,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead) continue;
-
-            float distance = Vector2.Distance(searchCenter, enemyComp.transform.position);
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemyComp.transform;
-            }
-        }
-
-        target = nearest;
     }
 
     IEnumerator AttackRoutine()
@@ -165,11 +120,11 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
         Quaternion startSlashRot = Quaternion.Euler(readyAttackEulerAngles);
         Quaternion endSlashRot = Quaternion.Euler(readyAttackEulerAngles.x, readyAttackEulerAngles.y, slashEndZ);
         Vector3 throwEndLocalPos = readyAttackLocalPos + throwForwardOffset;
-        knife.GetComponent<SpriteRenderer>().flipX = false;
+        SpriteRenderer knifeSr = knife != null ? knife.GetComponent<SpriteRenderer>() : null;
+        if (knifeSr != null) knifeSr.flipX = false;
 
         if (knife != null)
         {
-            // 1. Đưa dao lên vị trí chuẩn bị ném mượt mà bằng Position + Rotation
             float windupTime = Mathf.Max(slashDuration * 0.4f, 0.02f);
             float elapsed = 0f;
             while (elapsed < windupTime)
@@ -183,7 +138,6 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
             knife.localPosition = readyAttackLocalPos;
             knife.localRotation = startSlashRot;
 
-            // 2. Vung tay đẩy vị trí dao về phía trước để ném
             float throwTime = Mathf.Max(slashDuration * 0.6f, 0.02f);
             elapsed = 0f;
 
@@ -199,22 +153,19 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
             knife.localRotation = endSlashRot;
         }
 
-        // Ném 1 knife theo quỹ đạo Parabol tới vị trí Enemy mục tiêu
         if (target != null)
         {
             Enemy enemy = target.GetComponentInParent<Enemy>();
             if (enemy != null && !enemy.IsDead)
             {
-                ThrowKnife(enemy.transform, Player.RollHeroAttack(attackDamage));
+                ThrowKnife(enemy.transform, CalculateDamageFromBase(attackDamage));
             }
         }
 
-        // Chờ một nhịp ngắn ở cuối động tác ném
         yield return new WaitForSeconds(recoverDelay);
 
         if (knife != null)
         {
-            // 3. Thu dao về lại vị trí nghỉ ban đầu
             float returnTime = Mathf.Max(slashDuration * 0.5f, 0.02f);
             float elapsed = 0f;
             Vector3 currentLocalPos = knife.localPosition;

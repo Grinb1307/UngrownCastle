@@ -617,6 +617,9 @@ MonoBehaviour:
   leftWingTransform: {fileID: 6281354567628105166}
   rightWingTransform: {fileID: 4620102203388295863}
   tailTransform: {fileID: 0}
+  crownTransform: {fileID: 0}
+  accentLeftTransform: {fileID: 0}
+  accentRightTransform: {fileID: 0}
   walkFrequency: 9
   bobHeight: 0.05
   swayAngle: 5
@@ -641,6 +644,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34176ee57dcc42aa8cf32e4bf55095d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: 64daeae8ba8d0b545aaf13d921ec466b, type: 2}
   enemyName: Harpy
   maxHp: 15
   moveSpeed: 1.25
@@ -652,8 +656,20 @@ MonoBehaviour:
   isFlying: 1
   castleStopX: -3.77
   targetCastle: {fileID: 0}
+  spriteFacesRight: 0
   walkAnimation: {fileID: 0}
   renderersToFlash: []
+  sortingGroup: {fileID: 0}
+  isRangedAttacker: 0
+  rangedStopDistance: 4.5
+  projectileSpeed: 7.5
+  projectileArcHeight: 0.85
+  muzzleFlashDuration: 0.14
+  muzzleFlashSprite: {fileID: 0}
+  cannonballSprite: {fileID: 0}
+  muzzleLocalOffsets:
+  - {x: -0.42, y: 0.23}
+  - {x: 0.06, y: 0.21}
   isTrainingDummy: 0
 --- !u!1 &8705658127682530002
 GameObject:

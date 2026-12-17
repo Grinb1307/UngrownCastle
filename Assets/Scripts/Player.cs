@@ -43,6 +43,7 @@ public class PlayerSaveData
     public int clearedWaves;
     public int pendingWave; // Zero after victory, otherwise retry this wave.
     public List<WaveRecord> recentWaves = new List<WaveRecord>();
+    public int wonWaves;
     public int playerLevel = 1;
     public int experience;
     public int[] skillLevels = new int[9];

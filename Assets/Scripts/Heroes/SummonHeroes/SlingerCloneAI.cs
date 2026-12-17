@@ -28,6 +28,8 @@ public class SlingerCloneAI : SummonHealth
 
     private Enemy targetEnemy;
     private HeroElement ownerElements = HeroElement.Summon | HeroElement.Poison;
+    private float ownerCritChance = 0.2f;
+    private float ownerCritMultiplier = 2f;
     private float attackTimer;
     private float retargetTimer;
     private float remainingDuration;
@@ -41,13 +43,17 @@ public class SlingerCloneAI : SummonHealth
         GameObject projectilePrefab,
         Sprite projectileSprite,
         float lifeDuration,
-        HeroElement sourceElements = HeroElement.Summon | HeroElement.Poison)
+        HeroElement sourceElements = HeroElement.Summon | HeroElement.Poison,
+        float critChance = 0.2f,
+        float critMultiplier = 2f)
     {
         damage = Mathf.Max(0f, cloneDamage);
         attackSpeed = Mathf.Max(0.1f, cloneAttackSpeed);
         attackRange = Mathf.Max(0.5f, cloneAttackRange);
         enemyLayer = targetEnemyLayer;
         ownerElements = sourceElements;
+        ownerCritChance = Mathf.Clamp01(critChance);
+        ownerCritMultiplier = Mathf.Max(1f, critMultiplier);
 
         if (projectilePrefab != null)
         {
@@ -247,10 +253,16 @@ public class SlingerCloneAI : SummonHealth
                 ? ElementSynergyManager.Instance.GetSummonDamageMultiplier()
                 : 1f;
 
+            float baseDmg = damage * summonDmgMult;
+            float finalDmg = ElementSynergyManager.Instance != null
+                ? ElementSynergyManager.Instance.CalculateDamageWithSynergy(
+                    baseDmg, ownerCritChance, ownerCritMultiplier, ownerElements)
+                : (Random.value < ownerCritChance ? baseDmg * ownerCritMultiplier : baseDmg);
+
             spear.SetSprite(spearSprite);
             spear.Initialize(
                 targetEnemy.transform.position,
-                damage * summonDmgMult,
+                finalDmg,
                 0f,
                 ownerElements
             );

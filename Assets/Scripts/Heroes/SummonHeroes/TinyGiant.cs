@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class TinyGiant : SummonHeroes
 {
+    public override string SkillDetails => $"<b>Colossal Summon</b>\nSummons a Giant dealing {giantDamageMultiplier:0.#}× damage for {giantDuration:0.#} s.";
+
     [Header("Tiny Giant Skill")]
     [SerializeField] private float giantDamageMultiplier = 6f;
     [SerializeField] private float giantDuration = 15f;
@@ -31,7 +33,7 @@ public class TinyGiant : SummonHeroes
         if (spawnedUnits.Count == 0)
             return;
 
-        float giantDamage = damage * giantDamageMultiplier;
+        float giantDamage = damage * giantDamageMultiplier * DamageMultiplier * ActiveTempDamageMultiplier;
         float effectiveDuration = GetSummonDuration(giantDuration);
 
         foreach (GameObject unit in spawnedUnits)

@@ -887,11 +887,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 884a52709e65beb46b3b38b9be10b5bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: b390e5f866c10e34da83c39dd11fa481, type: 2}
+  elements: 1
+  damage: 25
+  attackSpeed: 0
+  critChance: 0.25
+  critMultiplier: 2
+  maxMana: 100
+  currentMana: 100
+  manaRegen: 10
+  attackRange: 10
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
   spawnOffsetX: 4
   spawnOffsetY: 3.5
   fallSpeed: 8
   groundLevelY: -1.5
   cooldownTime: 6
+  bombDamage: 25
+  bombExplosionRadius: 1.5
+  maxBombs: 7
+  bombDropInterval: 0.08
+  hoverDuration: 0.25
+  rotateTowardTarget: 0
+  bombSpriteAngleOffset: 90
 --- !u!1 &5126189279373017434
 GameObject:
   m_ObjectHideFlags: 0

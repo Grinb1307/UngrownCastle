@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Lisa : SummonHeroes
 {
+    public override string SkillDetails => $"<b>Skeleton Legion</b>\nSummons {skeletonCount} Skeletons for {skeletonDuration:0.#} s.";
+
     protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Ice | HeroElement.Fire;
 
     public Lisa()
@@ -73,7 +75,7 @@ public class Lisa : SummonHeroes
             ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
             : 1f;
 
-        float skeletonDamage = damage * skeletonDamageMultiplier * iceSkillDmgMult;
+        float skeletonDamage = damage * skeletonDamageMultiplier * iceSkillDmgMult * DamageMultiplier * ActiveTempDamageMultiplier;
         float effectiveDuration = GetSummonDuration(skeletonDuration) * iceSkillDurMult;
         Vector3 lisaScale = transform.lossyScale;
         float scaleRatio = Mathf.Max(0.05f, skeletonScaleMultiplier);

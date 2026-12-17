@@ -4,7 +4,15 @@ using System.Collections;
 
 public class Ignis : FireHeroes
 {
+    public override string SkillDetails => $"<b>Explosive Volley</b>\nFires {volleyCount} bomb arrows dealing {skillDamageMultiplier:0.#}× damage each.";
+
     [SerializeField] protected Transform bowTransform;
+
+    [Header("Ignis Skill")]
+    [SerializeField] private int volleyCount = 5;
+    [SerializeField] private float volleyInterval = 0.12f;
+    [SerializeField] private float skillDamageMultiplier = 1.6f;
+
     protected override void UpdateAim()
     {
         if (target == null || bowTransform == null)
@@ -24,15 +32,44 @@ public class Ignis : FireHeroes
             0f, 0f, angle
         );
     }
+
     protected override void PerformAttack()
     {
-        ThrowBombArrow();
+        ThrowBombArrow(1f);
     }
+
+    protected override bool CanUseSkill()
+    {
+        return target != null && ProjectilePrefab != null && firePoint != null;
+    }
+
     public override void UseSkill()
     {
+        if (target == null || ProjectilePrefab == null || firePoint == null)
+            return;
 
+        StartCoroutine(ExplosiveVolleyRoutine());
     }
-    private void ThrowBombArrow()
+
+    private IEnumerator ExplosiveVolleyRoutine()
+    {
+        Vector2 fallbackPos = target != null ? (Vector2)target.position : (Vector2)transform.position + Vector2.right * 4f;
+        for (int i = 0; i < volleyCount; i++)
+        {
+            if (target != null)
+            {
+                ThrowBombArrow(skillDamageMultiplier);
+            }
+            else
+            {
+                Vector2 spread = fallbackPos + Random.insideUnitCircle * 0.8f;
+                LaunchBombArrowAt(spread, skillDamageMultiplier);
+            }
+            yield return new WaitForSeconds(volleyInterval);
+        }
+    }
+
+    private void ThrowBombArrow(float multiplier)
     {
         if (target == null || ProjectilePrefab == null || firePoint == null)
             return;
@@ -42,6 +79,14 @@ public class Ignis : FireHeroes
         Vector2 targetPosition = enemyCollider != null
             ? enemyCollider.bounds.center
             : (Vector2)target.position;
+
+        LaunchBombArrowAt(targetPosition, multiplier);
+    }
+
+    private void LaunchBombArrowAt(Vector2 targetPosition, float multiplier)
+    {
+        if (ProjectilePrefab == null || firePoint == null)
+            return;
 
         GameObject projectile = Instantiate(
             ProjectilePrefab,
@@ -54,7 +99,7 @@ public class Ignis : FireHeroes
 
         if (arrow != null)
         {
-            arrow.Launch(targetPosition, 0.7f, CalculateDamage(), Elements);
+            arrow.Launch(targetPosition, 0.7f, CalculateDamageFromBase(damage * multiplier), Elements);
         }
         else
         {

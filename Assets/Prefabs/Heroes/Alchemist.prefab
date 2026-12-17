@@ -138,6 +138,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24546d58dcc422b4cb901294fc3bf7fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: 2197ea77d39aedd40ba608341c4a4d0a, type: 2}
+  skillData: {fileID: 11400000, guid: a0abe74c5f1eaac45a3a968f422b2685, type: 2}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 64
   firstExplosion: {fileID: 1105518659875201815}
   secondExplosion: {fileID: 7415169152897438913}
   frogTemplate: {fileID: 8347650805244629579}
@@ -146,15 +151,8 @@ MonoBehaviour:
   growDuration: 0.3
   holdDuration: 0.5
   delayBetween: 0.15
-  cooldownTime: 6
   explosionBottomYOffset: 0
   explosionRiseHeight: 0
-  attackRange: 10
-  enemyLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  frogTargetCount: 2
-  frogDuration: 15
 --- !u!61 &7558910167497124114
 BoxCollider2D:
   m_ObjectHideFlags: 0

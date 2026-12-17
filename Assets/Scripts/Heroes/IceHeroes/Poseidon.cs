@@ -20,6 +20,9 @@ public class Poseidon : IceHeroes
     {
         SlashEnemies();
     }
+    public override bool HasActiveSkill => false;
+    protected override bool CanUseSkill() => false;
+
     public override void UseSkill()
     {
 

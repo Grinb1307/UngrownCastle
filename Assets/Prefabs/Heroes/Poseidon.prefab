@@ -565,6 +565,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 383ff603ee1b725488c1a133f0d2bf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: 564906d55df0ad949aaec2e83d641817, type: 2}
+  elements: 2
   damage: 20
   attackSpeed: 1
   critChance: 0.2

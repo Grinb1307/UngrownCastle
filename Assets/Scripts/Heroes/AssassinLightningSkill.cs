@@ -79,12 +79,24 @@ public class AssassinLightningSkill : MonoBehaviour
         FindTarget();
     }
 
+    public float CooldownTime => cooldownTime;
+    public bool CanCastFromOwner() => !isCasting && lightningPrefab != null;
+
+    public void CastFromOwner(Heroes owner, Transform currentTarget)
+    {
+        if (isCasting || lightningPrefab == null) return;
+        if (currentTarget != null) target = currentTarget;
+        StartCoroutine(CastLightningRoutine(owner));
+    }
+
     void OnMouseDown()
     {
+        // Managed by AssassinKnifeAttack (Heroes.OnMouseDown) when present
+        if (GetComponent<Heroes>() != null) return;
         if (!isReadyToUse || isCasting || lightningPrefab == null) return;
 
         isReadyToUse = false;
-        StartCoroutine(CastLightningRoutine());
+        StartCoroutine(CastLightningRoutine(null));
     }
 
     protected void FindTarget()
@@ -129,21 +141,24 @@ public class AssassinLightningSkill : MonoBehaviour
         target = nearest;
     }
 
-    private void DealAreaDamage(Vector2 center, float radius, float dmg)
+    private void DealAreaDamage(Vector2 center, float radius, float dmg, Heroes owner)
     {
         Collider2D[] hits = Physics2D.OverlapCircleAll(center, radius, enemyLayer);
         HashSet<Enemy> affectedEnemies = new HashSet<Enemy>();
+        HeroElement elem = owner != null ? owner.Elements : HeroElement.Lightning;
         foreach (Collider2D hit in hits)
         {
             if (hit == null) continue;
             Enemy enemy = hit.GetComponentInParent<Enemy>();
             if (enemy == null || enemy.IsDead || affectedEnemies.Contains(enemy)) continue;
             affectedEnemies.Add(enemy);
-            enemy.TakeDamage(dmg);
+            float finalDmg = owner != null ? owner.CalculateDamageWithCrit(dmg) : dmg;
+            enemy.TakeDamage(finalDmg);
+            ElementSynergyManager.NotifyEnemyHit(enemy, elem);
         }
     }
 
-    IEnumerator CastLightningRoutine()
+    IEnumerator CastLightningRoutine(Heroes owner)
     {
         isCasting = true;
 
@@ -182,8 +197,8 @@ public class AssassinLightningSkill : MonoBehaviour
         }
         if (lightning != null) lightning.transform.localScale = maxScale;
 
-        // Gây sát thương vùng tại tâm sét
-        DealAreaDamage(spawnPos, skillRadius, Player.CombatBonus(PlayerSkill.HeroDamage, skillDamage));
+        // Gây sát thương vùng tại tâm sét (có CR/CD)
+        DealAreaDamage(spawnPos, skillRadius, skillDamage, owner);
 
         // Thu nhỏ
         elapsed = 0f;
@@ -201,7 +216,7 @@ public class AssassinLightningSkill : MonoBehaviour
 
         // Hồi chiêu
         float timer = 0f;
-        while (timer < Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime))
+        while (timer < cooldownTime)
         {
             timer += Time.deltaTime;
             yield return null;

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Angel : SummonHeroes
 {
+    public override string SkillDetails => $"<b>Heavenly Host</b>\nSummons {cloneCount} Angel Clones for {cloneDuration:0.#} s.";
+
     protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Lightning;
 
     public Angel()
@@ -43,7 +45,7 @@ public class Angel : SummonHeroes
 
         Vector3 spawnOrigin = GetAngelSpawnOrigin();
         int count = GetSummonCount(cloneCount);
-        float cloneDamage = damage * cloneDamageMultiplier;
+        float cloneDamage = damage * cloneDamageMultiplier * DamageMultiplier * ActiveTempDamageMultiplier;
         float effectiveDuration = GetSummonDuration(cloneDuration);
         Vector3 angelScale = transform.lossyScale;
         float scaleRatio = Mathf.Max(0.05f, cloneScaleMultiplier);

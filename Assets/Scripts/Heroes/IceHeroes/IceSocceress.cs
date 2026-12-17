@@ -77,6 +77,8 @@ public class IceSocceress : IceHeroes
         targetingCircleObject.transform.localScale =
             Vector3.one * (skillRadius * 2f);
 
+        SkillFreezeController.BeginTargetingFreeze(this, $"{name} - Select Area");
+
         Debug.Log("Ice Socceress: Chọn vùng để gọi mưa băng!");
     }
 
@@ -171,7 +173,7 @@ public class IceSocceress : IceHeroes
             ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
             : 1f;
 
-        float finalSkillDamage = Player.CombatBonus(PlayerSkill.HeroDamage, skillDamage * DamageMultiplier * damageMult);
+        float finalSkillDamage = skillDamage * damageMult;
         float finalFreezeDuration = freezeDuration * durationMult;
 
         foreach (Collider2D hit in hits)
@@ -186,7 +188,7 @@ public class IceSocceress : IceHeroes
 
             affectedEnemies.Add(enemy);
 
-            enemy.TakeDamage(finalSkillDamage);
+            enemy.TakeDamage(CalculateDamageFromBase(finalSkillDamage, true));
             enemy.Freeze(finalFreezeDuration);
         }
 
@@ -278,12 +280,17 @@ public class IceSocceress : IceHeroes
             Destroy(iceDrop);
     }
 
+    public override void CancelActiveTargeting()
+    {
+        if (isSelectingArea) CancelSkill();
+    }
+
     private void CancelSkill()
     {
         FinishSkillSelection();
 
         // Hoàn lại mana nếu người chơi hủy
-        currentMana = maxMana;
+        RefundSkillMana();
 
         Debug.Log("Đã hủy Mưa Băng!");
     }
@@ -292,6 +299,7 @@ public class IceSocceress : IceHeroes
     {
         isSelectingArea = false;
         waitingForMouseRelease = false;
+        SkillFreezeController.EndTargetingFreeze(this);
 
         if (targetingCircleObject != null)
             targetingCircleObject.SetActive(false);

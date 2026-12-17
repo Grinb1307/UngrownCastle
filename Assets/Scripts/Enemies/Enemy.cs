@@ -15,26 +15,42 @@ namespace UngrownCastle.Enemies
     public class Enemy : MonoBehaviour
     {
         public EnemyDataSO data;
-        [Header("Enemy Info")]
-        [SerializeField] private string enemyName = "Monster";
-        [SerializeField] private float maxHp = 10f;
-        [SerializeField] private float moveSpeed = 1f;
-        [SerializeField] private float attackDamage = 5f;
-        [SerializeField] private float attackRange = 0.6f;
-        [SerializeField] private float attackSpeed = 1f; // seconds per attack
-        [SerializeField] private int goldReward = 10;
-        [SerializeField] private int expReward = 10;
-        [SerializeField] private bool isFlying = false;
+        [Header("Stats Data (ScriptableObject)")]
+        [SerializeField] private EnemyStatsSO statsData;
 
         [Header("Target & Movement")]
         [SerializeField] public float castleStopX = -3.77f; // Position where castle stands
         [SerializeField] public Transform targetCastle;
-        [SerializeField] private bool spriteFacesRight = false;
 
         [Header("Components")]
         [SerializeField] private EnemyWalkAnimation walkAnimation;
         [SerializeField] private SpriteRenderer[] renderersToFlash;
         [SerializeField] private SortingGroup sortingGroup;
+
+        // Runtime stats populated from statsData in Awake()
+        private string enemyName = "Monster";
+        private float maxHp = 10f;
+        private float moveSpeed = 1f;
+        private float attackDamage = 5f;
+        private float attackRange = 0.6f;
+        private float attackSpeed = 1f;
+        private int goldReward = 10;
+        private int expReward = 10;
+        private bool isFlying = false;
+        private float flyY = 1.5f;
+        private bool spriteFacesRight = false;
+        private bool isRangedAttacker = false;
+        private float rangedStopDistance = 4.5f;
+        private float projectileSpeed = 7.5f;
+        private float projectileArcHeight = 0.85f;
+        private float muzzleFlashDuration = 0.14f;
+        private Sprite muzzleFlashSprite;
+        private Sprite cannonballSprite;
+        private Vector2[] muzzleLocalOffsets = new Vector2[]
+        {
+            new Vector2(-0.42f, 0.23f),
+            new Vector2(0.06f, 0.21f)
+        };
 
         [Header("Ice Effects")]
         private float slowMultiplier = 1f;
@@ -104,6 +120,7 @@ namespace UngrownCastle.Enemies
         internal System.Action<int, int> WaveKillReward { get; set; }
         private Player rewardOwner;
         private float currentHp;
+        private bool waveScalingApplied;
         private EnemyState state = EnemyState.Moving;
         private float nextAttackTime;
         private Collider2D enemyCollider;
@@ -112,22 +129,56 @@ namespace UngrownCastle.Enemies
         private bool isTouchingCastle = false;
         private float baseScaleX = 1f;
 
-        public string EnemyName => enemyName;
+        public string EnemyName => statsData != null && !string.IsNullOrEmpty(statsData.enemyName) ? statsData.enemyName : enemyName;
         public float CurrentHp => currentHp;
         public int ExpReward => isTrainingDummy ? 0 : expReward;
         public float MaxHp => maxHp;
         public float MoveSpeed => moveSpeed * 1.4f;
         public EnemyState State => state;
         public bool IsDead => state == EnemyState.Dead;
-        public bool IsFlying => isFlying;
+        public EnemyStatsSO StatsData => statsData;
+        public bool IsFlying => statsData != null ? statsData.isFlying : isFlying;
+        public float FlyY => statsData != null ? statsData.flyY : flyY;
         public bool IsCharmed => isCharmed;
         public bool IsFrog => isFrog;
         public bool IsTrainingDummy => isTrainingDummy;
         [Header("Training Dummy")]
         [SerializeField] private bool isTrainingDummy = false;
 
+        public void ApplyStatsData()
+        {
+            if (statsData == null) return;
+
+            if (!string.IsNullOrEmpty(statsData.enemyName))
+            {
+                enemyName = statsData.enemyName;
+            }
+            maxHp = statsData.maxHp;
+            moveSpeed = statsData.moveSpeed;
+            attackDamage = statsData.attackDamage;
+            attackRange = statsData.attackRange;
+            attackSpeed = statsData.attackSpeed;
+            goldReward = statsData.goldReward;
+            expReward = statsData.expReward;
+            isFlying = statsData.isFlying;
+            flyY = statsData.flyY;
+            spriteFacesRight = statsData.spriteFacesRight;
+            isRangedAttacker = statsData.isRangedAttacker;
+            rangedStopDistance = statsData.rangedStopDistance;
+            projectileSpeed = statsData.projectileSpeed;
+            projectileArcHeight = statsData.projectileArcHeight;
+            muzzleFlashDuration = statsData.muzzleFlashDuration;
+            muzzleFlashSprite = statsData.muzzleFlashSprite;
+            cannonballSprite = statsData.cannonballSprite;
+            if (statsData.muzzleLocalOffsets != null && statsData.muzzleLocalOffsets.Length > 0)
+            {
+                muzzleLocalOffsets = (Vector2[])statsData.muzzleLocalOffsets.Clone();
+            }
+        }
+
         private void Awake()
         {
+            ApplyStatsData();
             currentHp = maxHp;
             enemyCollider = GetComponent<Collider2D>();
             if (enemyCollider == null)
@@ -252,9 +303,13 @@ namespace UngrownCastle.Enemies
             float dx = targetX - transform.position.x;
             UpdateFacingDirection(dx >= 0f ? 1f : -1f);
 
-            if (IsCollidingWithCastle())
+            bool canAttack = isRangedAttacker
+                ? (IsInRangedAttackDistance() || IsCollidingWithCastle())
+                : IsCollidingWithCastle();
+
+            if (canAttack)
             {
-                // Reached Castle - switch to attack
+                // Reached Castle (or ranged firing distance) - switch to attack
                 if (state != EnemyState.Attacking)
                 {
                     state = EnemyState.Attacking;
@@ -304,19 +359,118 @@ namespace UngrownCastle.Enemies
             }
         }
 
+        private bool IsInRangedAttackDistance()
+        {
+            if (!isRangedAttacker) return false;
+            float edgeX = castleCollider != null
+                ? castleCollider.bounds.max.x
+                : (targetCastle != null ? targetCastle.position.x : castleStopX);
+            return transform.position.x <= edgeX + Mathf.Max(0.5f, rangedStopDistance);
+        }
+
         private void PerformAttack()
         {
-            if (walkAnimation != null)
-            {
-                walkAnimation.TriggerAttackSwing();
-            }
-
             float finalDamage = EffectiveAttackDamage;
 
-            if (castleDefense == null) return;
-            float before = castleDefense.Health;
-            castleDefense.TakeDamage(finalDamage);
-            Debug.Log($"[{enemyName}] attacks Castle for {before - castleDefense.Health:F1} damage!");
+            if (!isRangedAttacker)
+            {
+                if (walkAnimation != null)
+                {
+                    walkAnimation.TriggerAttackSwing();
+                }
+
+                if (castleDefense == null) return;
+                float before = castleDefense.Health;
+                castleDefense.TakeDamage(finalDamage);
+                Debug.Log($"[{enemyName}] attacks Castle for {before - castleDefense.Health:F1} damage!");
+                return;
+            }
+
+            StartCoroutine(FireRangedVolleyRoutine(finalDamage));
+        }
+
+        private IEnumerator FireRangedVolleyRoutine(float totalDamage)
+        {
+            int shotCount = muzzleLocalOffsets != null && muzzleLocalOffsets.Length > 0
+                ? muzzleLocalOffsets.Length
+                : 1;
+            float damagePerShot = totalDamage / shotCount;
+            Sprite flashSprite = muzzleFlashSprite != null
+                ? muzzleFlashSprite
+                : Resources.Load<Sprite>("Extracted/FireBlast");
+
+            for (int i = 0; i < shotCount; i++)
+            {
+                if (state == EnemyState.Dead || isFrozen || isCharmed || isFrog)
+                    yield break;
+
+                if (walkAnimation != null)
+                {
+                    walkAnimation.TriggerAttackSwing();
+                }
+
+                Vector2 localOffset = muzzleLocalOffsets != null && muzzleLocalOffsets.Length > 0
+                    ? muzzleLocalOffsets[i]
+                    : new Vector2(-0.35f, 0.22f);
+                Vector3 muzzleWorld = transform.TransformPoint(new Vector3(localOffset.x, localOffset.y, 0f));
+
+                if (flashSprite != null)
+                {
+                    StartCoroutine(SpawnMuzzleFlashRoutine(muzzleWorld, flashSprite));
+                }
+
+                Vector3 impactTarget = GetCastleImpactTargetPosition(i);
+                GameObject ballObj = new GameObject($"{enemyName}_Cannonball");
+                EnemyCannonball ball = ballObj.AddComponent<EnemyCannonball>();
+                ball.Launch(muzzleWorld, impactTarget, projectileSpeed, projectileArcHeight, damagePerShot, castleDefense, cannonballSprite, castleCollider);
+
+                if (i < shotCount - 1)
+                {
+                    yield return new WaitForSeconds(0.12f);
+                }
+            }
+        }
+
+        private Vector3 GetCastleImpactTargetPosition(int shotIndex)
+        {
+            float yOffset = shotIndex % 2 == 0 ? 0.35f : -0.15f;
+
+            if (castleCollider != null)
+            {
+                Bounds b = castleCollider.bounds;
+                float baseY = targetCastle != null ? targetCastle.position.y : b.center.y;
+                float impactY = Mathf.Clamp(baseY + yOffset, b.min.y + 0.1f, b.max.y - 0.1f);
+                return new Vector3(b.center.x, impactY, 0f);
+            }
+
+            float targetX = targetCastle != null ? targetCastle.position.x : castleStopX;
+            float targetY = targetCastle != null ? targetCastle.position.y + 0.5f : 0.5f;
+            return new Vector3(targetX, targetY, 0f);
+        }
+
+        private IEnumerator SpawnMuzzleFlashRoutine(Vector3 pos, Sprite flashSprite)
+        {
+            GameObject flashObj = new GameObject($"{enemyName}_MuzzleFlash");
+            flashObj.transform.position = pos + new Vector3(-0.18f, 0f, 0f);
+            flashObj.transform.localScale = new Vector3(-0.35f, 0.35f, 1f);
+
+            SpriteRenderer sr = flashObj.AddComponent<SpriteRenderer>();
+            sr.sprite = flashSprite;
+            sr.sortingOrder = 10;
+
+            float duration = Mathf.Max(0.05f, muzzleFlashDuration);
+            float e = 0f;
+            while (e < duration)
+            {
+                e += Time.deltaTime;
+                float t = Mathf.Clamp01(e / duration);
+                Color c = sr.color;
+                c.a = Mathf.Lerp(1f, 0f, t);
+                sr.color = c;
+                yield return null;
+            }
+
+            Destroy(flashObj);
         }
 
         private static float GetGlobalEnemyMoveSpeedMultiplier()
@@ -417,12 +571,19 @@ namespace UngrownCastle.Enemies
                 walkAnimation.OnDeath();
             }
 
+            int finalGoldReward = goldReward > 0
+                ? Mathf.Max(1, Mathf.RoundToInt(goldReward * MilitaryBandM.GetTotalBonusGoldMultiplier()))
+                : 0;
+            int finalExpReward = expReward > 0
+                ? Mathf.Max(1, Mathf.RoundToInt(expReward * MilitaryBandF.GetTotalBonusExpMultiplier()))
+                : 0;
+
             if (!isTrainingDummy)
             {
-                if (WaveKillReward != null) WaveKillReward(goldReward, expReward);
-                else if (rewardOwner != null) rewardOwner.AwardGold(goldReward);
+                if (WaveKillReward != null) WaveKillReward(finalGoldReward, finalExpReward);
+                else if (rewardOwner != null) rewardOwner.AwardGold(finalGoldReward);
             }
-            Debug.Log($"[{enemyName}] died! +{goldReward} Gold, +{expReward} Exp");
+            Debug.Log($"[{enemyName}] died! +{finalGoldReward} Gold, +{finalExpReward} Exp");
             StartCoroutine(FadeAndDestroyRoutine());
         }
 
@@ -480,6 +641,55 @@ namespace UngrownCastle.Enemies
             expReward = exp;
             isFlying = flying;
             spriteFacesRight = facesRight;
+        }
+
+        public void ApplyWaveScaling(int waveNumber, float statGrowthPerWave = 0.025f)
+        {
+            if (waveScalingApplied || isTrainingDummy || waveNumber <= 1 || statGrowthPerWave <= 0f)
+                return;
+
+            waveScalingApplied = true;
+            float multiplier = 1f + (waveNumber - 1) * statGrowthPerWave;
+            maxHp *= multiplier;
+            currentHp = maxHp;
+            attackDamage *= multiplier;
+
+            if (goldReward > 0)
+                goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * multiplier));
+            if (expReward > 0)
+                expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * multiplier));
+        }
+
+        public void ApplyRuntimeStatOverrides(
+            float hpMultiplier = 1f,
+            float damageMultiplier = 1f,
+            float speedMultiplier = 1f,
+            float rewardMultiplier = 1f,
+            float flatMaxHp = 0f,
+            float flatAttackDamage = 0f,
+            float flatMoveSpeed = 0f,
+            int flatGoldReward = 0,
+            int flatExpReward = 0)
+        {
+            if (isTrainingDummy)
+                return;
+
+            if (flatMaxHp > 0f) maxHp = flatMaxHp;
+            if (flatAttackDamage > 0f) attackDamage = flatAttackDamage;
+            if (flatMoveSpeed > 0f) moveSpeed = flatMoveSpeed;
+            if (flatGoldReward > 0) goldReward = flatGoldReward;
+            if (flatExpReward > 0) expReward = flatExpReward;
+
+            maxHp *= Mathf.Max(0.01f, hpMultiplier);
+            currentHp = maxHp;
+            attackDamage *= Mathf.Max(0.01f, damageMultiplier);
+            moveSpeed *= Mathf.Max(0.01f, speedMultiplier);
+
+            float clampedRewardMult = Mathf.Max(0.01f, rewardMultiplier);
+            if (goldReward > 0)
+                goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * clampedRewardMult));
+            if (expReward > 0)
+                expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * clampedRewardMult));
         }
         public void ApplyCharm(float duration, Sprite heartSprite, Quaternion heartRotation, Vector3 heartScale, Material heartMaterial = null, Color? heartColor = null)
         {

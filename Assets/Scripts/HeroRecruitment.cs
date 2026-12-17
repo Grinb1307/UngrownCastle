@@ -31,6 +31,11 @@ public static class HeroMarket
         "Hunter" or "Elf" or "Goblin" or "Elizabeth" => 5_000,
         "IceMage" or "Slinger" or "Druid" or "Poseidon" => 7_500,
         "FireMage" or "Ice Socceress" or "Bazooka Man" => 10_000,
+        "Ignis" => 240, "Angel 1" => 350, "Golem Master" => 340, "Lisa" => 310, "Tiny Giant" => 360,
+        "Alchemist" => 300, "Assasin" => 330, "LightningMage" => 390, "Succubus" => 370,
+        "Zeus" => 460, "Rogue" => 210, "Tinker" => 430,
+        "Defender" => 180, "Military Band(F)" => 220, "Military Band(M)" => 220,
+        "Smith" => 280, "WhiteMage" => 350,
         _ => -1
     };
 
@@ -48,6 +53,23 @@ public static class HeroMarket
         "Poseidon" => GameLanguage.Pick("Chém nhiều kẻ địch ở gần bằng sóng nước.", "Strike nearby enemies with Water Slash."),
         "Ice Socceress" => GameLanguage.Pick("Gọi mưa băng.", "Call down a shower of ice."),
         "Bazooka Man" => GameLanguage.Pick("Bắn liên tiếp nhiều quả đạn nổ.", "Fire a barrage of explosive shells."),
+        "Ignis" => "Fire a volley of flaming bomb arrows.",
+        "Angel 1" => "Summon a squad of Angel Clones to strike enemies.",
+        "Golem Master" => "Summon a permanent Golem guardian in front of the castle.",
+        "Lisa" => "Summon Skeletons to fight enemies.",
+        "Tiny Giant" => "Summon a Giant to smash enemies.",
+        "Alchemist" => "Transform enemies into frogs and trigger poison explosions.",
+        "Assasin" => "Throw knives and unleash an area lightning slash.",
+        "LightningMage" => "Call down a thunderstorm over a selected area.",
+        "Succubus" => "Charm enemies and deal poison crit damage.",
+        "Zeus" => "Strike multiple enemies with chain lightning.",
+        "Rogue" => "Throw knives and unleash an area Blade Flurry.",
+        "Tinker" => "Drop a barrage of bombs from above.",
+        "Defender" => "Repair castle HP and slam nearby enemies.",
+        "Military Band(F)" => "Boost attack speed for all heroes on the castle.",
+        "Military Band(M)" => "Boost damage for all heroes and grant bonus gold.",
+        "Smith" => "Repair castle HP and blast nearby enemies with fire.",
+        "WhiteMage" => "Restore mana for all other heroes on the castle.",
         _ => ""
     };
 
@@ -109,6 +131,7 @@ public partial class Player
     }
 
     public HeroPlacement AtSlot(int slot) => slot < 0 ? null : data.heroes.Find(h => h.slot == slot);
+    public int WonWaves => Math.Max(data.wonWaves, data.clearedWaves);
     public HeroPlacement OwnedHero(string id) => data.heroes.Find(h => h.id == id);
 
     public bool HireHero(string id)
@@ -182,6 +205,7 @@ public partial class Player
     public WaveResult? CompleteWave(int number, bool boss, BigInteger gold, BigInteger xp)
     {
         if (!IsReady) return null;
+        data.wonWaves = Math.Max(data.wonWaves, data.clearedWaves) + 1;
         data.clearedWaves = Math.Max(number, data.clearedWaves);
         int previousLevel = PlayerLevel;
         BigInteger goldWithBonus = ApplyRewardBonus(PlayerSkill.Gold, WaveReward(gold));

@@ -1,15 +1,26 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UngrownCastle.Enemies;
 
-public class LightningMage : MonoBehaviour, IHeroElement
+public class LightningMage : Heroes
 {
-    [Header("Element")]
-    [SerializeField] private HeroElement elements = HeroElement.Lightning;
+    protected override HeroElement DefaultElements => HeroElement.Lightning;
+    public override string SkillDetails => $"<b>Thunderstorm</b>\nCalls down lightning dealing {SkillDamage:0.#} crit-capable damage in a {SkillRadius:0.#} radius.";
+    public override float RechargeSeconds => CooldownTime > 0f ? CooldownTime : base.RechargeSeconds;
 
-    public HeroElement Elements => elements;
-    public bool HasElement(HeroElement element) => elements.HasElement(element);
+    private float SkillDamage => skillData != null ? skillData.skillDamage : 40f;
+    private float SkillRadius => skillData != null ? skillData.skillRadius : 3f;
+    private float CooldownTime => skillData != null ? skillData.cooldownTime : 6f;
+
+    public LightningMage()
+    {
+        elements = HeroElement.Lightning;
+        damage = 15f;
+        attackSpeed = 0.67f;
+        critChance = 0.25f;
+        critMultiplier = 2.0f;
+        attackRange = 8f;
+    }
 
     private bool isAttacking = false;
 
@@ -21,20 +32,9 @@ public class LightningMage : MonoBehaviour, IHeroElement
     private Vector3 isAttackingPos = new Vector3(-0.435f, -0.0025f, 0.06f);
     private Vector3 isAttackingEulerAngles = new Vector3(0f, 0f, -100f);
 
-    public float StickEndZ = -100f;     // Góc Z cuối cùng khi vung trượng chém xuống
-    public float StickDuration = 0.15f; // Thời gian vung trượng (giây)
-    public float recoverDelay = 0.1f;   // Thời gian dừng nhẹ sau khi đánh trước khi thu trượng
-
-    [Header("Target")]
-    [SerializeField] protected float attackRange = 8f;
-    [SerializeField] protected LayerMask enemyLayer;
-
-    [Header("Combat & Skill")]
-    [SerializeField] private float attackInterval = 1.5f;
-    [SerializeField] private float attackDamage = 15f;
-    [SerializeField] private float skillDamage = 40f;
-    [SerializeField] private float skillRadius = 3f;
-    [SerializeField] private float cooldownTime = 6f;
+    public float StickEndZ = -100f;
+    public float StickDuration = 0.15f;
+    public float recoverDelay = 0.1f;
 
     [Header("Ultimate - Thunderstorm")]
     public LightningMageUltimate ultimateSkill;
@@ -50,28 +50,18 @@ public class LightningMage : MonoBehaviour, IHeroElement
     [SerializeField] private float dimFadeOutDuration = 0.25f;
     [SerializeField] private int dimSortingOrder = 9;
 
-    protected Transform target;
-    private float targetTimer;
-    private float attackTimer = 0f;
-    private bool isReadyToUse = true;
     private Transform spawnPoint;
-
     private bool isSelectingArea = false;
     private bool waitingForMouseRelease = false;
-    private float savedTimeScale = 1f;
     private GameObject dimOverlayObject;
     private SpriteRenderer dimOverlayRenderer;
     private Coroutine dimFadeCoroutine;
 
-    void Awake()
+    protected override void Awake()
     {
-        if (enemyLayer.value == 0)
-        {
-            int mask = LayerMask.GetMask("Enemy");
-            enemyLayer = mask != 0 ? (LayerMask)mask : (LayerMask)(~0);
-        }
-
-        EnsureBoxCollider2D();
+        elements = HeroElement.Lightning;
+        base.Awake();
+        if (CooldownTime > 0f) manaRegen = maxMana / CooldownTime;
 
         if (ultimateSkill == null)
         {
@@ -222,38 +212,12 @@ public class LightningMage : MonoBehaviour, IHeroElement
         return circle;
     }
 
-    private void EnsureBoxCollider2D()
-    {
-        if (GetComponent<Collider2D>() != null) return;
-        BoxCollider2D col = gameObject.AddComponent<BoxCollider2D>();
-        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(false);
-        if (renderers != null && renderers.Length > 0)
-        {
-            Bounds bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
-            }
-            col.offset = transform.InverseTransformPoint(bounds.center);
-            Vector3 lossy = transform.lossyScale;
-            col.size = new Vector2(
-                Mathf.Abs(lossy.x) > 0.0001f ? bounds.size.x / Mathf.Abs(lossy.x) : bounds.size.x,
-                Mathf.Abs(lossy.y) > 0.0001f ? bounds.size.y / Mathf.Abs(lossy.y) : bounds.size.y
-            );
-        }
-        else
-        {
-            col.size = new Vector2(1.5f, 1.5f);
-        }
-    }
-
     void Start()
     {
         Application.targetFrameRate = 60;
         if (Stick == null) Stick = transform.Find("Stick");
         if (Stick != null)
         {
-            // Đặt đúng thông số ban đầu như Ảnh 1
             Stick.localPosition = idleLocalPos;
             Stick.localRotation = Quaternion.Euler(idleEulerAngles);
         }
@@ -265,9 +229,8 @@ public class LightningMage : MonoBehaviour, IHeroElement
         }
     }
 
-    void Update()
+    protected override void Update()
     {
-        // Khi đang chọn vùng Ultimate: đóng băng thời gian và chỉ cho phép di chuyển vòng bằng chuột
         if (isSelectingArea)
         {
             if (waitingForMouseRelease)
@@ -281,41 +244,46 @@ public class LightningMage : MonoBehaviour, IHeroElement
 
             UpdateTargetingPosition();
 
-            // Click trái để xác nhận vị trí đánh 6 tia sét vàng
             if (Input.GetMouseButtonDown(0))
             {
                 Vector2 skillPosition = GetMouseWorldPosition();
                 FinishSkillTargeting(keepDim: true);
-
-                isReadyToUse = false;
                 StartCoroutine(CastUltimateRoutine(skillPosition));
-                StartCoroutine(SkillCooldownRoutine());
             }
-            // Click phải để hủy và khôi phục thời gian
             else if (Input.GetMouseButtonDown(1))
             {
                 FinishSkillTargeting(keepDim: false);
+                RefundSkillMana();
             }
 
             return;
         }
 
-        FindTarget();
+        base.Update();
+    }
 
-        if (target != null && !isAttacking)
+    public override void CancelActiveTargeting()
+    {
+        if (isSelectingArea)
         {
-            attackTimer += Player.CombatBonus(PlayerSkill.AttackSpeed, Time.deltaTime);
-            if (attackTimer >= attackInterval)
-            {
-                attackTimer = 0f;
-                StartCoroutine(AttackRoutine());
-            }
+            FinishSkillTargeting(keepDim: false);
+            RefundSkillMana();
         }
     }
 
-    void OnMouseDown()
+    protected override bool CanUseSkill()
     {
-        if (!isReadyToUse || isSelectingArea) return;
+        return !isSelectingArea && !isAttacking;
+    }
+
+    public override void UseSkill()
+    {
+        if (AutoSkill && target != null)
+        {
+            SetDimActive(true);
+            StartCoroutine(CastUltimateRoutine(target.position));
+            return;
+        }
 
         BeginSkillTargeting();
     }
@@ -325,9 +293,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
         isSelectingArea = true;
         waitingForMouseRelease = true;
 
-        savedTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
-        Time.timeScale = 0f;
-
+        SkillFreezeController.BeginTargetingFreeze(this, $"{name} - Select Area");
         SetDimActive(true);
 
         if (targetingCircleObject != null)
@@ -342,7 +308,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
             }
 
             targetingCircleObject.SetActive(true);
-            targetingCircleObject.transform.localScale = Vector3.one * (skillRadius * targetingCircleScaleMultiplier);
+            targetingCircleObject.transform.localScale = Vector3.one * (SkillRadius * targetingCircleScaleMultiplier);
             UpdateTargetingPosition();
         }
     }
@@ -371,7 +337,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
     {
         isSelectingArea = false;
         waitingForMouseRelease = false;
-        Time.timeScale = savedTimeScale;
+        SkillFreezeController.EndTargetingFreeze(this);
 
         if (targetingCircleObject != null)
         {
@@ -384,49 +350,15 @@ public class LightningMage : MonoBehaviour, IHeroElement
         }
     }
 
-    protected void FindTarget()
+    protected override void FindTarget()
     {
-        // Giữ nguyên mục tiêu hiện tại cho đến khi Enemy chết hoặc ra khỏi tầm đánh
-        if (target != null)
-        {
-            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
-            if (currentEnemy != null && !currentEnemy.IsDead &&
-                Vector2.Distance(transform.position, target.position) <= attackRange)
-            {
-                return;
-            }
-            target = null;
-            targetTimer = 0.25f; // Tìm ngay Enemy gần nhất tiếp theo
-        }
+        target = FindNearestOnScreenEnemy(transform.position);
+    }
 
-        targetTimer += Time.deltaTime;
-        if (targetTimer < 0.25f) return;
-        targetTimer = 0f;
-
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(
-            transform.position,
-            attackRange,
-            enemyLayer
-        );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D col in enemies)
-        {
-            if (col == null) continue;
-            Enemy enemyComp = col.GetComponentInParent<Enemy>();
-            if (enemyComp == null || enemyComp.IsDead) continue;
-
-            float distance = Vector2.Distance(transform.position, enemyComp.transform.position);
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemyComp.transform;
-            }
-        }
-
-        target = nearest;
+    protected override void PerformAttack()
+    {
+        if (target == null || isAttacking) return;
+        StartCoroutine(AttackRoutine());
     }
 
     IEnumerator AttackRoutine()
@@ -459,7 +391,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
             LightningBallScript ballScript = clone.GetComponent<LightningBallScript>();
             if (ballScript != null)
             {
-                ballScript.Initialize(target, firePos, Player.RollHeroAttack(attackDamage));
+                ballScript.Initialize(target, firePos, CalculateDamageFromBase(damage));
             }
         }
 
@@ -496,9 +428,9 @@ public class LightningMage : MonoBehaviour, IHeroElement
 
         if (ultimateSkill != null)
         {
-            ultimateSkill.strikeDamage = skillDamage;
-            ultimateSkill.stormRadius = skillRadius;
-            ultimateSkill.CastThunderstorm(stormCenter, enemyLayer, OnThunderstormFinished);
+            ultimateSkill.strikeDamage = SkillDamage;
+            ultimateSkill.stormRadius = SkillRadius;
+            ultimateSkill.CastThunderstorm(stormCenter, enemyLayer, OnThunderstormFinished, this);
         }
         else
         {
@@ -513,12 +445,6 @@ public class LightningMage : MonoBehaviour, IHeroElement
             Stick.localRotation = Quaternion.Euler(idleEulerAngles);
         }
         isAttacking = false;
-    }
-
-    IEnumerator SkillCooldownRoutine()
-    {
-        yield return new WaitForSeconds(Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime));
-        isReadyToUse = true;
     }
 
     private void OnDisable()

@@ -398,6 +398,11 @@ public abstract class SummonedUnitAI : SummonHealth
             );
         }
 
+        if (useOwnerSynergyCombat && ownerCritChance > 0f && Random.value < ownerCritChance)
+        {
+            return scaledBaseDamage * ownerCritMultiplier;
+        }
+
         return scaledBaseDamage;
     }
 

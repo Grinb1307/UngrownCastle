@@ -214,6 +214,9 @@ MonoBehaviour:
   leftWingTransform: {fileID: 0}
   rightWingTransform: {fileID: 0}
   tailTransform: {fileID: 0}
+  crownTransform: {fileID: 0}
+  accentLeftTransform: {fileID: 0}
+  accentRightTransform: {fileID: 0}
   walkFrequency: 9
   bobHeight: 0.05
   swayAngle: 5
@@ -239,6 +242,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   data: {fileID: 11400000, guid: f54420ba860d2af4bace6182406d8122, type: 2}
+  statsData: {fileID: 11400000, guid: 21d662ecd0d63b74a9821813d13f6958, type: 2}
   enemyName: Slime
   maxHp: 10
   moveSpeed: 0.8
@@ -254,6 +258,16 @@ MonoBehaviour:
   walkAnimation: {fileID: 0}
   renderersToFlash: []
   sortingGroup: {fileID: 0}
+  isRangedAttacker: 0
+  rangedStopDistance: 4.5
+  projectileSpeed: 7.5
+  projectileArcHeight: 0.85
+  muzzleFlashDuration: 0.14
+  muzzleFlashSprite: {fileID: 0}
+  cannonballSprite: {fileID: 0}
+  muzzleLocalOffsets:
+  - {x: -0.42, y: 0.23}
+  - {x: 0.06, y: 0.21}
   isTrainingDummy: 0
 --- !u!1 &8099407918976511350
 GameObject:

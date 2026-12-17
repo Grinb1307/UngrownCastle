@@ -27,6 +27,11 @@ public static class DefenseProgression
     public static long ArcherPrice(int purchases) => 60L + 15L * Math.Max(0, purchases);
     public static long CastleHealth(int purchases) => 100L + 20L * Math.Max(0, purchases);
 
+    public const float StartingCastleMana = 400f;
+    public const float CastleManaPerWaveWin = 10f;
+    public static float CastleMaxMana(int waveWins) =>
+        StartingCastleMana + CastleManaPerWaveWin * Math.Max(0, waveWins);
+
     public static int HeroCapacity(int castlePurchases)
     {
         int level = CastleLevel(castlePurchases);

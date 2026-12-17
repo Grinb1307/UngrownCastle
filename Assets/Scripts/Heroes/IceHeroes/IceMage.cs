@@ -80,6 +80,8 @@ public class IceMage : IceHeroes
         targetingCircleObject.transform.localScale =
             Vector3.one * (skillRadius * 2f);
 
+        SkillFreezeController.BeginTargetingFreeze(this, $"{name} - Select Area");
+
         Debug.Log("Ice Mage: Hãy chọn vùng sử dụng skill!");
     }
 
@@ -170,7 +172,7 @@ public class IceMage : IceHeroes
 
             iceZone.Initialize(
                 skillRadius,
-                SpikeDamage(DamageMultiplier) * damageMult,
+                CalculateDamageFromBase(skillDamage * damageMult, true),
                 freezeDuration * durationMult,
                 skillLifetime * durationMult,
                 enemyLayer
@@ -230,13 +232,18 @@ public class IceMage : IceHeroes
         }
     }
 
+    public override void CancelActiveTargeting()
+    {
+        if (isSelectingArea) CancelSkill();
+    }
+
     // Hủy chọn vùng
     private void CancelSkill()
     {
         FinishSkillSelection();
 
         // Hoàn lại mana
-        currentMana = maxMana;
+        RefundSkillMana();
 
         Debug.Log("Đã hủy chọn vùng băng!");
     }
@@ -246,6 +253,7 @@ public class IceMage : IceHeroes
     {
         isSelectingArea = false;
         waitingForMouseRelease = false;
+        SkillFreezeController.EndTargetingFreeze(this);
 
         // Ẩn vòng tròn thay vì Destroy
         if (targetingCircleObject != null)

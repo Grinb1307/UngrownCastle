@@ -147,6 +147,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34176ee57dcc42aa8cf32e4bf55095d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  statsData: {fileID: 11400000, guid: ccc993d896f07934ba158fb1fdf79c01, type: 2}
   enemyName: Dummy
   maxHp: 1000
   moveSpeed: 0
@@ -158,6 +159,18 @@ MonoBehaviour:
   isFlying: 0
   castleStopX: -3.77
   targetCastle: {fileID: 0}
+  spriteFacesRight: 0
   walkAnimation: {fileID: 0}
   renderersToFlash: []
+  sortingGroup: {fileID: 0}
+  isRangedAttacker: 0
+  rangedStopDistance: 4.5
+  projectileSpeed: 7.5
+  projectileArcHeight: 0.85
+  muzzleFlashDuration: 0.14
+  muzzleFlashSprite: {fileID: 0}
+  cannonballSprite: {fileID: 0}
+  muzzleLocalOffsets:
+  - {x: -0.42, y: 0.23}
+  - {x: 0.06, y: 0.21}
   isTrainingDummy: 1

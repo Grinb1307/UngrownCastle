@@ -28,9 +28,11 @@ public class Druid : SummonHeroes
         Debug.Log($"Druid summoned {spawnedUnits.Count} Ent(s)!");
     }
 
+    public override bool HasActiveSkill => false;
+
     protected override bool CanUseSkill()
     {
-        return ent != null && !ent.IsEmpowered;
+        return false;
     }
 
     public override void UseSkill()

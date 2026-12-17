@@ -1,50 +1,77 @@
 
 using UnityEngine;
+using UngrownCastle.Enemies;
 
 public abstract class Heroes : MonoBehaviour, IHeroElement
 {
-    [Header("Element")]
-    [SerializeField] protected HeroElement elements = HeroElement.None;
-
-    [Header("Combat Stats")]
-    [SerializeField] protected float damage = 10f;
-    [SerializeField] protected float attackSpeed = 1f;
-    [SerializeField] protected float critChance = 0.2f;
-    [SerializeField] protected float critMultiplier = 2f;
-
-    [Header("Mana")]
-    [SerializeField] protected float maxMana = 100f;
-    [SerializeField] protected float currentMana = 100f;
-    [SerializeField] protected float manaRegen = 10f;
+    [Header("Stats & Skill Data (ScriptableObject)")]
+    [SerializeField] protected HeroStatsSO statsData;
+    [SerializeField] protected HeroSkillSO skillData;
 
     [Header("Target")]
-    [SerializeField] protected float attackRange = 8f;
     [SerializeField] protected LayerMask enemyLayer;
+
+    // Runtime combat/mana values populated from statsData in Awake()
+    protected HeroElement elements = HeroElement.None;
+    protected float damage = 10f;
+    protected float attackSpeed = 1f;
+    protected float critChance = 0.2f;
+    protected float critMultiplier = 2f;
+    protected float maxMana = 100f;
+    protected float currentMana = 100f;
+    protected float manaRegen = 10f;
+    protected float attackRange = 8f;
 
     protected Transform target;
 
     private float attackTimer;
     private float targetTimer;
+    private float tempDamageBonusMultiplier = 1f;
+    private float tempSpeedBonusMultiplier = 1f;
+    private float tempDamageBuffEndTime;
+    private float tempSpeedBuffEndTime;
 
     public float DamageMultiplier { get; set; } = 1f;
     public float SpeedMultiplier { get; set; } = 1f;
     public bool AutoSkill { get; set; }
     protected virtual bool IsTownArcher => false;
-    public float CritChance => Player.CombatBonus(PlayerSkill.CriticalChance, critChance, !IsTownArcher);
-    public float CritMultiplier => critMultiplier;
-    public float Range => attackRange;
-    public virtual string SkillDetails => HeroMarket.Technique(name);
     public virtual string DescribeSkill(float damageMultiplier) => SkillDetails;
-    public float BaseAttack => Player.AttackDamage(damage, false, IsTownArcher);
-    public float BaseSpeed => Player.CombatBonus(PlayerSkill.AttackSpeed, attackSpeed)
+    public virtual float CritChance => Player.CombatBonus(PlayerSkill.CriticalChance, statsData != null ? statsData.critChance : critChance, !IsTownArcher);
+    public virtual float CritMultiplier => statsData != null ? statsData.critMultiplier : critMultiplier;
+    public virtual float Range => statsData != null ? statsData.attackRange : attackRange;
+    public virtual string SkillDetails => HeroMarket.Technique(name);
+    public virtual float BaseAttack => Player.AttackDamage(statsData != null && !gameObject.scene.IsValid() ? statsData.damage : damage, false, IsTownArcher);
+    public virtual float BaseSpeed => Player.CombatBonus(PlayerSkill.AttackSpeed, statsData != null && !gameObject.scene.IsValid() ? statsData.attackSpeed : attackSpeed)
         * (IsTownArcher && Player.HasEffect("wind-feather") ? 1.3f : 1f);
-    public float ManaCost => maxMana;
-    public float RechargeSeconds => manaRegen > 0 ? Player.CombatBonus(PlayerSkill.Cooldown, maxMana / manaRegen) : 0;
-    public HeroElement Elements => elements;
+    public virtual float ManaCost => statsData != null ? statsData.maxMana : maxMana;
+    public virtual float CurrentMana => currentMana;
+    public virtual float ManaRatio
+    {
+        get
+        {
+            float m = ManaCost;
+            return m > 0f ? Mathf.Clamp01(currentMana / m) : 0f;
+        }
+    }
+    public virtual float RechargeSeconds
+    {
+        get
+        {
+            float m = ManaCost;
+            float r = statsData != null ? statsData.manaRegen : manaRegen;
+            return r > 0f ? Player.CombatBonus(PlayerSkill.Cooldown, m / r) : 0f;
+        }
+    }
+    public virtual bool HasActiveSkill => true;
+    protected virtual bool ConsumesCastleMana => true;
+    public bool UsesCastleMana => ConsumesCastleMana && GetComponentInParent<TownArcherGroup>() == null;
+    public HeroElement Elements => statsData != null && statsData.elements != HeroElement.None ? statsData.elements : elements;
+    public HeroStatsSO StatsData => statsData;
+    public HeroSkillSO SkillData => skillData;
 
     public bool HasElement(HeroElement element)
     {
-        return elements.HasElement(element);
+        return Elements.HasElement(element);
     }
 
     protected virtual HeroElement DefaultElements => HeroElement.None;
@@ -54,10 +81,92 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         elements = DefaultElements;
     }
 
+    public void ApplyStatsData()
+    {
+        if (statsData == null) return;
+
+        if (statsData.elements != HeroElement.None)
+        {
+            elements = statsData.elements;
+        }
+        damage = statsData.damage;
+        attackSpeed = statsData.attackSpeed;
+        critChance = statsData.critChance;
+        critMultiplier = statsData.critMultiplier;
+        maxMana = statsData.maxMana;
+        manaRegen = statsData.manaRegen;
+        attackRange = statsData.attackRange;
+    }
+
     protected virtual void Awake()
     {
+        ApplyStatsData();
         currentMana = maxMana;
+        attackTimer = 999f;
+        if (enemyLayer.value == 0)
+        {
+            int mask = LayerMask.GetMask("Enemy");
+            enemyLayer = mask != 0 ? (LayerMask)mask : (LayerMask)(~0);
+        }
+        EnsureClickableCollider();
     }
+
+    protected void EnsureClickableCollider()
+    {
+        if (GetComponent<Collider2D>() != null) return;
+        BoxCollider2D col = gameObject.AddComponent<BoxCollider2D>();
+        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(false);
+        if (renderers != null && renderers.Length > 0)
+        {
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
+            }
+            col.offset = transform.InverseTransformPoint(bounds.center);
+            Vector3 lossy = transform.lossyScale;
+            col.size = new Vector2(
+                Mathf.Abs(lossy.x) > 0.0001f ? bounds.size.x / Mathf.Abs(lossy.x) : bounds.size.x,
+                Mathf.Abs(lossy.y) > 0.0001f ? bounds.size.y / Mathf.Abs(lossy.y) : bounds.size.y
+            );
+        }
+        else
+        {
+            col.size = new Vector2(1.5f, 1.5f);
+        }
+    }
+
+    public void RestoreMana(float amount)
+    {
+        if (amount <= 0f || maxMana <= 0f) return;
+        currentMana = Mathf.Clamp(currentMana + amount, 0f, maxMana);
+    }
+
+    public virtual void ReduceCooldown(float seconds)
+    {
+        if (seconds <= 0f || maxMana <= 0f || manaRegen <= 0f) return;
+        float cdMultiplier = Mathf.Max(0.1f, GetEffectiveCooldownMultiplier());
+        float effectiveManaRegen = manaRegen / cdMultiplier;
+        RestoreMana(effectiveManaRegen * seconds);
+    }
+
+    public void ApplyTemporaryBuff(float damageMultiplier, float speedMultiplier, float duration)
+    {
+        if (duration <= 0f) return;
+        if (damageMultiplier > 1f)
+        {
+            tempDamageBonusMultiplier = Mathf.Max(tempDamageBonusMultiplier, damageMultiplier);
+            tempDamageBuffEndTime = Mathf.Max(tempDamageBuffEndTime, Time.time + duration);
+        }
+        if (speedMultiplier > 1f)
+        {
+            tempSpeedBonusMultiplier = Mathf.Max(tempSpeedBonusMultiplier, speedMultiplier);
+            tempSpeedBuffEndTime = Mathf.Max(tempSpeedBuffEndTime, Time.time + duration);
+        }
+    }
+
+    protected float ActiveTempDamageMultiplier => Time.time < tempDamageBuffEndTime ? tempDamageBonusMultiplier : 1f;
+    protected float ActiveTempSpeedMultiplier => Time.time < tempSpeedBuffEndTime ? tempSpeedBonusMultiplier : 1f;
 
     // Kiểm tra Hero đã đầy mana chưa
     public bool IsManaFull()
@@ -65,7 +174,25 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         return currentMana >= maxMana;
     }
 
-    internal void RestoreMana(float amount) => currentMana = Mathf.Min(maxMana, currentMana + amount);
+    public bool HasEnoughCastleMana()
+    {
+        if (!UsesCastleMana) return true;
+        CastleUpgrades castle = CastleUpgrades.ActiveCastle;
+        return castle == null || castle.HasEnoughMana(ManaCost);
+    }
+
+    protected void RefundSkillMana()
+    {
+        currentMana = maxMana;
+        if (UsesCastleMana && CastleUpgrades.ActiveCastle != null)
+        {
+            CastleUpgrades.ActiveCastle.GainMana(ManaCost);
+        }
+    }
+
+    public virtual void CancelActiveTargeting()
+    {
+    }
 
 
     protected virtual void Update()
@@ -75,24 +202,29 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         // Tìm Enemy
         FindTarget();
 
-        // Không có Enemy thì không làm gì
+        float effectiveAttackSpeed = GetEffectiveAttackSpeed();
+        float attackCooldown = effectiveAttackSpeed > 0f ? 1f / effectiveAttackSpeed : 0f;
+
+        // Không có Enemy thì giữ sạc sẵn đòn đánh đầu tiên
         if (target == null)
         {
-            attackTimer = 0f;
+            if (attackCooldown > 0f && attackTimer < attackCooldown)
+            {
+                attackTimer += Time.deltaTime;
+            }
             return;
         }
 
         // Có Enemy thì xoay hướng tấn công
         UpdateAim();
-        if (AutoSkill && IsManaFull() && CanUseSkill()) TryActivateSkill();
+        if (AutoSkill && IsManaFull() && CanUseSkill() && HasEnoughCastleMana()) TryActivateSkill();
 
-        float effectiveAttackSpeed = GetEffectiveAttackSpeed();
         if (effectiveAttackSpeed <= 0f)
             return;
 
         attackTimer += Time.deltaTime;
 
-        if (attackTimer >= 1f / effectiveAttackSpeed)
+        if (attackTimer >= attackCooldown)
         {
             PerformAttack();
             attackTimer = 0f;
@@ -108,7 +240,10 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
 
-        return BaseSpeed * speedMult * SpeedMultiplier;
+        // Runtime speed includes training and temporary archer buffs applied after Awake.
+        float speed = Player.CombatBonus(PlayerSkill.AttackSpeed, attackSpeed);
+        if (IsTownArcher && Player.HasEffect("wind-feather")) speed *= 1.3f;
+        return speed * speedMult * SpeedMultiplier * ActiveTempSpeedMultiplier;
     }
 
     protected float GetEffectiveCooldownMultiplier()
@@ -124,6 +259,8 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     private void OnMouseDown()
     {
         if (Round1Settings.BlocksGameplay) return;
+        if (SkillFreezeController.IsFrozen) return;
+        if (CastleLobby.IsLobbyModeActive) return;
         Debug.Log($"{gameObject.name}: Click detected!");
 
         TryActivateSkill();
@@ -132,6 +269,11 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     // Kích hoạt skill từ bên ngoài (vd: nhóm TownArcherGroup hoặc nút UI)
     public bool TryActivateSkill()
     {
+        if (!HasActiveSkill)
+        {
+            return false;
+        }
+
         if (!IsManaFull())
         {
             Debug.Log("Mana chưa đầy!");
@@ -144,9 +286,14 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
             return false;
         }
 
-        currentMana = 0f;
+        CastleUpgrades castle = UsesCastleMana ? CastleUpgrades.ActiveCastle : null;
+        if (castle != null && !castle.TrySpendMana(ManaCost))
+        {
+            Debug.Log($"{gameObject.name}: Không đủ mana tổng ({castle.Mana:0}/{ManaCost:0})!");
+            return false;
+        }
 
-        Debug.Log($"{gameObject.name}: Skill activated!");
+        currentMana = 0f;
 
         UseSkill();
         return true;
@@ -171,41 +318,72 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         );
     }
 
-    protected virtual void FindTarget()
+    protected static bool IsEnemyVisibleOnScreen(Enemy enemy)
     {
-        targetTimer += Time.deltaTime;
+        if (enemy == null || !enemy.gameObject.activeInHierarchy || enemy.IsDead)
+            return false;
 
-        if (targetTimer < 0.25f)
-            return;
+        Camera cam = Camera.main;
+        if (cam == null) return true;
 
-        targetTimer = 0f;
-
-        Collider2D[] enemies =
-            Physics2D.OverlapCircleAll(
-                transform.position,
-                attackRange,
-                enemyLayer
-            );
-
-        Transform nearest = null;
-        float minDistance = Mathf.Infinity;
-
-        foreach (Collider2D enemy in enemies)
+        Vector3 worldPos = enemy.transform.position;
+        Collider2D col = enemy.GetComponentInChildren<Collider2D>();
+        if (col != null && col.enabled)
         {
-            float distance = Vector2.Distance(
-                transform.position,
-                enemy.transform.position
-            );
+            worldPos = col.bounds.center;
+        }
 
-            if (distance < minDistance)
+        Vector3 vp = cam.WorldToViewportPoint(worldPos);
+        return vp.z > 0f && vp.x >= -0.02f && vp.x <= 1.02f && vp.y >= -0.05f && vp.y <= 1.05f;
+    }
+
+    protected Transform FindNearestOnScreenEnemy(Vector2 origin)
+    {
+        Enemy[] enemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+        Transform nearest = null;
+        float minSqrDistance = Mathf.Infinity;
+
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            Enemy enemy = enemies[i];
+            if (!IsEnemyVisibleOnScreen(enemy))
+                continue;
+
+            float sqrDist = ((Vector2)enemy.transform.position - origin).sqrMagnitude;
+            if (sqrDist < minSqrDistance)
             {
-                minDistance = distance;
+                minSqrDistance = sqrDist;
                 nearest = enemy.transform;
             }
         }
 
-        target = nearest;
+        return nearest;
+    }
 
+    protected virtual void FindTarget()
+    {
+        if (target != null)
+        {
+            Enemy currentEnemy = target.GetComponentInParent<Enemy>();
+            if (!IsEnemyVisibleOnScreen(currentEnemy))
+            {
+                target = null;
+            }
+        }
+
+        if (target == null)
+        {
+            target = FindNearestOnScreenEnemy(transform.position);
+            targetTimer = 0f;
+            return;
+        }
+
+        targetTimer += Time.deltaTime;
+        if (targetTimer < 0.15f)
+            return;
+
+        targetTimer = 0f;
+        target = FindNearestOnScreenEnemy(transform.position);
     }
 
     protected float CalculateDamage(bool isSkill = false)
@@ -213,15 +391,20 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         return CalculateDamageFromBase(damage, isSkill);
     }
 
+    public float CalculateDamageWithCrit(float baseDamage)
+    {
+        return CalculateDamageFromBase(baseDamage, true);
+    }
+
     protected float CalculateDamageFromBase(float baseDamage, bool isSkill = false)
     {
-        baseDamage = Player.AttackDamage(baseDamage * DamageMultiplier, isSkill, IsTownArcher);
+        baseDamage = Player.AttackDamage(baseDamage * DamageMultiplier * ActiveTempDamageMultiplier, isSkill, IsTownArcher);
         if (ElementSynergyManager.Instance != null)
         {
             return ElementSynergyManager.Instance.CalculateDamageWithSynergy(
                 baseDamage,
                 CritChance,
-                critMultiplier,
+                CritMultiplier,
                 elements
             );
         }
@@ -229,7 +412,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         bool critical = Random.value < CritChance;
 
         return critical
-            ? baseDamage * critMultiplier
+            ? baseDamage * CritMultiplier
             : baseDamage;
     }
     protected virtual void UpdateAim()
