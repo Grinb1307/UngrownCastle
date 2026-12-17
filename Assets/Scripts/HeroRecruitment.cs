@@ -208,7 +208,6 @@ public partial class Player
         data.wonWaves = Math.Max(data.wonWaves, data.clearedWaves) + 1;
         data.clearedWaves = Math.Max(number, data.clearedWaves);
         int previousLevel = PlayerLevel;
-<<<<<<< Updated upstream
         BigInteger goldWithBonus = ApplyRewardBonus(PlayerSkill.Gold, WaveReward(gold));
         if (HasEffect("coin-boon")) goldWithBonus *= 2;
         int earnedGold = CreditCurrency(RewardType.Coin, goldWithBonus, GetToday());
@@ -251,13 +250,6 @@ public partial class Player
         if (!victory) reward = reward * 60 / 100;
         if (HasEffect("sage-book")) reward = reward * 3 / 2;
         int earnedExperience = (int)BigInteger.Min(int.MaxValue, reward);
-=======
-        long scaledGold = (long)Math.Round(WaveReward(gold) * GoldBonusMultiplier);
-        long scaledXp = (long)Math.Round(WaveReward(xp) * XpBonusMultiplier);
-        int earnedGold = (int)Math.Min(int.MaxValue - (long)data.coin, Math.Max(0L, scaledGold));
-        int earnedExperience = (int)Math.Min(int.MaxValue, Math.Max(0L, scaledXp));
-        data.coin += earnedGold;
->>>>>>> Stashed changes
         long experience = (long)data.experience + earnedExperience;
         while (experience >= NextLevelExperience && data.playerLevel < int.MaxValue)
         {

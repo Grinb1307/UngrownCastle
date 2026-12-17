@@ -9,11 +9,11 @@ EditorBuildSettings:
     path: Assets/Scenes/Round1_ForestScene.unity
     guid: 28fd0df1a848a1247bdba963033ddaa4
   - enabled: 1
-    path: Assets/Scenes/Round2_Winter.unity
-    guid: c5c34598192eccb48aa7767d2513be0b
+    path: Assets/Scenes/Scene_Round2_winter.unity
+    guid: a82c7ed3dea94971acf57ebb06f915ea
   - enabled: 1
-    path: Assets/Scenes/Round3_Desert.unity
-    guid: 9a815a03bf766d34f96a5b46f4fbfd18
+    path: Assets/Scenes/scene_Round3_desert.unity
+    guid: 155dc840eacb4337bdd6eb7516469d29
   - enabled: 1
     path: Assets/Scenes/TestScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02

@@ -1,0 +1,2795 @@
+fileFormatVersion: 2
+guid: 210c508e15a9eda48b9cc0de24a0743a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7549213520592146557
+    second: new_desert_foreset_0
+  - first:
+      213: 8232312313736810308
+    second: new_desert_foreset_1
+  - first:
+      213: -2522595785837452178
+    second: new_desert_foreset_2
+  - first:
+      213: -1770584489413760530
+    second: new_desert_foreset_3
+  - first:
+      213: -6921763237823535470
+    second: new_desert_foreset_4
+  - first:
+      213: -8855113368197339039
+    second: new_desert_foreset_5
+  - first:
+      213: 6490382696639670457
+    second: new_desert_foreset_6
+  - first:
+      213: 4741884047185518207
+    second: new_desert_foreset_7
+  - first:
+      213: -539251321900597850
+    second: new_desert_foreset_8
+  - first:
+      213: -1538575168410441165
+    second: new_desert_foreset_9
+  - first:
+      213: 3619944310329469790
+    second: new_desert_foreset_10
+  - first:
+      213: -3505224650735433725
+    second: new_desert_foreset_11
+  - first:
+      213: -8544990119745088920
+    second: new_desert_foreset_12
+  - first:
+      213: -572356275698025179
+    second: new_desert_foreset_13
+  - first:
+      213: -4510362199133139790
+    second: new_desert_foreset_14
+  - first:
+      213: -7193877295292361244
+    second: new_desert_foreset_15
+  - first:
+      213: -126230556609070869
+    second: new_desert_foreset_16
+  - first:
+      213: 6451895473056612809
+    second: new_desert_foreset_17
+  - first:
+      213: 6736915356650637525
+    second: new_desert_foreset_18
+  - first:
+      213: -5079271902523053221
+    second: new_desert_foreset_19
+  - first:
+      213: 4177289583348743979
+    second: new_desert_foreset_20
+  - first:
+      213: -8129322631034555657
+    second: new_desert_foreset_21
+  - first:
+      213: -1118411258119788909
+    second: new_desert_foreset_22
+  - first:
+      213: 1390452975766668899
+    second: new_desert_foreset_23
+  - first:
+      213: 253087523754779
+    second: new_desert_foreset_24
+  - first:
+      213: 4851164634395141093
+    second: new_desert_foreset_25
+  - first:
+      213: 3863172981886845714
+    second: new_desert_foreset_26
+  - first:
+      213: 5296720375768324555
+    second: new_desert_foreset_27
+  - first:
+      213: 5505492211842245738
+    second: new_desert_foreset_28
+  - first:
+      213: -3313299250523251494
+    second: new_desert_foreset_29
+  - first:
+      213: -2916978071874843777
+    second: new_desert_foreset_30
+  - first:
+      213: -5125099299403664576
+    second: new_desert_foreset_31
+  - first:
+      213: -5825176735259058792
+    second: new_desert_foreset_32
+  - first:
+      213: -2392186595895137059
+    second: new_desert_foreset_33
+  - first:
+      213: 7650989732306475685
+    second: new_desert_foreset_34
+  - first:
+      213: -221380843822950134
+    second: new_desert_foreset_35
+  - first:
+      213: 5795745877282959804
+    second: new_desert_foreset_36
+  - first:
+      213: 240318031630833392
+    second: new_desert_foreset_37
+  - first:
+      213: -1459381307355225188
+    second: new_desert_foreset_38
+  - first:
+      213: 4131296612493231156
+    second: new_desert_foreset_39
+  - first:
+      213: -6544097320881315293
+    second: new_desert_foreset_40
+  - first:
+      213: 942559693903395741
+    second: new_desert_foreset_41
+  - first:
+      213: -3765917489057921346
+    second: new_desert_foreset_42
+  - first:
+      213: 6255607085815276710
+    second: new_desert_foreset_43
+  - first:
+      213: -4954426204553472680
+    second: new_desert_foreset_44
+  - first:
+      213: -416910380241295931
+    second: new_desert_foreset_45
+  - first:
+      213: 7197134229087434033
+    second: new_desert_foreset_46
+  - first:
+      213: 2679893320554385605
+    second: new_desert_foreset_47
+  - first:
+      213: 4879748623242013146
+    second: new_desert_foreset_48
+  - first:
+      213: -579462937649577389
+    second: new_desert_foreset_49
+  - first:
+      213: 7577162404647967282
+    second: new_desert_foreset_50
+  - first:
+      213: -4117465158202945885
+    second: new_desert_foreset_51
+  - first:
+      213: -2527958547137632550
+    second: new_desert_foreset_52
+  - first:
+      213: 1605734971163242022
+    second: new_desert_foreset_53
+  - first:
+      213: 5302894470288414531
+    second: new_desert_foreset_54
+  - first:
+      213: 2149696966171331144
+    second: new_desert_foreset_55
+  - first:
+      213: 3510550934452194399
+    second: new_desert_foreset_56
+  - first:
+      213: -5717647024787776291
+    second: new_desert_foreset_57
+  - first:
+      213: -4538560064277356191
+    second: new_desert_foreset_58
+  - first:
+      213: 9166167959661617443
+    second: new_desert_foreset_59
+  - first:
+      213: -2991237431051776657
+    second: new_desert_foreset_60
+  - first:
+      213: -4315800088589648480
+    second: new_desert_foreset_61
+  - first:
+      213: 4727993987644207699
+    second: new_desert_foreset_62
+  - first:
+      213: 2544982282134783371
+    second: new_desert_foreset_63
+  - first:
+      213: 1230251127347578527
+    second: new_desert_foreset_64
+  - first:
+      213: 205385141538079824
+    second: new_desert_foreset_65
+  - first:
+      213: -2184808597478920351
+    second: new_desert_foreset_66
+  - first:
+      213: -4434284021165815416
+    second: new_desert_foreset_67
+  - first:
+      213: -7841174239398981519
+    second: new_desert_foreset_68
+  - first:
+      213: 1511191490405283878
+    second: new_desert_foreset_69
+  - first:
+      213: 1168638983005969616
+    second: new_desert_foreset_70
+  - first:
+      213: -5947290409856651556
+    second: new_desert_foreset_71
+  - first:
+      213: -1171882159545837875
+    second: new_desert_foreset_72
+  - first:
+      213: 4828101333109000049
+    second: new_desert_foreset_73
+  - first:
+      213: -3368829370866718597
+    second: new_desert_foreset_74
+  - first:
+      213: -1382523891641007795
+    second: new_desert_foreset_75
+  - first:
+      213: -2787406866004728674
+    second: new_desert_foreset_76
+  - first:
+      213: 4386009335849283136
+    second: new_desert_foreset_77
+  - first:
+      213: -1673052396651019058
+    second: new_desert_foreset_78
+  - first:
+      213: -1570108966503931203
+    second: new_desert_foreset_79
+  - first:
+      213: -8610696728947451728
+    second: new_desert_foreset_80
+  - first:
+      213: 8755426713872154876
+    second: new_desert_foreset_81
+  - first:
+      213: 1426382100201318301
+    second: new_desert_foreset_82
+  - first:
+      213: -7369895587707976523
+    second: new_desert_foreset_83
+  - first:
+      213: 2995151335070655061
+    second: new_desert_foreset_84
+  - first:
+      213: -4993760761953603765
+    second: new_desert_foreset_85
+  - first:
+      213: 4780531666846512827
+    second: new_desert_foreset_86
+  - first:
+      213: 3404311299546230013
+    second: new_desert_foreset_87
+  - first:
+      213: 824117775832989153
+    second: new_desert_foreset_88
+  - first:
+      213: 127999899433793070
+    second: new_desert_foreset_89
+  - first:
+      213: -4173918154774334490
+    second: new_desert_foreset_90
+  - first:
+      213: -5444971218220620560
+    second: new_desert_foreset_91
+  - first:
+      213: -8048816777154836366
+    second: new_desert_foreset_92
+  - first:
+      213: -5346143815283581940
+    second: new_desert_foreset_93
+  - first:
+      213: 4021378909988707595
+    second: new_desert_foreset_94
+  - first:
+      213: -1347287704643804854
+    second: new_desert_foreset_95
+  - first:
+      213: 1219440118883453421
+    second: new_desert_foreset_96
+  - first:
+      213: -4303933795497438480
+    second: new_desert_foreset_97
+  - first:
+      213: -5809805410353885823
+    second: new_desert_foreset_98
+  - first:
+      213: 3523994853918633717
+    second: new_desert_foreset_99
+  - first:
+      213: 8334584894023683163
+    second: new_desert_foreset_100
+  - first:
+      213: 5638788304734386090
+    second: new_desert_foreset_101
+  - first:
+      213: -6148796744981774230
+    second: new_desert_foreset_102
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: new_desert_foreset_0
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 628
+        width: 40
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38f678bec4ecb3790800000000000000
+      internalID: -7549213520592146557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_1
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 642
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44f4b54ce6c0f3270800000000000000
+      internalID: 8232312313736810308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_2
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 642
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e64e2418f70fdfcd0800000000000000
+      internalID: -2522595785837452178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_3
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 584
+        width: 140
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee92dafa9ce9d67e0800000000000000
+      internalID: -1770584489413760530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_4
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 657
+        width: 17
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 296ab2e1205f0ff90800000000000000
+      internalID: -6921763237823535470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_5
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 659
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 168e8cade415c1580800000000000000
+      internalID: -8855113368197339039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_6
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 618
+        width: 32
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b8ac81dca8721a50800000000000000
+      internalID: 6490382696639670457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_7
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 661
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7e9596da6e8ec140800000000000000
+      internalID: 4741884047185518207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_8
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 635
+        width: 34
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ad7471a7c13488f0800000000000000
+      internalID: -539251321900597850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_9
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 626
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33aa8aa3902e5aae0800000000000000
+      internalID: -1538575168410441165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_10
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 594
+        width: 37
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5b62e3cb20ac3230800000000000000
+      internalID: 3619944310329469790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_11
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 626
+        width: 43
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 308c8fa60c0fa5fc0800000000000000
+      internalID: -3505224650735433725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_12
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 598
+        width: 61
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8621f5762c81a6980800000000000000
+      internalID: -8544990119745088920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_13
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 584
+        width: 57
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52dbd0eeff49e08f0800000000000000
+      internalID: -572356275698025179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_14
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 570
+        width: 148
+        height: 139
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bcc1501a79f761c0800000000000000
+      internalID: -4510362199133139790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_15
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 584
+        width: 55
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e5d958f6b63a2c90800000000000000
+      internalID: -7193877295292361244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_16
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 641
+        width: 35
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be834814af98f3ef0800000000000000
+      internalID: -126230556609070869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_17
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 645
+        width: 31
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c18d77cfbcb98950800000000000000
+      internalID: 6451895473056612809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_18
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 641
+        width: 136
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d8090bb2d45e7d50800000000000000
+      internalID: 6736915356650637525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_19
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 644
+        width: 85
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5bad74ad1dc289b0800000000000000
+      internalID: -5079271902523053221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_20
+      rect:
+        serializedVersion: 2
+        x: 1033
+        y: 621
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2ff07b6eb6b8f930800000000000000
+      internalID: 4177289583348743979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_21
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 569
+        width: 118
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f234a85328de2f80800000000000000
+      internalID: -8129322631034555657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_22
+      rect:
+        serializedVersion: 2
+        x: 1202
+        y: 568
+        width: 70
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 396e8f6e2ea9a70f0800000000000000
+      internalID: -1118411258119788909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_23
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 659
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36605715d91eb4310800000000000000
+      internalID: 1390452975766668899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_24
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 620
+        width: 48
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1353f78e26e00000800000000000000
+      internalID: 253087523754779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_25
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 626
+        width: 89
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e36f0c488cc25340800000000000000
+      internalID: 4851164634395141093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_26
+      rect:
+        serializedVersion: 2
+        x: 1421
+        y: 570
+        width: 94
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 213804beb5fbc9530800000000000000
+      internalID: 3863172981886845714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_27
+      rect:
+        serializedVersion: 2
+        x: 1433
+        y: 654
+        width: 13
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc99e385e1bb18940800000000000000
+      internalID: 5296720375768324555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_28
+      rect:
+        serializedVersion: 2
+        x: 1485
+        y: 679
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6469805fff676c40800000000000000
+      internalID: 5505492211842245738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_29
+      rect:
+        serializedVersion: 2
+        x: 1487
+        y: 675
+        width: 30
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adc5ef1e2ebc402d0800000000000000
+      internalID: -3313299250523251494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_30
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 628
+        width: 25
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7bcb4006efc487d0800000000000000
+      internalID: -2916978071874843777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_31
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 644
+        width: 49
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 043f074575dffd8b0800000000000000
+      internalID: -5125099299403664576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_32
+      rect:
+        serializedVersion: 2
+        x: 1590
+        y: 630
+        width: 23
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89d93055f90d82fa0800000000000000
+      internalID: -5825176735259058792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_33
+      rect:
+        serializedVersion: 2
+        x: 1608
+        y: 626
+        width: 35
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddc283327fe3dced0800000000000000
+      internalID: -2392186595895137059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_34
+      rect:
+        serializedVersion: 2
+        x: 1614
+        y: 649
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aad946ff96cd2a60800000000000000
+      internalID: 7650989732306475685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_35
+      rect:
+        serializedVersion: 2
+        x: 1644
+        y: 584
+        width: 120
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a095bd3ab4f7decf0800000000000000
+      internalID: -221380843822950134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_36
+      rect:
+        serializedVersion: 2
+        x: 1789
+        y: 577
+        width: 94
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb1b2ef0b20ae6050800000000000000
+      internalID: 5795745877282959804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_37
+      rect:
+        serializedVersion: 2
+        x: 1896
+        y: 596
+        width: 53
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f61a7cf9f7c55300800000000000000
+      internalID: 240318031630833392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_38
+      rect:
+        serializedVersion: 2
+        x: 1952
+        y: 625
+        width: 57
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c932f3fde6c3fbbe0800000000000000
+      internalID: -1459381307355225188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_39
+      rect:
+        serializedVersion: 2
+        x: 2082
+        y: 564
+        width: 76
+        height: 136
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4340f696160555930800000000000000
+      internalID: 4131296612493231156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_40
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 566
+        width: 106
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 322a845a822be25a0800000000000000
+      internalID: -6544097320881315293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_41
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 622
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9b76b63c05a41d00800000000000000
+      internalID: 942559693903395741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_42
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 626
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb685431ff5ccbbc0800000000000000
+      internalID: -3765917489057921346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_43
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 620
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a4af6c308160d650800000000000000
+      internalID: 6255607085815276710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_44
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 630
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85514bbdd975e3bb0800000000000000
+      internalID: -4954426204553472680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_45
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 628
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c56b82d736d63af0800000000000000
+      internalID: -416910380241295931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_46
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 568
+        width: 52
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 135bf85037b51e360800000000000000
+      internalID: 7197134229087434033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_47
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 614
+        width: 11
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c0169fb6c4e03520800000000000000
+      internalID: 2679893320554385605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_48
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 626
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad9aa81d48958b340800000000000000
+      internalID: 4879748623242013146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_49
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 596
+        width: 23
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35284e0478555f7f0800000000000000
+      internalID: -579462937649577389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_50
+      rect:
+        serializedVersion: 2
+        x: 1407
+        y: 629
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23a9c7ebf0d772960800000000000000
+      internalID: 7577162404647967282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_51
+      rect:
+        serializedVersion: 2
+        x: 1429
+        y: 624
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ae044ef043dbd6c0800000000000000
+      internalID: -4117465158202945885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_52
+      rect:
+        serializedVersion: 2
+        x: 1542
+        y: 626
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad6e2f65813eaecd0800000000000000
+      internalID: -2527958547137632550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_53
+      rect:
+        serializedVersion: 2
+        x: 1550
+        y: 628
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62e6b9fd277b84610800000000000000
+      internalID: 1605734971163242022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_54
+      rect:
+        serializedVersion: 2
+        x: 1638
+        y: 622
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3479ceebc6aa79940800000000000000
+      internalID: 5302894470288414531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_55
+      rect:
+        serializedVersion: 2
+        x: 1887
+        y: 626
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84a806b400245dd10800000000000000
+      internalID: 2149696966171331144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_56
+      rect:
+        serializedVersion: 2
+        x: 1950
+        y: 624
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5c40f5a97bf7b030800000000000000
+      internalID: 3510550934452194399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_57
+      rect:
+        serializedVersion: 2
+        x: 2056
+        y: 625
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddc94780356d6a0b0800000000000000
+      internalID: -5717647024787776291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_58
+      rect:
+        serializedVersion: 2
+        x: 2064
+        y: 626
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16169f8faabc301c0800000000000000
+      internalID: -4538560064277356191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_59
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 601
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 321a233e135c43f70800000000000000
+      internalID: 9166167959661617443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_60
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 600
+        width: 20
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6d8e4b976dfc76d0800000000000000
+      internalID: -2991237431051776657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_61
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 600
+        width: 31
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0adb30e7fa23b14c0800000000000000
+      internalID: -4315800088589648480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_62
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 566
+        width: 33
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35237b55b753d9140800000000000000
+      internalID: 4727993987644207699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_63
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 602
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b858e46d6e7915320800000000000000
+      internalID: 2544982282134783371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_64
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 594
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f968316d1eab21110800000000000000
+      internalID: 1230251127347578527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_65
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 586
+        width: 23
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0544583b2bca9d200800000000000000
+      internalID: 205385141538079824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_66
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 572
+        width: 51
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16fac0df7200ea1e0800000000000000
+      internalID: -2184808597478920351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_67
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 602
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88988353d224672c0800000000000000
+      internalID: -4434284021165815416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_68
+      rect:
+        serializedVersion: 2
+        x: 1019
+        y: 588
+        width: 35
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1701ea6d29d8e2390800000000000000
+      internalID: -7841174239398981519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_69
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 572
+        width: 35
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 628333567a4d8f410800000000000000
+      internalID: 1511191490405283878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_70
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 594
+        width: 22
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dc9ebc96f6d73010800000000000000
+      internalID: 1168638983005969616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_71
+      rect:
+        serializedVersion: 2
+        x: 1228
+        y: 596
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cde2860e1eaf67da0800000000000000
+      internalID: -5947290409856651556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_72
+      rect:
+        serializedVersion: 2
+        x: 1508
+        y: 576
+        width: 37
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc617a18263acbfe0800000000000000
+      internalID: -1171882159545837875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_73
+      rect:
+        serializedVersion: 2
+        x: 1572
+        y: 592
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1774d83059cd00340800000000000000
+      internalID: 4828101333109000049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_74
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 594
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b78269839838f31d0800000000000000
+      internalID: -3368829370866718597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_75
+      rect:
+        serializedVersion: 2
+        x: 1632
+        y: 576
+        width: 27
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d414f3178d940dce0800000000000000
+      internalID: -1382523891641007795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_76
+      rect:
+        serializedVersion: 2
+        x: 1656
+        y: 586
+        width: 20
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e94ad4349342159d0800000000000000
+      internalID: -2787406866004728674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_77
+      rect:
+        serializedVersion: 2
+        x: 1709
+        y: 592
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04ee7dcb04c3edc30800000000000000
+      internalID: 4386009335849283136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_78
+      rect:
+        serializedVersion: 2
+        x: 1894
+        y: 564
+        width: 129
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec4000f95bf18c8e0800000000000000
+      internalID: -1673052396651019058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_79
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 576
+        width: 10
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db2a0e8b63ad53ae0800000000000000
+      internalID: -1570108966503931203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_80
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 578
+        width: 19
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b8187a42f8a08880800000000000000
+      internalID: -8610696728947451728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_81
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 580
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf0c0514536818970800000000000000
+      internalID: 8755426713872154876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_82
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 574
+        width: 23
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d97a97c76f68bc310800000000000000
+      internalID: 1426382100201318301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_83
+      rect:
+        serializedVersion: 2
+        x: 1534
+        y: 570
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b482f6a20fd8b990800000000000000
+      internalID: -7369895587707976523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_84
+      rect:
+        serializedVersion: 2
+        x: 1542
+        y: 566
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5526c6f254ae09920800000000000000
+      internalID: 2995151335070655061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_85
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 586
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4fa87a8b0992bab0800000000000000
+      internalID: -4993760761953603765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_86
+      rect:
+        serializedVersion: 2
+        x: 1566
+        y: 589
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb674eff83cd75240800000000000000
+      internalID: 4780531666846512827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_87
+      rect:
+        serializedVersion: 2
+        x: 1634
+        y: 580
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfc2d42171b8e3f20800000000000000
+      internalID: 3404311299546230013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_88
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 578
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ed3c9130cadf6b00800000000000000
+      internalID: 824117775832989153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_89
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 566
+        width: 76
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e267909fa3fb6c100800000000000000
+      internalID: 127999899433793070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_90
+      rect:
+        serializedVersion: 2
+        x: 1729
+        y: 558
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e33f177d834316c0800000000000000
+      internalID: -4173918154774334490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_91
+      rect:
+        serializedVersion: 2
+        x: 2028
+        y: 566
+        width: 48
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f4ebb596839f64b0800000000000000
+      internalID: -5444971218220620560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_92
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2156
+        height: 570
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2784b7f19cbdc4090800000000000000
+      internalID: -8048816777154836366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_93
+      rect:
+        serializedVersion: 2
+        x: 1144
+        y: 549
+        width: 15
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0cdedb668eaec5b0800000000000000
+      internalID: -5346143815283581940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_94
+      rect:
+        serializedVersion: 2
+        x: 1196
+        y: 546
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0ddf1dffcecec730800000000000000
+      internalID: 4021378909988707595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_95
+      rect:
+        serializedVersion: 2
+        x: 1217
+        y: 548
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a41647a88f87d4de0800000000000000
+      internalID: -1347287704643804854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_96
+      rect:
+        serializedVersion: 2
+        x: 1229
+        y: 546
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de988e6c3525ce010800000000000000
+      internalID: 1219440118883453421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_97
+      rect:
+        serializedVersion: 2
+        x: 1252
+        y: 546
+        width: 22
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f29396240b5544c0800000000000000
+      internalID: -4303933795497438480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_98
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 124
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18dc6bdc2cc6f5fa0800000000000000
+      internalID: -5809805410353885823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_99
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 118
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5feef1216aeb7e030800000000000000
+      internalID: 3523994853918633717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_100
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 29
+        width: 9
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5c4e967dc46aa370800000000000000
+      internalID: 8334584894023683163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_101
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 19
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa7f15b6610014e40800000000000000
+      internalID: 5638788304734386090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: new_desert_foreset_102
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 14
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a60884b20f51baaa0800000000000000
+      internalID: -6148796744981774230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      new_desert_foreset_0: -7549213520592146557
+      new_desert_foreset_1: 8232312313736810308
+      new_desert_foreset_10: 3619944310329469790
+      new_desert_foreset_100: 8334584894023683163
+      new_desert_foreset_101: 5638788304734386090
+      new_desert_foreset_102: -6148796744981774230
+      new_desert_foreset_11: -3505224650735433725
+      new_desert_foreset_12: -8544990119745088920
+      new_desert_foreset_13: -572356275698025179
+      new_desert_foreset_14: -4510362199133139790
+      new_desert_foreset_15: -7193877295292361244
+      new_desert_foreset_16: -126230556609070869
+      new_desert_foreset_17: 6451895473056612809
+      new_desert_foreset_18: 6736915356650637525
+      new_desert_foreset_19: -5079271902523053221
+      new_desert_foreset_2: -2522595785837452178
+      new_desert_foreset_20: 4177289583348743979
+      new_desert_foreset_21: -8129322631034555657
+      new_desert_foreset_22: -1118411258119788909
+      new_desert_foreset_23: 1390452975766668899
+      new_desert_foreset_24: 253087523754779
+      new_desert_foreset_25: 4851164634395141093
+      new_desert_foreset_26: 3863172981886845714
+      new_desert_foreset_27: 5296720375768324555
+      new_desert_foreset_28: 5505492211842245738
+      new_desert_foreset_29: -3313299250523251494
+      new_desert_foreset_3: -1770584489413760530
+      new_desert_foreset_30: -2916978071874843777
+      new_desert_foreset_31: -5125099299403664576
+      new_desert_foreset_32: -5825176735259058792
+      new_desert_foreset_33: -2392186595895137059
+      new_desert_foreset_34: 7650989732306475685
+      new_desert_foreset_35: -221380843822950134
+      new_desert_foreset_36: 5795745877282959804
+      new_desert_foreset_37: 240318031630833392
+      new_desert_foreset_38: -1459381307355225188
+      new_desert_foreset_39: 4131296612493231156
+      new_desert_foreset_4: -6921763237823535470
+      new_desert_foreset_40: -6544097320881315293
+      new_desert_foreset_41: 942559693903395741
+      new_desert_foreset_42: -3765917489057921346
+      new_desert_foreset_43: 6255607085815276710
+      new_desert_foreset_44: -4954426204553472680
+      new_desert_foreset_45: -416910380241295931
+      new_desert_foreset_46: 7197134229087434033
+      new_desert_foreset_47: 2679893320554385605
+      new_desert_foreset_48: 4879748623242013146
+      new_desert_foreset_49: -579462937649577389
+      new_desert_foreset_5: -8855113368197339039
+      new_desert_foreset_50: 7577162404647967282
+      new_desert_foreset_51: -4117465158202945885
+      new_desert_foreset_52: -2527958547137632550
+      new_desert_foreset_53: 1605734971163242022
+      new_desert_foreset_54: 5302894470288414531
+      new_desert_foreset_55: 2149696966171331144
+      new_desert_foreset_56: 3510550934452194399
+      new_desert_foreset_57: -5717647024787776291
+      new_desert_foreset_58: -4538560064277356191
+      new_desert_foreset_59: 9166167959661617443
+      new_desert_foreset_6: 6490382696639670457
+      new_desert_foreset_60: -2991237431051776657
+      new_desert_foreset_61: -4315800088589648480
+      new_desert_foreset_62: 4727993987644207699
+      new_desert_foreset_63: 2544982282134783371
+      new_desert_foreset_64: 1230251127347578527
+      new_desert_foreset_65: 205385141538079824
+      new_desert_foreset_66: -2184808597478920351
+      new_desert_foreset_67: -4434284021165815416
+      new_desert_foreset_68: -7841174239398981519
+      new_desert_foreset_69: 1511191490405283878
+      new_desert_foreset_7: 4741884047185518207
+      new_desert_foreset_70: 1168638983005969616
+      new_desert_foreset_71: -5947290409856651556
+      new_desert_foreset_72: -1171882159545837875
+      new_desert_foreset_73: 4828101333109000049
+      new_desert_foreset_74: -3368829370866718597
+      new_desert_foreset_75: -1382523891641007795
+      new_desert_foreset_76: -2787406866004728674
+      new_desert_foreset_77: 4386009335849283136
+      new_desert_foreset_78: -1673052396651019058
+      new_desert_foreset_79: -1570108966503931203
+      new_desert_foreset_8: -539251321900597850
+      new_desert_foreset_80: -8610696728947451728
+      new_desert_foreset_81: 8755426713872154876
+      new_desert_foreset_82: 1426382100201318301
+      new_desert_foreset_83: -7369895587707976523
+      new_desert_foreset_84: 2995151335070655061
+      new_desert_foreset_85: -4993760761953603765
+      new_desert_foreset_86: 4780531666846512827
+      new_desert_foreset_87: 3404311299546230013
+      new_desert_foreset_88: 824117775832989153
+      new_desert_foreset_89: 127999899433793070
+      new_desert_foreset_9: -1538575168410441165
+      new_desert_foreset_90: -4173918154774334490
+      new_desert_foreset_91: -5444971218220620560
+      new_desert_foreset_92: -8048816777154836366
+      new_desert_foreset_93: -5346143815283581940
+      new_desert_foreset_94: 4021378909988707595
+      new_desert_foreset_95: -1347287704643804854
+      new_desert_foreset_96: 1219440118883453421
+      new_desert_foreset_97: -4303933795497438480
+      new_desert_foreset_98: -5809805410353885823
+      new_desert_foreset_99: 3523994853918633717
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

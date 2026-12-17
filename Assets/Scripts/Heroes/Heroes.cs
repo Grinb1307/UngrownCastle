@@ -242,36 +242,19 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         float speedMult = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
-        float playerSpeedMult = Player.ActivePlayer != null
-            ? Player.ActivePlayer.AttackSpeedMultiplier
-            : 1f;
 
-<<<<<<< Updated upstream
         // Runtime speed includes training and temporary archer buffs applied after Awake.
         float speed = Player.CombatBonus(PlayerSkill.AttackSpeed, attackSpeed);
         if (IsTownArcher && Player.HasEffect("wind-feather")) speed *= 1.3f;
         return speed * speedMult * SpeedMultiplier * ActiveTempSpeedMultiplier;
-=======
-        return attackSpeed * speedMult * SpeedMultiplier * ActiveTempSpeedMultiplier * playerSpeedMult;
->>>>>>> Stashed changes
     }
 
     protected float GetEffectiveCooldownMultiplier()
     {
-<<<<<<< Updated upstream
         float multiplier = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetCooldownMultiplier(elements)
             : 1f;
         return IsTownArcher ? multiplier : Player.CombatBonus(PlayerSkill.Cooldown, multiplier);
-=======
-        float synergyCd = ElementSynergyManager.Instance != null
-            ? ElementSynergyManager.Instance.GetCooldownMultiplier(elements)
-            : 1f;
-        float playerCd = Player.ActivePlayer != null
-            ? Player.ActivePlayer.SkillCooldownMultiplier
-            : 1f;
-        return synergyCd * playerCd;
->>>>>>> Stashed changes
     }
 
 
@@ -418,29 +401,18 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
     protected float CalculateDamageFromBase(float baseDamage, bool isSkill = false)
     {
-<<<<<<< Updated upstream
         baseDamage = Player.AttackDamage(baseDamage * DamageMultiplier * ActiveTempDamageMultiplier, isSkill, IsTownArcher);
-=======
-        float playerDamageMult = Player.ActivePlayer != null
-            ? Player.ActivePlayer.HeroDamageMultiplier
-            : 1f;
-        float effectiveCritChance = Mathf.Clamp01(
-            CritChance + (Player.ActivePlayer != null ? Player.ActivePlayer.CritChanceBonus : 0f)
-        );
-
-        baseDamage *= DamageMultiplier * ActiveTempDamageMultiplier * playerDamageMult;
->>>>>>> Stashed changes
         if (ElementSynergyManager.Instance != null)
         {
             return ElementSynergyManager.Instance.CalculateDamageWithSynergy(
                 baseDamage,
-                effectiveCritChance,
+                CritChance,
                 CritMultiplier,
                 elements
             );
         }
 
-        bool critical = Random.value < effectiveCritChance;
+        bool critical = Random.value < CritChance;
 
         return critical
             ? baseDamage * CritMultiplier

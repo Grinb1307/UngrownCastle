@@ -188,20 +188,8 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-<<<<<<< Updated upstream
 
 
-=======
-        if (PlayerSkillsPanel != null)
-        {
-            PlayerSkillsUI skillsUI = PlayerSkillsPanel.GetComponent<PlayerSkillsUI>();
-            if (skillsUI == null)
-            {
-                skillsUI = PlayerSkillsPanel.AddComponent<PlayerSkillsUI>();
-            }
-            skillsUI.InitializeFromManager();
-        }
->>>>>>> Stashed changes
     }
 
     // Update is called once per frame

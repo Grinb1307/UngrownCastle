@@ -304,7 +304,6 @@ public sealed partial class CastleLobby : MonoBehaviour
 
     private void ShowWaveResult(WaveResult result)
     {
-<<<<<<< Updated upstream
         Close();
         var asset = Resources.Load<GameObject>("WaveClearPopup");
         if (!asset || !asset.TryGetComponent<WaveClearPopup>(out var prefab))
@@ -322,23 +321,6 @@ public sealed partial class CastleLobby : MonoBehaviour
             Close();
             waves.ContinueAfterResult();
         });
-=======
-        bool levelUp = result.Level > result.PreviousLevel;
-        string rewards = $"<color=#FFCF67>+{result.Gold:N0} gold</color>     <color=#B6EF67>+{result.Experience:N0} XP</color>";
-        if (levelUp)
-        {
-            int gainedLevels = result.Level - result.PreviousLevel;
-            rewards += $"\nLevel up!   {result.PreviousLevel} → {result.Level}   (+{gainedLevels} điểm chỉ số)";
-        }
-        if (result.Loot != null) rewards += $"\nBoss treasure: {HeroMarket.ItemName(result.Loot)}";
-
-        int bodyHeight = 88 + (levelUp ? 38 : 0) + (result.Loot != null ? 50 : 0);
-        Window($"Wave {result.Wave} cleared!", 540, bodyHeight + 180, false, Close);
-        var body = Box("Wave rewards", panel, Ink);
-        Place(body, 26, 82, 488, bodyHeight);
-        Label(body, rewards, 23).lineSpacing = 1.2f;
-        Button(panel, "Continue", 165, bodyHeight + 98, 210, 56, Close);
->>>>>>> Stashed changes
     }
 
     private void OpenSlot(int slot)
@@ -599,11 +581,6 @@ public sealed partial class CastleLobby : MonoBehaviour
         text.fontStyle = FontStyle.Bold;
         text.color = enabled ? Gold : new Color(.78f, .73f, .64f);
         text.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
-<<<<<<< Updated upstream
-=======
-        if (caption == "Weapon" || caption == "Charm") text.rectTransform.offsetMax = new Vector2(0, -72);
-        return r;
->>>>>>> Stashed changes
     }
 
     private static Sprite LoadArtwork(string resource)
