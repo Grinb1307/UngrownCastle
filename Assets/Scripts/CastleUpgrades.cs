@@ -92,7 +92,9 @@ public class CastleUpgrades : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (amount <= 0f || player == null || !player.IsReady) return;
-        missingHealth = Mathf.Min(MaxHealth, missingHealth + amount);
+        float mitigatedDamage = amount * (1f - Defender.GetTotalDamageReduction());
+        if (mitigatedDamage <= 0f) return;
+        missingHealth = Mathf.Min(MaxHealth, missingHealth + mitigatedDamage);
         RefreshHealth();
     }
 

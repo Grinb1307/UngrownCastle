@@ -1,52 +1,49 @@
 using UnityEngine;
-using UngrownCastle.Enemies;
 
 public class MilitaryBandM : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.None;
-    public override string SkillDetails => $"<b>War March</b>\nBoosts all castle heroes' damage by {(damageBuffMultiplier - 1f):P0} for {buffDuration:0.#} s and grants +{bonusGold} G.";
+    public override bool HasActiveSkill => false;
+    protected override bool ConsumesCastleMana => false;
+    public override string SkillDetails => $"<b>War March</b>\nPassive: Increases Gold earned by {bonusGoldPercent:P0}.";
 
-    [Header("Military Band (M) Skill")]
-    [SerializeField] private float damageBuffMultiplier = 1.30f;
-    [SerializeField] private float buffDuration = 6f;
-    [SerializeField] private int bonusGold = 25;
+    [Header("Military Band (M) Support")]
+    [SerializeField] private float bonusGoldPercent = 0.40f;
 
     public MilitaryBandM()
     {
         elements = HeroElement.None;
-        damage = 10f;
-        attackSpeed = 0.8f;
-        critChance = 0.20f;
-        critMultiplier = 2.0f;
+        damage = 0f;
+        attackSpeed = 0f;
+        critChance = 0f;
+        critMultiplier = 1f;
         maxMana = 100f;
-        manaRegen = 12f;
-        attackRange = 12f;
+        manaRegen = 0f;
+        attackRange = 0f;
+    }
+
+    public static float GetTotalBonusGoldMultiplier()
+    {
+        MilitaryBandM[] bands = FindObjectsByType<MilitaryBandM>(FindObjectsSortMode.None);
+        float bonus = 0f;
+        for (int i = 0; i < bands.Length; i++)
+        {
+            MilitaryBandM band = bands[i];
+            if (band != null && band.gameObject.activeInHierarchy)
+            {
+                bonus += Mathf.Max(0f, band.bonusGoldPercent);
+            }
+        }
+        return 1f + bonus;
     }
 
     protected override void PerformAttack()
     {
-        if (target == null) return;
-        Enemy enemy = target.GetComponentInParent<Enemy>();
-        if (enemy != null && !enemy.IsDead)
-        {
-            enemy.TakeDamage(CalculateDamage());
-            ElementSynergyManager.NotifyEnemyHit(enemy, Elements);
-        }
+        // Support hero does not perform basic attacks
     }
 
     public override void UseSkill()
     {
-        Heroes[] allHeroes = FindObjectsByType<Heroes>(FindObjectsSortMode.None);
-        foreach (Heroes hero in allHeroes)
-        {
-            if (hero == null || !hero.gameObject.activeInHierarchy) continue;
-            hero.ApplyTemporaryBuff(damageBuffMultiplier, 1f, buffDuration);
-        }
-
-        CastleUpgrades castle = FindFirstObjectByType<CastleUpgrades>();
-        if (castle != null && castle.Owner != null && bonusGold > 0)
-        {
-            castle.Owner.AwardGold(bonusGold);
-        }
+        // Passive support only
     }
 }

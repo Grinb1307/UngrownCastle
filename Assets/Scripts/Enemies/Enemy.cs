@@ -555,12 +555,19 @@ namespace UngrownCastle.Enemies
                 walkAnimation.OnDeath();
             }
 
+            int finalGoldReward = goldReward > 0
+                ? Mathf.Max(1, Mathf.RoundToInt(goldReward * MilitaryBandM.GetTotalBonusGoldMultiplier()))
+                : 0;
+            int finalExpReward = expReward > 0
+                ? Mathf.Max(1, Mathf.RoundToInt(expReward * MilitaryBandF.GetTotalBonusExpMultiplier()))
+                : 0;
+
             if (!isTrainingDummy)
             {
-                if (WaveKillReward != null) WaveKillReward(goldReward, expReward);
-                else if (rewardOwner != null) rewardOwner.AwardGold(goldReward);
+                if (WaveKillReward != null) WaveKillReward(finalGoldReward, finalExpReward);
+                else if (rewardOwner != null) rewardOwner.AwardGold(finalGoldReward);
             }
-            Debug.Log($"[{enemyName}] died! +{goldReward} Gold, +{expReward} Exp");
+            Debug.Log($"[{enemyName}] died! +{finalGoldReward} Gold, +{finalExpReward} Exp");
             StartCoroutine(FadeAndDestroyRoutine());
         }
 
