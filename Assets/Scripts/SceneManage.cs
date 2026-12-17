@@ -10,20 +10,7 @@ public class SceneManage : MonoBehaviour
         i = this;
     }
     
-    public void LoadRound1()
-    {
-        SceneManager.LoadScene("Round1_ForestScene");
-    }
-
-    public void LoadRound2()
-    {
-        SceneManager.LoadScene("Round2_Winter");
-    }
-
-    public void LoadRound3()
-    {
-        SceneManager.LoadScene("Round3_Desert");
-    }
+  
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

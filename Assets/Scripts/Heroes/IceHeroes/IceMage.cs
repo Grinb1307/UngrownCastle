@@ -4,7 +4,13 @@ using UnityEngine.Serialization;
 
 public class IceMage : IceHeroes
 {
-    public override string SkillDetails => $"<b>Ice Spikes</b>\n{skillDamage:0.#} damage in a {skillRadius:0.#} radius. Freezes for {freezeDuration:0.#} s.";
+    public override string SkillDetails => DescribeSkill(DamageMultiplier);
+    public override string DescribeSkill(float damageMultiplier) =>
+        GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Gai băng</b>\nGây {SpikeDamage(damageMultiplier):0.#} sát thương trong bán kính {skillRadius:0.#} và đóng băng {freezeDuration:0.#} giây.")
+            : GameLanguage.Format($"<b>Ice Spikes</b>\n{SpikeDamage(damageMultiplier):0.#} damage in a {skillRadius:0.#} radius. Freezes for {freezeDuration:0.#} s.");
+
+    private float SpikeDamage(float multiplier) => Player.CombatBonus(PlayerSkill.HeroDamage, skillDamage * multiplier);
 
     [Header("Ice Mage Skill")]
     [SerializeField] private GameObject iceSpikeZonePrefab;
@@ -164,7 +170,7 @@ public class IceMage : IceHeroes
 
             iceZone.Initialize(
                 skillRadius,
-                skillDamage * damageMult,
+                SpikeDamage(DamageMultiplier) * damageMult,
                 freezeDuration * durationMult,
                 skillLifetime * durationMult,
                 enemyLayer

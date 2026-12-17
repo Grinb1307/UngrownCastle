@@ -100,6 +100,7 @@ public class Succubus : MonoBehaviour, IHeroElement
         float speedMult = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
+        speedMult = Player.CombatBonus(PlayerSkill.AttackSpeed, speedMult);
         float effectiveInterval = attackInterval / Mathf.Max(0.1f, speedMult);
         float effectiveSlashDuration = slashDuration / Mathf.Max(0.1f, speedMult);
 
@@ -255,7 +256,7 @@ public class Succubus : MonoBehaviour, IHeroElement
         // Gây sát thương lên đúng 1 Enemy mục tiêu
         if (enemy != null && !enemy.IsDead)
         {
-            enemy.TakeDamage(attackDamage);
+            enemy.TakeDamage(Player.RollHeroAttack(attackDamage));
         }
 
         animTimer = 0f;

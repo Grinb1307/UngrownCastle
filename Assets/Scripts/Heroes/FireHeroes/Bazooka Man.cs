@@ -3,7 +3,9 @@ using UnityEngine;
 
 public class BazookaMan : FireHeroes
 {
-    public override string SkillDetails => $"<b>Shell Barrage</b>\n{skillShotCount} shells at {skillDamageMultiplier:0.#}× damage and {skillExplosionMultiplier:0.#}× blast radius.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Pháo kích</b>\nBắn {skillShotCount} quả đạn với sát thương ×{skillDamageMultiplier:0.#} và bán kính nổ ×{skillExplosionMultiplier:0.#}.")
+            : GameLanguage.Format($"<b>Shell Barrage</b>\n{skillShotCount} shells at {skillDamageMultiplier:0.#}× damage and {skillExplosionMultiplier:0.#}× blast radius.");
 
     [Header("Bazooka Projectile")]
     [SerializeField] private GameObject bazookaPrefab;
@@ -124,7 +126,7 @@ public class BazookaMan : FireHeroes
         }
 
         // Tính sát thương
-        float projectileDamage = CalculateDamage();
+        float projectileDamage = CalculateDamage(isSkill: enhanced);
 
         if (enhanced)
         {

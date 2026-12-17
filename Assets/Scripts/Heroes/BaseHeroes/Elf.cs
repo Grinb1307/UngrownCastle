@@ -4,7 +4,9 @@ using System.Collections;
 
 public class Elf : BaseHeroes
 {
-    public override string SkillDetails => $"<b>Rapid Fire</b>\n{attackSpeedMultiplier:0.#}× attack speed and {attackDamageMultiplier:0.#}× damage for {skillDuration:0.#} s.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Bắn nhanh</b>\nTốc đánh ×{attackSpeedMultiplier:0.#} và sát thương ×{attackDamageMultiplier:0.#} trong {skillDuration:0.#} giây.")
+            : GameLanguage.Format($"<b>Rapid Fire</b>\n{attackSpeedMultiplier:0.#}× attack speed and {attackDamageMultiplier:0.#}× damage for {skillDuration:0.#} s.");
 
     [Header("Rapid Fire Skill")]
     [SerializeField] private float attackSpeedMultiplier = 2f;

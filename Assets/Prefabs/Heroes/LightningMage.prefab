@@ -461,8 +461,8 @@ Transform:
   m_GameObject: {fileID: 4558782745169298229}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.082, y: -0.009, z: 0.05953038}
-  m_LocalScale: {x: 1.1576, y: 1.1747, z: 1}
+  m_LocalPosition: {x: -0.3775, y: 0.0193, z: 0.05953038}
+  m_LocalScale: {x: 1.0425434, y: 0.8107119, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1163280160735629214}
@@ -801,6 +801,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2933fc10019ff0c4ca95cb398556950f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  elements: 4
   Stick: {fileID: 1395808756028344827}
   LightningBall: {fileID: 5995489544963210959}
   StickEndZ: -100
@@ -810,7 +811,7 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
-  attackInterval: 1.5
+  attackInterval: 0.7
   attackDamage: 15
   skillDamage: 40
   skillRadius: 1

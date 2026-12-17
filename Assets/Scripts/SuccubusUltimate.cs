@@ -301,7 +301,7 @@ public class SuccubusUltimate : MonoBehaviour
 
         // Hồi chiêu
         float timer = 0f;
-        while (timer < ultimateCooldown)
+        while (timer < Player.CombatBonus(PlayerSkill.Cooldown, ultimateCooldown))
         {
             timer += Time.deltaTime;
             yield return null;

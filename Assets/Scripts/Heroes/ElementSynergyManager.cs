@@ -469,47 +469,47 @@ public class ElementSynergyManager : MonoBehaviour
 
         if (IsFireTier3Active)
         {
-            descriptions.Add("Hỏa (3): +25% DMG, +25% Crit, +50% Crit DMG");
+            descriptions.Add(GameLanguage.Pick("Hỏa (3)  +25% sát thương, +25% chí mạng, +50% sát thương chí mạng", "Fire (3)  +25% damage, +25% critical chance, +50% critical damage"));
         }
         if (IsFireTier5Active)
         {
-            descriptions.Add("Hỏa (5): Thiêu đốt 10% MaxHP / 0.5s (2.5s)");
+            descriptions.Add(GameLanguage.Pick("Hỏa (5)  Thiêu đốt 10% máu tối đa mỗi 0,5 giây trong 2,5 giây", "Fire (5)  Burn 10% max HP every 0.5s for 2.5s"));
         }
 
         if (IsIceTier3Active)
         {
-            descriptions.Add("Băng (3): +30% Duration & +30% DMG Skill");
+            descriptions.Add(GameLanguage.Pick("Băng (3)  +30% thời gian và sát thương kỹ năng", "Ice (3)  +30% skill duration and damage"));
         }
         if (IsIceTier5Active)
         {
-            descriptions.Add("Băng (5): Enemy -50% Tốc chạy (Cyan), -25% DMG");
+            descriptions.Add(GameLanguage.Pick("Băng (5)  Địch giảm 50% tốc chạy và 25% sát thương", "Ice (5)  Enemies lose 50% movement speed and 25% damage"));
         }
 
         if (IsElectricTier5Active)
         {
-            descriptions.Add("Điện (5): Điện +100% AS, -30% CD | Khác +50% AS");
+            descriptions.Add(GameLanguage.Pick("Điện (5)  +100% tốc đánh, −30% hồi chiêu. Hệ khác +50% tốc đánh", "Lightning (5)  +100% attack speed, −30% cooldown. Others gain 50% attack speed"));
         }
         else if (IsElectricTier3Active)
         {
-            descriptions.Add("Điện (3): Điện +50% Tốc đánh, -15% Hồi chiêu");
+            descriptions.Add(GameLanguage.Pick("Điện (3)  +50% tốc đánh, −15% hồi chiêu", "Lightning (3)  +50% attack speed, −15% cooldown"));
         }
 
         if (IsPoisonTier5Active)
         {
-            descriptions.Add("Độc (5): Tối đa 50 stack, 0.5% MaxHP / 4s");
+            descriptions.Add(GameLanguage.Pick("Độc (5)  Tối đa 50 cộng dồn, 0,5% máu tối đa / 4 giây", "Poison (5)  Up to 50 stacks, 0.5% max HP / 4s"));
         }
         else if (IsPoisonTier3Active)
         {
-            descriptions.Add("Độc (3): Tối đa 30 stack, 0.2% MaxHP / 2s");
+            descriptions.Add(GameLanguage.Pick("Độc (3)  Tối đa 30 cộng dồn, 0,2% máu tối đa / 2 giây", "Poison (3)  Up to 30 stacks, 0.2% max HP / 2s"));
         }
 
         if (IsSummonTier3Active)
         {
-            descriptions.Add("Triệu hồi (3): Vật triệu hồi +20% DMG & +20% Thời gian");
+            descriptions.Add(GameLanguage.Pick("Triệu hồi (3)  +20% sát thương và thời gian tồn tại", "Summon (3)  +20% summon damage and duration"));
         }
         if (IsSummonTier5Active)
         {
-            descriptions.Add("Triệu hồi (5): x2 Số lượng vật triệu hồi");
+            descriptions.Add(GameLanguage.Pick("Triệu hồi (5)  Gấp đôi số lính triệu hồi", "Summon (5)  Double the number of summons"));
         }
 
         return descriptions;

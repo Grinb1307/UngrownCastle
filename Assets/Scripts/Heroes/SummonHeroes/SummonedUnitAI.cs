@@ -4,7 +4,7 @@ using UngrownCastle.Enemies;
 
 [RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(SortingGroup))]
-public abstract class SummonedUnitAI : MonoBehaviour
+public abstract class SummonedUnitAI : SummonHealth
 {
     [Header("Combat")]
     [SerializeField] protected float damage = 30f;
@@ -133,8 +133,9 @@ public abstract class SummonedUnitAI : MonoBehaviour
         sortingGroup.sortingOrder = sortingOrderBase - Mathf.RoundToInt(footY * sortingPrecision);
     }
 
-    protected virtual void OnDisable()
+    protected override void OnDisable()
     {
+        base.OnDisable();
         isAttacking = false;
         isWalking = false;
         hasDealtDamageThisAttack = false;

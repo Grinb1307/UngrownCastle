@@ -5,7 +5,9 @@ using UngrownCastle.Enemies;
 
 public class IceSocceress : IceHeroes
 {
-    public override string SkillDetails => $"<b>Ice Rain</b>\n{rainDropCount} ice shards over {rainDuration:0.#} s. Freezes for {freezeDuration:0.#} s.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Mưa băng</b>\nThả {rainDropCount} mảnh băng trong {rainDuration:0.#} giây và đóng băng {freezeDuration:0.#} giây.")
+            : GameLanguage.Format($"<b>Ice Rain</b>\n{rainDropCount} ice shards over {rainDuration:0.#} s. Freezes for {freezeDuration:0.#} s.");
 
     [Header("Ice Rain Sprites")]
     [SerializeField] private Sprite[] iceRainSprites;
@@ -169,7 +171,7 @@ public class IceSocceress : IceHeroes
             ? ElementSynergyManager.Instance.GetSkillDurationMultiplier(Elements)
             : 1f;
 
-        float finalSkillDamage = skillDamage * damageMult;
+        float finalSkillDamage = Player.CombatBonus(PlayerSkill.HeroDamage, skillDamage * DamageMultiplier * damageMult);
         float finalFreezeDuration = freezeDuration * durationMult;
 
         foreach (Collider2D hit in hits)

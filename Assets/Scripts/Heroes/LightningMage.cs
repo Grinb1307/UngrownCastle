@@ -304,7 +304,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
 
         if (target != null && !isAttacking)
         {
-            attackTimer += Time.deltaTime;
+            attackTimer += Player.CombatBonus(PlayerSkill.AttackSpeed, Time.deltaTime);
             if (attackTimer >= attackInterval)
             {
                 attackTimer = 0f;
@@ -459,7 +459,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
             LightningBallScript ballScript = clone.GetComponent<LightningBallScript>();
             if (ballScript != null)
             {
-                ballScript.Initialize(target, firePos, attackDamage);
+                ballScript.Initialize(target, firePos, Player.RollHeroAttack(attackDamage));
             }
         }
 
@@ -517,7 +517,7 @@ public class LightningMage : MonoBehaviour, IHeroElement
 
     IEnumerator SkillCooldownRoutine()
     {
-        yield return new WaitForSeconds(cooldownTime);
+        yield return new WaitForSeconds(Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime));
         isReadyToUse = true;
     }
 

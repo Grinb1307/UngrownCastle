@@ -9,8 +9,8 @@ public static class DefenseProgression
     public const int MaxHeroes = 12;
 
     public const int HeroTier2CastleLevel = 5;  // 4 purchases -> 6 heroes
-    public const int HeroTier3CastleLevel = 12; // 11 purchases -> 9 heroes
-    public const int HeroTier4CastleLevel = 24; // 23 purchases -> 12 heroes
+    public const int HeroTier3CastleLevel = 25; // 11 purchases -> 9 heroes
+    public const int HeroTier4CastleLevel = 50; // 23 purchases -> 12 heroes
 
     // Per-rank Town Archer stat increments (applied to 1 archer per upgrade after reaching 20 archers).
     public const float ArcherDamagePerRank = 0.5f;

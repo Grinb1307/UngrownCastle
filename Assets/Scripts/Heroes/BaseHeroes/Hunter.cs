@@ -4,7 +4,9 @@ using System.Collections.Generic;
 
 public class Hunter : BaseHeroes
 {
-    public override string SkillDetails => $"<b>Rally</b>\nTown Archers fire {attackSpeedMultiplier:0.#}× faster for {skillDuration:0.#} s.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Hiệu triệu</b>\nCung thủ trên thành bắn nhanh gấp {attackSpeedMultiplier:0.#} lần trong {skillDuration:0.#} giây.")
+            : GameLanguage.Format($"<b>Rally</b>\nTown Archers fire {attackSpeedMultiplier:0.#}× faster for {skillDuration:0.#} s.");
 
     [Header("Town Archer Buff Skill")]
     [SerializeField] private float attackSpeedMultiplier = 2f;

@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 using UngrownCastle.Enemies;
 
 [RequireComponent(typeof(SortingGroup))]
-public class SlingerCloneAI : MonoBehaviour
+public class SlingerCloneAI : SummonHealth
 {
     [Header("Combat")]
     [SerializeField] private float damage = 15f;

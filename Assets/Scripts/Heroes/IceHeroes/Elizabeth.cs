@@ -3,7 +3,9 @@ using UnityEngine;
 
 public class Elizabeth : IceHeroes
 {
-    public override string SkillDetails => $"<b>Critical Shot</b>\nPermanently adds {critDamageBonus:0.#} to the critical damage multiplier.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Phát bắn chí mạng</b>\nTăng vĩnh viễn hệ số sát thương chí mạng thêm {critDamageBonus:0.#}.")
+            : GameLanguage.Format($"<b>Critical Shot</b>\nPermanently adds {critDamageBonus:0.#} to the critical damage multiplier.");
 
     [Header("Elizabeth Skill")]
     [SerializeField] private float critDamageBonus = 2f;

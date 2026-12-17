@@ -171,14 +171,14 @@ MonoBehaviour:
   - waveName: Wave 1 - Test Wave
     spawnItems:
     - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 12
-      spawnInterval: 0.3
+      count: 40
+      spawnInterval: 0.1
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 12
-      spawnInterval: 0.4
+      count: 30
+      spawnInterval: 0.1
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
-      spawnInterval: 0.6
+      count: 30
+      spawnInterval: 0.1
     delayBeforeNextWave: 5
   autoStartNextWave: 1
   slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
@@ -443,63 +443,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1092616477
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -5.34
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -0.05953038
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1163280160735629214, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8604906395294358948, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
-      propertyPath: m_Name
-      value: LightningMage
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 95cab570d82474d4c9966cc62c47ecdc, type: 3}
 --- !u!1001 &1191615377
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -557,6 +500,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 51eec38801226314e876b231318f893e, type: 3}
+--- !u!1001 &1792468091
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.77
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.05953038
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1163280160735629214, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8604906395294358948, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
+      propertyPath: m_Name
+      value: LightningMage
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 22544a867327ff54e91c2a26e4f827c4, type: 3}
 --- !u!1 &1814477279
 GameObject:
   m_ObjectHideFlags: 0
@@ -759,4 +759,4 @@ SceneRoots:
   - {fileID: 922077182}
   - {fileID: 1191615377}
   - {fileID: 2022818087}
-  - {fileID: 1092616477}
+  - {fileID: 1792468091}

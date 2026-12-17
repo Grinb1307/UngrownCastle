@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -11,9 +12,9 @@ public class GameManager : MonoBehaviour
     public GameObject InventoryPanel;
     public GameObject CalendarPanel;
     public GameObject[] CheckinImage;
+    public GameObject x2_Button;
     [Header("Check_bool_variables")]
     public bool isPause;
-    public bool isHome;
     public bool isPlay;
     public bool isPlayerSkillsActive;
     public bool isTreasureActive;
@@ -23,35 +24,79 @@ public class GameManager : MonoBehaviour
     public bool isRound3;
     public bool isCalendarActive;
     public bool isCheckin;
+    public bool isX2 = true;
+    private float beforePause_Speed;
 
     private int selectedIndex = -1;
 
 
+    public void X2_Speed_Active()
+    {
+        if(isX2)
+        {
+            Time.timeScale  = 2f;
+            isX2 = false;
+        }
+        else
+        {
+            Time.timeScale = 1f;
+            isX2 = true;
+        }
+    }
+
     public void Awake()
     {
         _i = this;
+        SetBattleSpeedControl(false);
+        // Transparent HUD backgrounds can intercept clicks before the world-space Hero Slots.
+        if (NotificationPanel != null)
+        {
+            AllowClicksThroughBackground(NotificationPanel.transform);
+            AllowClicksThroughBackground(NotificationPanel.transform.parent);
+        }
+    }
+
+    private static void AllowClicksThroughBackground(Transform container)
+    {
+        if (container && container.TryGetComponent<UnityEngine.UI.Image>(out var image)
+            && image.color.a == 0f && !container.GetComponent<UnityEngine.UI.Button>())
+            image.raycastTarget = false;
     }
 
     public void PauseGame()
     {
         isPause = true;
+        beforePause_Speed = Time.timeScale;
+        Time.timeScale = 0f;
     }
 
     public void ResumeGame()
     {
-        isPause  = false;
+        isPause = false;
+        Time.timeScale = beforePause_Speed;
     }
 
     public void BackHome()
     {
-        isHome = true;
+        SceneManager.LoadScene("Round1_ForestScene");
+        ResumeGame();
     }
 
-    public  void Play()
+    public void Play()
     {
         isPlay = true;
     }
-   
+
+    public void SetBattleSpeedControl(bool inBattle)
+    {
+        if (x2_Button) x2_Button.SetActive(inBattle);
+        if (inBattle) return;
+
+        isX2 = true;
+        if (isPause) beforePause_Speed = 1f;
+        else Time.timeScale = 1f;
+    }
+
     public void PlayerSkillsActive()
     {
         isPlayerSkillsActive = true;
@@ -69,7 +114,7 @@ public class GameManager : MonoBehaviour
 
     public void TreasurePanelOff()
     {
-        isTreasureActive  = false;
+        isTreasureActive = false;
     }
 
     public void InventoryPanelActive()
@@ -89,43 +134,24 @@ public class GameManager : MonoBehaviour
 
     public void CalendarPanelOff()
     {
-        isCalendarActive  = false;
+        isCalendarActive = false;
     }
 
     public void CheckinActive(int dayIndex)
     {
         if (dayIndex < 0 || dayIndex >= CheckinImage.Length)
-        return;
+            return;
         isCheckin = true;
-        selectedIndex  = dayIndex;
+        selectedIndex = dayIndex;
     }
 
-    public void SceneChange()
-    {
-        if(isRound1)
-        {
-            SceneManage.i.LoadRound1();
-            isRound1 = false;
-        }
 
-        if(isRound2)
-        {
-            SceneManage.i.LoadRound2();
-            isRound2 = false;
-        }
 
-        if(isRound3)
-        {
-            SceneManage.i.LoadRound3();
-            isRound3 = false;
-        }
-    }
-    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
-        
+
+
     }
 
     // Update is called once per frame
@@ -134,36 +160,29 @@ public class GameManager : MonoBehaviour
         if (isPause) PauseGamePanel.SetActive(true);
         else PauseGamePanel.SetActive(false);
 
-        if(isHome)
-        {
-            NotificationPanel.SetActive(true);
-            isHome  = false;
-            isPause = false;
-        }
-
-        if(isPlay)
+        if (isPlay)
         {
             NotificationPanel.SetActive(false);
             isPlay = false;
         }
 
-        if(isPlayerSkillsActive) PlayerSkillsPanel.SetActive(true);
+        if (isPlayerSkillsActive) PlayerSkillsPanel.SetActive(true);
         else PlayerSkillsPanel.SetActive(false);
 
-        if(isTreasureActive) TreasurePanel.SetActive(true);
+        if (isTreasureActive) TreasurePanel.SetActive(true);
         else TreasurePanel.SetActive(false);
-        
-        if(isInventoryActive)  InventoryPanel.SetActive(true);
+
+        if (isInventoryActive) InventoryPanel.SetActive(true);
         else InventoryPanel.SetActive(false);
 
-        if(isCalendarActive) CalendarPanel.SetActive(true);
+        if (isCalendarActive) CalendarPanel.SetActive(true);
         else CalendarPanel.SetActive(false);
-        
-        if(isCheckin)
+
+        if (isCheckin)
         {
             CheckinImage[selectedIndex].SetActive(true);
             isCheckin = false;
         }
-       
+
     }
 }

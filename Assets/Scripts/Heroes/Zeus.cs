@@ -100,7 +100,7 @@ public class Zeus : MonoBehaviour, IHeroElement
 
         if (target != null && !isAttacking)
         {
-            attackTimer += Time.deltaTime;
+            attackTimer += Player.CombatBonus(PlayerSkill.AttackSpeed, Time.deltaTime);
             if (attackTimer >= attackInterval)
             {
                 attackTimer = 0f;
@@ -247,7 +247,7 @@ public class Zeus : MonoBehaviour, IHeroElement
                     Enemy e = t.GetComponentInParent<Enemy>();
                     if (e != null && !e.IsDead)
                     {
-                        e.TakeDamage(skillDamage);
+                        e.TakeDamage(Player.CombatBonus(PlayerSkill.HeroDamage, skillDamage));
                     }
                 }
             }
@@ -277,7 +277,7 @@ public class Zeus : MonoBehaviour, IHeroElement
                     Enemy enemy = t.GetComponentInParent<Enemy>();
                     if (enemy != null && !enemy.IsDead)
                     {
-                        enemy.TakeDamage(attackDamage);
+                        enemy.TakeDamage(Player.RollHeroAttack(attackDamage));
                     }
                 }
             }
@@ -289,7 +289,7 @@ public class Zeus : MonoBehaviour, IHeroElement
         float speedMult = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
-        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, speedMult);
+        float effectiveRecoverDelay = recoverDelay / Mathf.Max(0.1f, Player.CombatBonus(PlayerSkill.AttackSpeed, speedMult));
         yield return new WaitForSeconds(effectiveRecoverDelay);
 
         if (Hammer != null)
@@ -303,7 +303,7 @@ public class Zeus : MonoBehaviour, IHeroElement
 
     IEnumerator SkillCooldownRoutine()
     {
-        yield return new WaitForSeconds(cooldownTime);
+        yield return new WaitForSeconds(Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime));
         isReadyToUse = true;
     }
 

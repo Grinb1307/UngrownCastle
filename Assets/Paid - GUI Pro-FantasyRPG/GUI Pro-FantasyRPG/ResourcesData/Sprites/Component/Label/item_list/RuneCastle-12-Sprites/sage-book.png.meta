@@ -1,0 +1,1625 @@
+fileFormatVersion: 2
+guid: 0f3ab3fb34cf2cc40aba757dec9b2c19
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5750129979585432005
+    second: sage-book_0
+  - first:
+      213: -5714502806500380217
+    second: sage-book_1
+  - first:
+      213: 296736510694653681
+    second: sage-book_2
+  - first:
+      213: -4273002192611081919
+    second: sage-book_3
+  - first:
+      213: -5447580443841650499
+    second: sage-book_4
+  - first:
+      213: 6586385079694837028
+    second: sage-book_5
+  - first:
+      213: -6008341730013130010
+    second: sage-book_6
+  - first:
+      213: 5024078776606062609
+    second: sage-book_7
+  - first:
+      213: 8795305961197038427
+    second: sage-book_8
+  - first:
+      213: 2354883245832934088
+    second: sage-book_9
+  - first:
+      213: -2932551768761978224
+    second: sage-book_10
+  - first:
+      213: -6936659209763204399
+    second: sage-book_11
+  - first:
+      213: -4292515071519675029
+    second: sage-book_12
+  - first:
+      213: 8508040485368174928
+    second: sage-book_13
+  - first:
+      213: 3130444123496064913
+    second: sage-book_14
+  - first:
+      213: -1504260607067301444
+    second: sage-book_15
+  - first:
+      213: 2573777438734831750
+    second: sage-book_16
+  - first:
+      213: -815027942308678765
+    second: sage-book_17
+  - first:
+      213: -9109143804069300520
+    second: sage-book_18
+  - first:
+      213: -7924716021349023193
+    second: sage-book_19
+  - first:
+      213: -8184780500303625400
+    second: sage-book_20
+  - first:
+      213: -5798367959603434005
+    second: sage-book_21
+  - first:
+      213: -6197370284624326558
+    second: sage-book_22
+  - first:
+      213: 2211790188432886047
+    second: sage-book_23
+  - first:
+      213: -5131139042071874360
+    second: sage-book_24
+  - first:
+      213: -740963679035109089
+    second: sage-book_25
+  - first:
+      213: 4872046830545694477
+    second: sage-book_26
+  - first:
+      213: 8853698926658453877
+    second: sage-book_27
+  - first:
+      213: 44021039572640658
+    second: sage-book_28
+  - first:
+      213: -6270953163469360598
+    second: sage-book_29
+  - first:
+      213: 5465083221273143279
+    second: sage-book_30
+  - first:
+      213: -7897832356587924882
+    second: sage-book_31
+  - first:
+      213: 4279603957890590876
+    second: sage-book_32
+  - first:
+      213: 4858250173514751152
+    second: sage-book_33
+  - first:
+      213: -6323380966051255596
+    second: sage-book_34
+  - first:
+      213: 5141478729175076923
+    second: sage-book_35
+  - first:
+      213: -1367735532611643566
+    second: sage-book_36
+  - first:
+      213: -5815990119921904259
+    second: sage-book_37
+  - first:
+      213: 1166706328222776705
+    second: sage-book_38
+  - first:
+      213: -2081590112170799421
+    second: sage-book_39
+  - first:
+      213: -6066590066458576588
+    second: sage-book_40
+  - first:
+      213: 5614820820502907659
+    second: sage-book_41
+  - first:
+      213: 271604687501327408
+    second: sage-book_42
+  - first:
+      213: -7762421134758488609
+    second: sage-book_43
+  - first:
+      213: 901506642615308261
+    second: sage-book_44
+  - first:
+      213: -8659215575363088462
+    second: sage-book_45
+  - first:
+      213: -8160274655067836409
+    second: sage-book_46
+  - first:
+      213: -4064327295215285718
+    second: sage-book_47
+  - first:
+      213: 7484988422581800424
+    second: sage-book_48
+  - first:
+      213: 2670395225961174374
+    second: sage-book_49
+  - first:
+      213: 8129115864702996721
+    second: sage-book_50
+  - first:
+      213: 8209687317782058876
+    second: sage-book_51
+  - first:
+      213: 4773748629910067458
+    second: sage-book_52
+  - first:
+      213: 623968619588808975
+    second: sage-book_53
+  - first:
+      213: -5951962599338767192
+    second: sage-book_54
+  - first:
+      213: 6958547420413724826
+    second: sage-book_55
+  - first:
+      213: -8374493720738330605
+    second: sage-book_56
+  - first:
+      213: 5785378892297062121
+    second: sage-book_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: sage-book_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 754
+        width: 853
+        height: 500
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c9838d30c09ccf40800000000000000
+      internalID: 5750129979585432005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_1
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 1028
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c1729669f102b0b0800000000000000
+      internalID: -5714502806500380217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_2
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 1027
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fef7d7c8483e1400800000000000000
+      internalID: 296736510694653681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_3
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 1028
+        width: 236
+        height: 178
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14183f8252f33b4c0800000000000000
+      internalID: -4273002192611081919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_4
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 980
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db02477e27e4664b0800000000000000
+      internalID: -5447580443841650499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_5
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 994
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 425c425755a876b50800000000000000
+      internalID: 6586385079694837028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_6
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 915
+        width: 33
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e25965b7051e9ca0800000000000000
+      internalID: -6008341730013130010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_7
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 948
+        width: 27
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118fe23570d19b540800000000000000
+      internalID: 5024078776606062609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_8
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 929
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5b66041c243f0a70800000000000000
+      internalID: 8795305961197038427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_9
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 920
+        width: 20
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c2146bd5d93ea020800000000000000
+      internalID: 2354883245832934088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_10
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 895
+        width: 30
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 092bf7124bb7d47d0800000000000000
+      internalID: -2932551768761978224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_11
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 885
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d25f1263390cbf90800000000000000
+      internalID: -6936659209763204399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_12
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 885
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6d2f01094ced64c0800000000000000
+      internalID: -4292515071519675029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_13
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 883
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05913017eb1a21670800000000000000
+      internalID: 8508040485368174928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_14
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 881
+        width: 30
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19721323852917b20800000000000000
+      internalID: 3130444123496064913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_15
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 889
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb9d322a2facf1be0800000000000000
+      internalID: -1504260607067301444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_16
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 881
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68054bea1f4e7b320800000000000000
+      internalID: 2573777438734831750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_17
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 850
+        width: 52
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3937ca8976070b4f0800000000000000
+      internalID: -815027942308678765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_18
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 871
+        width: 16
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d6bf76f8f1d59180800000000000000
+      internalID: -9109143804069300520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_19
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 853
+        width: 29
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72205a9f3c0c50290800000000000000
+      internalID: -7924716021349023193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_20
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 885
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 843cbd2ff71d96e80800000000000000
+      internalID: -8184780500303625400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_21
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 852
+        width: 17
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beda4d2df0f088fa0800000000000000
+      internalID: -5798367959603434005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_22
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 857
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 260d76baf848ef9a0800000000000000
+      internalID: -6197370284624326558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_23
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 841
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f198c33357bd1be10800000000000000
+      internalID: 2211790188432886047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_24
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 858
+        width: 27
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c4fa282a388ac8b0800000000000000
+      internalID: -5131139042071874360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_25
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 855
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1155afa57197b5f0800000000000000
+      internalID: -740963679035109089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 27
+        width: 1239
+        height: 799
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0f6eb777ccfc9340800000000000000
+      internalID: 4872046830545694477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_27
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 667
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5710cbfc348aeda70800000000000000
+      internalID: 8853698926658453877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_28
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 524
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 293ee5af6e46c9000800000000000000
+      internalID: 44021039572640658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_29
+      rect:
+        serializedVersion: 2
+        x: 1221
+        y: 520
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a22fb40a25919f8a0800000000000000
+      internalID: -6270953163469360598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_30
+      rect:
+        serializedVersion: 2
+        x: 1227
+        y: 516
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe7eee70c30e7db40800000000000000
+      internalID: 5465083221273143279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_31
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 423
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e629df1f053456290800000000000000
+      internalID: -7897832356587924882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_32
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 433
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c98ac691025346b30800000000000000
+      internalID: 4279603957890590876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_33
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 403
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bc935eeac8fb6340800000000000000
+      internalID: 4858250173514751152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_34
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 409
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4da6c0b9386de38a0800000000000000
+      internalID: -6323380966051255596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_35
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 387
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3015b8d9a33a5740800000000000000
+      internalID: 5141478729175076923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_36
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 369
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 257d00897c3d40de0800000000000000
+      internalID: -1367735532611643566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_37
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 357
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d759fd4ecc3794fa0800000000000000
+      internalID: -5815990119921904259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_38
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 359
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18d3bea5939f03010800000000000000
+      internalID: 1166706328222776705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_39
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 308
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ce081c52d4bc13e0800000000000000
+      internalID: -2081590112170799421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_40
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 320
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 439b2da0a742fcba0800000000000000
+      internalID: -6066590066458576588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_41
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 311
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0b0b83a9c9dbed40800000000000000
+      internalID: 5614820820502907659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_42
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 294
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03cf8d5360fe4c300800000000000000
+      internalID: 271604687501327408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_43
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 296
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd55cb1ea17564490800000000000000
+      internalID: -7762421134758488609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_44
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 294
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ef8dbbd38bc28c00800000000000000
+      internalID: 901506642615308261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_45
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 264
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bf04fc005944d780800000000000000
+      internalID: -8659215575363088462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_46
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 258
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 700fe0baf61e0ce80800000000000000
+      internalID: -8160274655067836409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_47
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 246
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2ac4c5dbdb9897c0800000000000000
+      internalID: -4064327295215285718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_48
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 166
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ed46eb205500e760800000000000000
+      internalID: 7484988422581800424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_49
+      rect:
+        serializedVersion: 2
+        x: 1205
+        y: 168
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66590554f462f0520800000000000000
+      internalID: 2670395225961174374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_50
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 147
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f05d9d1fcb60d070800000000000000
+      internalID: 8129115864702996721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_51
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 63
+        width: 97
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c77dd656e1baee170800000000000000
+      internalID: 8209687317782058876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_52
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 77
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2091cc42613cf3240800000000000000
+      internalID: 4773748629910067458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_53
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 63
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f01f4915728c8a800800000000000000
+      internalID: 623968619588808975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_54
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 65
+        width: 24
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ac800efc81666da0800000000000000
+      internalID: -5951962599338767192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_55
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 62
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a98887ac20ab19060800000000000000
+      internalID: 6958547420413724826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_56
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 61
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31807a9b452d7cb80800000000000000
+      internalID: -8374493720738330605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sage-book_57
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 15
+        width: 56
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e6c866437bc94050800000000000000
+      internalID: 5785378892297062121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      sage-book_0: 5750129979585432005
+      sage-book_1: -5714502806500380217
+      sage-book_10: -2932551768761978224
+      sage-book_11: -6936659209763204399
+      sage-book_12: -4292515071519675029
+      sage-book_13: 8508040485368174928
+      sage-book_14: 3130444123496064913
+      sage-book_15: -1504260607067301444
+      sage-book_16: 2573777438734831750
+      sage-book_17: -815027942308678765
+      sage-book_18: -9109143804069300520
+      sage-book_19: -7924716021349023193
+      sage-book_2: 296736510694653681
+      sage-book_20: -8184780500303625400
+      sage-book_21: -5798367959603434005
+      sage-book_22: -6197370284624326558
+      sage-book_23: 2211790188432886047
+      sage-book_24: -5131139042071874360
+      sage-book_25: -740963679035109089
+      sage-book_26: 4872046830545694477
+      sage-book_27: 8853698926658453877
+      sage-book_28: 44021039572640658
+      sage-book_29: -6270953163469360598
+      sage-book_3: -4273002192611081919
+      sage-book_30: 5465083221273143279
+      sage-book_31: -7897832356587924882
+      sage-book_32: 4279603957890590876
+      sage-book_33: 4858250173514751152
+      sage-book_34: -6323380966051255596
+      sage-book_35: 5141478729175076923
+      sage-book_36: -1367735532611643566
+      sage-book_37: -5815990119921904259
+      sage-book_38: 1166706328222776705
+      sage-book_39: -2081590112170799421
+      sage-book_4: -5447580443841650499
+      sage-book_40: -6066590066458576588
+      sage-book_41: 5614820820502907659
+      sage-book_42: 271604687501327408
+      sage-book_43: -7762421134758488609
+      sage-book_44: 901506642615308261
+      sage-book_45: -8659215575363088462
+      sage-book_46: -8160274655067836409
+      sage-book_47: -4064327295215285718
+      sage-book_48: 7484988422581800424
+      sage-book_49: 2670395225961174374
+      sage-book_5: 6586385079694837028
+      sage-book_50: 8129115864702996721
+      sage-book_51: 8209687317782058876
+      sage-book_52: 4773748629910067458
+      sage-book_53: 623968619588808975
+      sage-book_54: -5951962599338767192
+      sage-book_55: 6958547420413724826
+      sage-book_56: -8374493720738330605
+      sage-book_57: 5785378892297062121
+      sage-book_6: -6008341730013130010
+      sage-book_7: 5024078776606062609
+      sage-book_8: 8795305961197038427
+      sage-book_9: 2354883245832934088
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

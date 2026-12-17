@@ -292,7 +292,7 @@ public class Alchemist : MonoBehaviour, IHeroElement
 
     private IEnumerator CooldownRoutine()
     {
-        yield return new WaitForSeconds(cooldownTime);
+        yield return new WaitForSeconds(Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime));
         isReadyToUse = true;
     }
 

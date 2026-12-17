@@ -51,7 +51,7 @@ public class LightningMageUltimate : MonoBehaviour
         {
             if (enemy != null && !enemy.IsDead)
             {
-                enemy.TakeDamage(strikeDamage);
+                enemy.TakeDamage(Player.CombatBonus(PlayerSkill.HeroDamage, strikeDamage));
             }
         }
 

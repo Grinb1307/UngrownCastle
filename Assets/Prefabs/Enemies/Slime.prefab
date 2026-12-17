@@ -238,6 +238,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34176ee57dcc42aa8cf32e4bf55095d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  data: {fileID: 11400000, guid: f54420ba860d2af4bace6182406d8122, type: 2}
   enemyName: Slime
   maxHp: 10
   moveSpeed: 0.8
@@ -249,8 +250,10 @@ MonoBehaviour:
   isFlying: 0
   castleStopX: -3.77
   targetCastle: {fileID: 0}
+  spriteFacesRight: 0
   walkAnimation: {fileID: 0}
   renderersToFlash: []
+  sortingGroup: {fileID: 0}
   isTrainingDummy: 0
 --- !u!1 &8099407918976511350
 GameObject:

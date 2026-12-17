@@ -1,10 +1,9 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UngrownCastle.Wave;
 
-public sealed class CastleLobby : MonoBehaviour
+public sealed partial class CastleLobby : MonoBehaviour
 {
     private CastleUpgrades castle;
     private WaveSpawner waves;
@@ -13,12 +12,22 @@ public sealed class CastleLobby : MonoBehaviour
     private Font font;
     private Sprite wood;
     private Text waveLabel;
-    private Image progress;
+    private RectTransform waveClip, waveFill;
     private RectTransform waveBar, hpBar, mpBar;
-    private readonly List<RectTransform> markers = new();
     private int selectedSlot;
-    private Heroes selectedHero;
+
     private bool treasureOpen;
+    private Action refreshWindow;
+
+    private void RefreshLanguage()
+    {
+        if (guideOverlay)
+        {
+            if (step < 0) ShowChoice();
+            else ShowStep(step);
+        }
+        if (modal) refreshWindow?.Invoke();
+    }
     private static readonly Color Ink = new(.16f, .11f, .09f, .98f);
     private static readonly Color Leather = new(.36f, .25f, .16f);
     private static readonly Color Gold = new(.96f, .78f, .37f);
@@ -27,6 +36,12 @@ public sealed class CastleLobby : MonoBehaviour
     public void Initialize(CastleUpgrades owner, Image levelBar)
     {
         castle = owner;
+        GameLanguage.Changed += RefreshLanguage;
+        // Older open scenes shared one rectangle between the title and Review.
+        if (castle.heroBanner && castle.heroBanner.name == "btn_rectangle_01_n_brown")
+            castle.heroBanner = null;
+        if (!castle.heroBanner) castle.heroBanner = Resources.Load<Sprite>("HeroHeaderFlag");
+        if (!castle.reviewButton) castle.reviewButton = Resources.Load<Sprite>("HeroReviewButton");
         waves = owner.GetComponent<WaveSpawner>();
         if (waves == null) waves = FindFirstObjectByType<WaveSpawner>();
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -42,8 +57,17 @@ public sealed class CastleLobby : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-        slots = Rect("Hero slots", root);
-        Stretch(slots);
+        slots = castle.heroSlots;
+        if (slots)
+        {
+            for (int i = 0; i < slots.childCount; i++)
+            {
+                int index = i;
+                var button = slots.GetChild(i).GetComponent<Button>();
+                button.onClick.AddListener(() => OpenSlot(index));
+            }
+        }
+        else Debug.LogError("Castle is missing the Hero Slots canvas reference.", castle);
         var status = levelBar.transform.parent.parent;
         hpBar = (RectTransform)status.Find("Blackbar_HP");
         mpBar = (RectTransform)status.Find("Blackbar_MP");
@@ -54,20 +78,28 @@ public sealed class CastleLobby : MonoBehaviour
         waveBar.gameObject.SetActive(false);
         var background = waveBar.GetComponent<Image>();
         background.sprite = levelBarSprite;
-        var fill = Box("Cleared", waveBar, levelBarSprite ? Color.white : new Color(.44f, .8f, .12f));
-        Stretch(fill);
-        progress = fill.GetComponent<Image>();
-        progress.sprite = levelBarSprite;
-        progress.type = Image.Type.Filled;
-        progress.fillMethod = Image.FillMethod.Horizontal;
-        progress.fillOrigin = (int)Image.OriginHorizontal.Left;
-        progress.fillAmount = 0;
-        progress.raycastTarget = background.raycastTarget = false;
+        background.type = Image.Type.Sliced;
+        background.pixelsPerUnitMultiplier = 3f;
+        background.raycastTarget = false;
+
+        // Keep the sprite's bevel at a fixed width and reveal the same silhouette from the left.
+        waveClip = Rect("Wave fill mask", waveBar);
+        Stretch(waveClip);
+        waveClip.gameObject.AddComponent<RectMask2D>();
+        waveFill = Box("Cleared", waveClip, levelBar.color);
+        Stretch(waveFill);
+        waveFill.anchorMax = Vector2.up;
+        waveFill.pivot = new Vector2(0, .5f);
+        var green = waveFill.GetComponent<Image>();
+        green.sprite = levelBarSprite;
+        green.type = background.type;
+        green.pixelsPerUnitMultiplier = background.pixelsPerUnitMultiplier;
+        green.raycastTarget = false;
         waveLabel = Label(waveBar, "", 26);
         var outline = waveLabel.gameObject.AddComponent<Outline>();
         outline.effectColor = Color.black;
         outline.effectDistance = new Vector2(1, -1);
-        if (waves) waves.WaveCleared += ShowWaveResult;
+        if (waves) waves.WaveEnded += ShowWaveResult;
 
     }
 
@@ -114,7 +146,7 @@ public sealed class CastleLobby : MonoBehaviour
     }
 
     private RectTransform Button(RectTransform parent, string name, float x, float y, float w, float h,
-        Action click, bool enabled = true)
+        Action click, bool enabled = true, bool showLabel = true)
     {
         var r = Box(name, parent, Leather);
         Place(r, x, y, w, h);
@@ -122,7 +154,7 @@ public sealed class CastleLobby : MonoBehaviour
         button.targetGraphic = r.GetComponent<Image>();
         button.interactable = enabled;
         button.onClick.AddListener(() => click());
-        Label(r, name, 19);
+        if (showLabel) Label(r, name, 19);
         return r;
     }
 
@@ -136,39 +168,26 @@ public sealed class CastleLobby : MonoBehaviour
         if (!treasures && treasureOpen) Close();
         bool otherPanel = gm && (gm.isInventoryActive || gm.isCalendarActive || gm.isPlayerSkillsActive || gm.isPause);
         canvas.sortingOrder = otherPanel || (Round1Settings.Instance && Round1Settings.Instance.IsOpen) ? -1 : 40;
-        slots.gameObject.SetActive(!battle);
+        if (guideOverlay)
+        {
+            canvas.sortingOrder = 300;
+            PositionGuide();
+        }
+        if (slots) slots.gameObject.SetActive(!battle);
         if (battle && modal) Close();
         waveBar.gameObject.SetActive(battle);
         if (battle)
         {
             AlignWaveBar();
-            progress.fillAmount = waves.Progress;
-            waveLabel.text = $"Wave {waves.CurrentWave}   {Mathf.RoundToInt(progress.fillAmount * 100)}%";
+            float fraction = Mathf.Clamp01(waves.Progress);
+            waveFill.sizeDelta = new Vector2(waveBar.rect.width, 0);
+            waveClip.anchorMax = new Vector2(fraction, 1);
+            waveLabel.text = $"{GameLanguage.Pick("Đợt", "Wave")} {waves.CurrentWave}   {Mathf.RoundToInt(fraction * 100)}%";
         }
-        if (!slots.gameObject.activeSelf || !Camera.main) return;
+        if (!slots || battle) return;
         int capacity = DefenseProgression.HeroCapacity(Owner.CastlePurchases);
-        while (markers.Count < capacity)
-        {
-            int i = markers.Count;
-            var r = Box($"Hero slot {i + 1}", slots, new Color(1, 1, 1, .22f));
-            var outline = r.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(.17f, .12f, .09f, .8f);
-            outline.effectDistance = new Vector2(2, -2);
-            var button = r.gameObject.AddComponent<Button>();
-            button.targetGraphic = r.GetComponent<Image>();
-            button.onClick.AddListener(() => OpenSlot(i));
-            markers.Add(r);
-        }
-        var cam = Camera.main;
-        for (int i = 0; i < markers.Count; i++)
-        {
-            var center = castle.Garrison.SlotCenter(i);
-            Vector2 point = cam.WorldToScreenPoint(center);
-            float side = Mathf.Abs(cam.WorldToScreenPoint(center + Vector3.right * .79f).x - point.x);
-            markers[i].sizeDelta = Vector2.one * side / canvas.scaleFactor;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(slots, point, null, out var local);
-            markers[i].anchoredPosition = local;
-        }
+        for (int i = 0; i < slots.childCount; i++)
+            slots.GetChild(i).gameObject.SetActive(i < capacity);
     }
 
     private void AlignWaveBar()
@@ -183,23 +202,31 @@ public sealed class CastleLobby : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (waves) waves.WaveCleared -= ShowWaveResult;
+        GameLanguage.Changed -= RefreshLanguage;
+        if (guideOverlay) ReleaseGuide();
+        if (waves) waves.WaveEnded -= ShowWaveResult;
         if (waveBar) Destroy(waveBar.gameObject);
     }
 
     private void ShowWaveResult(WaveResult result)
     {
-        bool levelUp = result.Level > result.PreviousLevel;
-        string rewards = $"<color=#FFCF67>+{result.Gold:N0} gold</color>     <color=#B6EF67>+{result.Experience:N0} XP</color>";
-        if (levelUp) rewards += $"\nLevel up!   {result.PreviousLevel} → {result.Level}";
-        if (result.Loot != null) rewards += $"\nBoss treasure: {HeroMarket.ItemName(result.Loot)}";
-
-        int bodyHeight = 88 + (levelUp ? 38 : 0) + (result.Loot != null ? 50 : 0);
-        Window($"Wave {result.Wave} cleared!", 540, bodyHeight + 180, false, Close);
-        var body = Box("Wave rewards", panel, Ink);
-        Place(body, 26, 82, 488, bodyHeight);
-        Label(body, rewards, 23).lineSpacing = 1.2f;
-        Button(panel, "Continue", 165, bodyHeight + 98, 210, 56, Close);
+        Close();
+        var asset = Resources.Load<GameObject>("WaveClearPopup");
+        if (!asset || !asset.TryGetComponent<WaveClearPopup>(out var prefab))
+        {
+            Debug.LogError("Missing Resources/WaveClearPopup prefab or component.", this);
+            waves.ContinueAfterResult();
+            return;
+        }
+        modal = Box("Lobby overlay", root, new Color(0.04f, 0.025f, 0.02f, 0.65f));
+        Stretch(modal);
+        var popup = Instantiate(prefab, modal, false);
+        popup.name = "WaveClearPopup";
+        popup.Show(result, () =>
+        {
+            Close();
+            waves.ContinueAfterResult();
+        });
     }
 
     private void OpenSlot(int slot)
@@ -218,11 +245,25 @@ public sealed class CastleLobby : MonoBehaviour
     {
         if (modal) { modal.gameObject.SetActive(false); Destroy(modal.gameObject); }
         modal = null;
+        refreshWindow = null;
         if (treasureOpen && GameManager._i) GameManager._i.TreasurePanelOff();
         treasureOpen = false;
     }
 
-    private void Window(string title, int width, int height, bool right, Action back)
+    private static void ApplyFrame(RectTransform target, Sprite sprite, float sliceScale = 0f)
+    {
+        if (!sprite) return;
+        var image = target.GetComponent<Image>();
+        image.sprite = sprite;
+        image.color = Color.white;
+        if (sliceScale > 0f && sprite.border != Vector4.zero)
+        {
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = sliceScale;
+        }
+    }
+
+    private void Window(string title, int width, int height, bool right, Action back, bool useHeroBanner = false)
     {
         Close();
         modal = Box("Lobby overlay", root, new Color(0, 0, 0, .62f));
@@ -233,9 +274,24 @@ public sealed class CastleLobby : MonoBehaviour
         panel.anchoredPosition = new Vector2(right ? -22 : 0, 0);
         panel.sizeDelta = new Vector2(width, height);
         var header = Box("Header", panel, Ink);
-        Place(header, 18, 18, width - 36, 48);
-        Label(header, title, 26).color = Gold;
-        Button(panel, "×", width - 72, 20, 46, 44, back);
+        if (useHeroBanner)
+        {
+            float bannerWidth = Mathf.Min(344f, width - 160f);
+            Place(header, (width - bannerWidth) / 2f, 3, bannerWidth, bannerWidth * 84f / 344f);
+            ApplyFrame(header, castle.heroBanner);
+            if (castle.heroBanner) header.GetComponent<Image>().color = castle.heroBannerTint;
+        }
+        else Place(header, 18, 18, width - 36, 48);
+        var heading = Label(header, title, 26);
+        heading.color = Gold;
+        if (useHeroBanner) heading.rectTransform.offsetMin = new Vector2(0, 18);
+        var close = Button(panel, "Close", width - 72, 14, 56, 56, back, showLabel: false);
+        if (castle.closeIcon)
+        {
+            ApplyFrame(close, castle.closeIcon);
+            close.GetComponent<Image>().preserveAspect = true;
+        }
+        else Label(close, "×", 22);
     }
 
     private void Portrait(RectTransform parent, Heroes hero, float x, float y, float side)
@@ -286,9 +342,10 @@ public sealed class CastleLobby : MonoBehaviour
 
     private void ShowList()
     {
-        Window("Heroes", 470, 620, true, Close);
+        Window(GameLanguage.Pick("Tướng", "Heroes"), 470, 620, true, Close, useHeroBanner: true);
+        refreshWindow = ShowList;
         var viewport = Box("Hero list", panel, Ink);
-        Place(viewport, 20, 78, 430, 520);
+        Place(viewport, 20, 84, 430, 514);
         viewport.gameObject.AddComponent<RectMask2D>();
         var scroll = viewport.gameObject.AddComponent<ScrollRect>();
         var content = Rect("Heroes", viewport);
@@ -302,9 +359,9 @@ public sealed class CastleLobby : MonoBehaviour
         foreach (var hero in castle.Garrison.Roster)
         {
             if (!hero) continue;
-            var owned = Owner.OwnedHero(hero.name) != null;
-            string price = owned ? "Owned" : $"{HeroMarket.Price(hero.name)} G";
-            var row = Button(content, hero.name, 4, 2 + i++ * 68, 420, 62, () => ShowDetail(hero));
+            var owned = Owner.OwnedHero(hero.name);
+            string price = owned == null ? $"{GameLanguage.Number(HeroMarket.Price(hero.name))} G" : owned.slot >= 0 ? $"{GameLanguage.Pick("Ô", "Slot")} {owned.slot + 1}" : GameLanguage.Pick("Đã có", "Owned");
+            var row = Button(content, GameLanguage.HeroName(hero.name), 4, 2 + i++ * 68, 420, 62, () => ShowDetail(hero));
             Portrait(row, hero, 8, 4, 54);
             var tag = Rect("Price", row);
             Place(tag, 317, 0, 96, 62);
@@ -313,81 +370,123 @@ public sealed class CastleLobby : MonoBehaviour
         scroll.verticalNormalizedPosition = 1;
     }
 
+    // Roster entries are prefabs. Older prefabs may have no serialized element.
+    private static (string label, string icon) HeroBadge(string id, HeroElement elements)
+    {
+        string key = id.Replace("(Clone)", "").Replace(" ", "").ToLowerInvariant();
+        string support = key switch
+        {
+            "whitemage" => "Cooldown",
+            "militaryband(f)" or "militarybandf" => "Experience",
+            "militaryband(m)" or "militarybandm" => "Gold",
+            "defender" => "Defense",
+            "smith" => "Repair",
+            _ => null
+        };
+        if (support != null)
+            return (GameLanguage.Pick("Hỗ trợ", "Support"), "HeroElements/" + support);
+
+        HeroElement display = key switch
+        {
+            "hunter" or "elf" or "knight" or "archer" => HeroElement.None,
+            "firemage" or "goblin" or "ignis" or "bazookaman" => HeroElement.Fire,
+            "icemage" or "elizabeth" or "icesorceress" or "icesocceress" or "poseidon" => HeroElement.Ice,
+            "assassin" or "assasin" or "lightningmage" or "zeus" => HeroElement.Lightning,
+            "succubus" or "alchemist" or "tinker" or "rogue" => HeroElement.Poison,
+            "druid" or "golemmaster" or "tinygiant" => HeroElement.Summon,
+            "slinger" when elements == HeroElement.None => HeroElement.Summon,
+            _ => elements
+        };
+        if (display.HasElement(HeroElement.Summon))
+            return (HeroElementCounter.FormatElements(display), "HeroElements/Summon");
+        foreach (var element in HeroElementExtensions.SingleElements)
+            if (display.HasElement(element))
+                return (HeroElementCounter.FormatElements(display), "HeroElements/" + element);
+        return (GameLanguage.Pick("Vật lý", "Physical"), "crossed_swords_transparent");
+    }
+
+    private void ShowReview(Heroes hero)
+    {
+        Window(GameLanguage.HeroName(hero.name), 390, 398, false, () => ShowDetail(hero));
+        refreshWindow = () => ShowReview(hero);
+        Portrait(panel, hero, 60, 94, 260);
+    }
+
     private void ShowDetail(Heroes hero)
     {
-        selectedHero = hero;
+
         var owned = Owner.OwnedHero(hero.name);
-        Window(hero.name, 802, 468, false, Owner.AtSlot(selectedSlot) == null ? ShowList : Close);
-        Button(panel, "Inspect", 604, 20, 102, 44, () =>
-        {
-            Window(hero.name, 390, 398, false, () => ShowDetail(hero));
-            Portrait(panel, hero, 60, 94, 260);
-        });
+        Window(GameLanguage.HeroName(hero.name), 802, 468, false, Owner.AtSlot(selectedSlot) == null ? ShowList : Close, useHeroBanner: true);
+        refreshWindow = () => ShowDetail(hero);
+        var review = Button(panel, GameLanguage.Pick("Xem", "Review"), 610, 12, 108, 62, () => ShowReview(hero));
+        ApplyFrame(review, castle.reviewButton);
+        review.GetComponent<Image>().preserveAspect = true;
         var portrait = Box("Hero portrait", panel, Leather);
+        ApplyFrame(portrait, castle.portraitFrame, 1.7f);
         Place(portrait, 24, 84, 176, 245);
         Artwork(portrait, "Treasure_Assets/Treasure_Assets/pedestal_1", 25, 124, 126, 52);
         Portrait(portrait, hero, 22, 14, 132);
         var level = Rect("Level and element", portrait);
-        Place(level, 6, 166, 164, 70);
-        Label(level, $"<color=#AAED57><b>LV {owned?.Level ?? 1}</b></color>\n{(hero.Elements == HeroElement.None ? "Physical" : hero.Elements.ToString())}", 21);
+        Place(level, 14, 166, 148, 61);
+        var badge = HeroBadge(hero.name, hero.Elements);
+        var levelText = Label(level, $"<color=#AAED57><b>{GameLanguage.Pick("Cấp", "LV")} {owned?.Level ?? 1}/{HeroPlacement.MaxLevel}</b></color>\n{badge.label}", 21);
+        levelText.resizeTextForBestFit = true;
+        levelText.resizeTextMaxSize = 21;
 
         var info = Box("Combat and skill", panel, Ink);
+        ApplyFrame(info, castle.heroInfoFrame);
         Place(info, 214, 84, 564, 245);
-        Artwork(info, "crossed_swords_transparent", 15, 12, 48, 48);
+        Artwork(info, badge.icon, 25, 24, 44, 44);
         var skill = Rect("Technique", info);
-        Place(skill, 76, 8, 470, 88);
-        var description = Label(skill, $"<color=#B6EF67>{hero.SkillDetails}</color>", 20);
+        Place(skill, 80, 20, 456, 86);
+        var description = Label(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 20);
         description.alignment = TextAnchor.MiddleLeft;
+        description.resizeTextForBestFit = true;
+        description.resizeTextMaxSize = 20;
         var stats = Rect("Combat stats", info);
-        Place(stats, 24, 100, 515, 136);
+        Place(stats, 32, 104, 500, 122);
         float damage = hero.BaseAttack * (owned?.DamageMultiplier ?? 1);
         float speed = hero.BaseSpeed * (owned?.SpeedMultiplier ?? 1);
         var summary = Label(stats,
-            $"<color=#FFCF67>Attack</color>  {damage:0.#}     <color=#FFCF67>Speed</color>  {speed:0.##}/s     <color=#FFCF67>Range</color>  {hero.Range:0.#}\n" +
-            $"<color=#FF9D7A>Critical</color>  {hero.CritChance:P0}   ×{hero.CritMultiplier:0.#}\n" +
-            $"<color=#71D6FF>Mana</color>  {hero.ManaCost:0} MP     <color=#71D6FF>Recharge</color>  {hero.RechargeSeconds:0.#} s", 20);
+            GameLanguage.Format($"<color=#FFCF67>{GameLanguage.Pick("Công", "Attack")}</color>  {damage:0.#}     <color=#FFCF67>{GameLanguage.Pick("Tốc đánh", "Speed")}</color>  {speed:0.##}/s     <color=#FFCF67>{GameLanguage.Pick("Tầm", "Range")}</color>  {hero.Range:0.#}\n") +
+            GameLanguage.Format($"<color=#FF9D7A>{GameLanguage.Pick("Chí mạng", "Critical")}</color>  {hero.CritChance:P0}   ×{hero.CritMultiplier:0.#}\n") +
+            GameLanguage.Format($"<color=#71D6FF>{GameLanguage.Pick("Năng lượng", "Mana")}</color>  {hero.ManaCost:0} MP     <color=#71D6FF>{GameLanguage.Pick("Hồi chiêu", "Recharge")}</color>  {hero.RechargeSeconds:0.#} s") +
+            (owned == null ? "" : $"\n<color=#B6EF67>{GameLanguage.Pick("Theo cấp   Công", "Level bonus   ATK")} +{owned.DamageBonusPercent}%   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>"), 20);
         summary.alignment = TextAnchor.MiddleLeft;
+        summary.resizeTextForBestFit = true;
+        summary.resizeTextMaxSize = 20;
 
-        var weapon = DetailAction("Weapon", 24, 96, () => ShowGear(true), owned != null);
-        var charm = DetailAction("Charm", 124, 96, () => ShowGear(false), owned != null);
-        Artwork(weapon, "Treasure_Assets/Treasure_Assets/Angular Dark Sword Silhouette", 30, 5, 36, 36);
-        Artwork(charm, "Treasure_Assets/Treasure_Assets/equipment_icon_2", 30, 5, 36, 36);
-        DetailAction("Swap", 224, 92, () => ShowSwap(hero), owned != null);
-        bool hasActiveSkill = hero is not Goblin && hero is not Poseidon && hero is not Druid;
-        DetailAction(owned?.autoSkill == true ? "AI • Auto" : "AI • Manual", 325, 120, () =>
+        bool equipped = owned != null && owned.slot == selectedSlot;
+        int price = HeroMarket.Price(hero.name);
+        DetailAction(equipped ? GameLanguage.Pick("Gỡ tướng", "Unequip") : GameLanguage.Pick("Ra trận", "Equip"), 157, () =>
         {
-            Owner.ToggleAutoSkill(hero.name);
-            ShowDetail(hero);
-        }, owned != null && hasActiveSkill);
-        DetailAction("Equipment", 450, 140, () =>
+            if (Owner.SetHeroEquipped(hero.name, selectedSlot, !equipped))
+                ShowDetail(hero);
+        }, owned != null && (equipped || Owner.AtSlot(selectedSlot) == null));
+
+        if (owned == null)
         {
-            Window("Equipment", 520, 300, false, () => ShowDetail(hero));
-            Button(panel, HeroMarket.ItemName(owned.weapon), 30, 90, 460, 70, () => ShowGear(true));
-            Button(panel, HeroMarket.ItemName(owned.charm), 30, 170, 460, 70, () => ShowGear(false));
-        }, owned != null);
-        long price = owned?.UpgradePrice ?? HeroMarket.Price(hero.name);
-        DetailAction(owned == null ? $"Hire\n{price} G" : $"LV UP\n{price} G", 598, 180, () =>
-        {
-            if (owned == null)
+            DetailAction(price < 0 ? GameLanguage.Pick("Chưa mở", "Unavailable") : $"{GameLanguage.Pick("Chiêu mộ", "Hire")}\n{GameLanguage.Number(price)} G", 415, () =>
             {
-                if (Owner.Recruit(hero.name, selectedSlot)) Close();
-            }
-            else if (Owner.LevelHero(hero.name)) ShowDetail(hero);
-        }, Owner.Coin >= price);
+                if (Owner.HireHero(hero.name)) ShowDetail(hero);
+            }, price >= 0 && Owner.Coin >= price);
+            return;
+        }
+
+        DetailAction(owned.IsMaxLevel ? GameLanguage.Pick("CẤP TỐI ĐA", "MAX LEVEL") : $"{GameLanguage.Pick("Nâng cấp", "Level Up")}\n{GameLanguage.Number(owned.UpgradePrice)} G", 415, () =>
+        {
+            if (Owner.LevelHero(hero.name)) ShowDetail(hero);
+        }, !owned.IsMaxLevel && Owner.Coin >= owned.UpgradePrice);
     }
 
-    private RectTransform DetailAction(string caption, float x, float width, Action action, bool enabled)
+    private void DetailAction(string caption, float x, Action action, bool enabled)
     {
-        var r = Button(panel, caption, x, 350, width, 85, action, enabled);
-        var bg = r.GetComponent<Image>();
-        bg.sprite = LoadArtwork("Menu_small_wood_board");
-        if (bg.sprite) bg.color = Color.white;
+        var r = Button(panel, caption, x, 346, 230, 88, action, enabled);
+        ApplyFrame(r, castle.reviewButton, 2.2f);
         var text = r.GetComponentInChildren<Text>();
         text.fontStyle = FontStyle.Bold;
-        text.color = Gold;
+        text.color = enabled ? Gold : new Color(.78f, .73f, .64f);
         text.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
-        if (caption == "Weapon" || caption == "Charm") text.rectTransform.offsetMax = new Vector2(0, -36);
-        return r;
     }
 
     private static Sprite LoadArtwork(string resource)
@@ -408,48 +507,18 @@ public sealed class CastleLobby : MonoBehaviour
         image.raycastTarget = false;
     }
 
-    private void ShowSwap(Heroes hero)
-    {
-        int count = DefenseProgression.HeroCapacity(Owner.CastlePurchases);
-        Window("Choose castle slot", 550, 120 + 72 * ((count + 2) / 3), false, () => ShowDetail(hero));
-        for (int i = 0; i < count; i++)
-        {
-            int slot = i;
-            var current = Owner.AtSlot(slot);
-            Button(panel, $"{slot + 1}   {current?.id ?? "Empty"}", 22 + i % 3 * 170,
-                82 + i / 3 * 72, 160, 62, () => { Owner.MoveHero(hero.name, slot); Close(); }, current?.id != hero.name);
-        }
-    }
-
-    private void ShowGear(bool weapon)
-    {
-        Window(weapon ? "Choose weapon" : "Choose charm", 540, 370, false, () => ShowDetail(selectedHero));
-        for (int i = 0; i < 2; i++)
-        {
-            string id = HeroMarket.Treasures[(weapon ? 0 : 2) + i];
-            int available = Owner.Available(id);
-            Button(panel, $"{HeroMarket.ItemName(id)}    ×{available}", 28, 85 + 74 * i, 484, 62, () =>
-            {
-                if (Owner.Equip(selectedHero.name, weapon, id)) ShowDetail(selectedHero);
-            }, available > 0);
-        }
-        Button(panel, "Unequip", 145, 252, 250, 62, () =>
-        {
-            Owner.Equip(selectedHero.name, weapon, null);
-            ShowDetail(selectedHero);
-        });
-    }
-
     private void ShowInventory()
     {
-        Window("Treasure", 550, 460, false, Close);
+        treasureOpen = false;
+        Window(GameLanguage.Pick("Kho báu", "Treasure"), 550, 460, false, Close);
+        refreshWindow = ShowInventory;
         treasureOpen = true;
         int row = 0;
         foreach (string id in HeroMarket.Treasures)
         {
             var item = Box(id, panel, Ink);
             Place(item, 26, 86 + row++ * 80, 498, 68);
-            Label(item, $"{HeroMarket.ItemName(id)}    ×{Owner.GetItemCount(id)}\n{Owner.Available(id)} available", 18);
+            Label(item, $"{HeroMarket.ItemName(id)}    ×{Owner.GetItemCount(id)}\n{GameLanguage.Pick("Còn trống", "Available")} {Owner.Available(id)}", 18);
         }
     }
 }

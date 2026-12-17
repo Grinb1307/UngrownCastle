@@ -113,7 +113,7 @@ public class Rogue : MonoBehaviour
                     knifeTransform.localRotation = Quaternion.Euler(readyAttackEulerAngles);
                 }
 
-                attackTimer += Time.deltaTime;
+                attackTimer += Player.CombatBonus(PlayerSkill.AttackSpeed, Time.deltaTime);
                 if (attackTimer >= attackInterval)
                 {
                     attackTimer = 0f;
@@ -231,7 +231,7 @@ public class Rogue : MonoBehaviour
         if (isSkill)
         {
             Vector2 hitCenter = target != null ? (Vector2)target.position : (Vector2)transform.position;
-            DealAreaDamage(hitCenter, skillRadius, attackDamage * skillDamageMultiplier);
+            DealAreaDamage(hitCenter, skillRadius, Player.CombatBonus(PlayerSkill.HeroDamage, attackDamage * skillDamageMultiplier));
         }
         else
         {
@@ -240,7 +240,7 @@ public class Rogue : MonoBehaviour
                 Enemy enemy = target.GetComponentInParent<Enemy>();
                 if (enemy != null && !enemy.IsDead)
                 {
-                    float dmg = Random.value < critChance ? attackDamage * critMultiplier : attackDamage;
+                    float dmg = Player.RollHeroAttack(attackDamage, critChance, critMultiplier);
                     ThrowKnife(enemy.transform, dmg);
                 }
             }
@@ -313,7 +313,7 @@ public class Rogue : MonoBehaviour
 
     IEnumerator SkillCooldownRoutine()
     {
-        yield return new WaitForSeconds(cooldownTime);
+        yield return new WaitForSeconds(Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime));
         isReadyToUse = true;
     }
 }

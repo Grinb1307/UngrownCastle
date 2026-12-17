@@ -20,13 +20,24 @@ public abstract class SummonHeroes : Heroes
     protected readonly List<GameObject> spawnedUnits = new List<GameObject>();
     protected virtual bool MaintainPermanentSummonCount => false;
 
+    internal void DismissUnits()
+    {
+        foreach (var unit in spawnedUnits)
+        {
+            if (!unit) continue;
+            unit.SetActive(false);
+            Destroy(unit);
+        }
+        spawnedUnits.Clear();
+    }
+
     protected int GetSummonCount(int baseCount)
     {
         int safeBase = Mathf.Max(1, baseCount);
         int multiplier = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetSummonCountMultiplier()
             : 1;
-        return safeBase * Mathf.Max(1, multiplier);
+        return safeBase * Mathf.Max(1, multiplier) + (Player.HasEffect("summon-horn") ? 1 : 0);
     }
 
     protected float GetSummonDuration(float baseDuration)
@@ -100,6 +111,14 @@ public abstract class SummonHeroes : Heroes
     {
         spawnedUnits.RemoveAll(u => u == null);
         int desiredCount = GetSummonCount(1);
+
+        while (spawnedUnits.Count > desiredCount)
+        {
+            int last = spawnedUnits.Count - 1;
+            Destroy(spawnedUnits[last]);
+            spawnedUnits.RemoveAt(last);
+            summonedUnit = spawnedUnits[last - 1];
+        }
 
         if (spawnedUnits.Count >= desiredCount)
             return;

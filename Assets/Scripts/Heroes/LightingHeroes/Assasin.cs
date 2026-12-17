@@ -101,7 +101,7 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
 
         if (target != null && !isAttacking && knife != null)
         {
-            attackTimer += Time.deltaTime;
+            attackTimer += Player.CombatBonus(PlayerSkill.AttackSpeed, Time.deltaTime);
             if (attackTimer >= attackInterval)
             {
                 attackTimer = 0f;
@@ -205,7 +205,7 @@ public class AssassinKnifeAttack : MonoBehaviour, IHeroElement
             Enemy enemy = target.GetComponentInParent<Enemy>();
             if (enemy != null && !enemy.IsDead)
             {
-                ThrowKnife(enemy.transform, attackDamage);
+                ThrowKnife(enemy.transform, Player.RollHeroAttack(attackDamage));
             }
         }
 

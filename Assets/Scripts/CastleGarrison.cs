@@ -28,6 +28,11 @@ public class CastleGarrison : MonoBehaviour
     private float lastCameraAspect = -1f;
 
     public int HeroCount => deployedHeroes.Count;
+    internal void RestoreHeroMana()
+    {
+        foreach (var hero in deployedHeroes)
+            if (hero) hero.RestoreMana(5f);
+    }
     public int ArcherCount => archers.Count;
     public IReadOnlyList<Archer> Archers => archers;
 
@@ -42,16 +47,29 @@ public class CastleGarrison : MonoBehaviour
 
         int capacity = DefenseProgression.HeroCapacity(castlePurchases);
         // Move the live units with their saved slots, preserving summons and cooldowns.
-        foreach (var hero in deployedHeroes)
+        bool rosterChanged = false;
+        for (int i = deployedHeroes.Count - 1; i >= 0; i--)
         {
+            var hero = deployedHeroes[i];
             var placement = Owner.OwnedHero(hero.name);
+            if (placement == null || placement.slot < 0 || placement.slot >= capacity)
+            {
+                deployedHeroes.RemoveAt(i);
+                if (hero is SummonHeroes summoner) summoner.DismissUnits();
+                hero.gameObject.SetActive(false);
+                Destroy(hero.gameObject);
+                rosterChanged = true;
+                continue;
+            }
             int oldSlot = System.Array.IndexOf(occupants, hero);
             if (oldSlot >= 0 && placement.slot != oldSlot)
+            {
                 hero.transform.position += SlotCenter(placement.slot) - SlotCenter(oldSlot);
+                hero.GetComponent<SortingGroup>().sortingOrder = 10 + placement.slot;
+            }
         }
         System.Array.Clear(occupants, 0, occupants.Length);
         foreach (var hero in deployedHeroes) occupants[Owner.OwnedHero(hero.name).slot] = hero;
-        bool spawnedHero = false;
         for (int slot = 0; Owner != null && slot < capacity; slot++)
         {
             HeroPlacement placement = Owner.AtSlot(slot);
@@ -62,7 +80,7 @@ public class CastleGarrison : MonoBehaviour
                 if (prefab == null) continue;
                 occupants[slot] = DeployHero(slot, prefab);
                 deployedHeroes.Add(occupants[slot]);
-                spawnedHero = true;
+                rosterChanged = true;
                 if (highlightChanges) StartCoroutine(PulseTransform(occupants[slot].transform));
             }
             occupants[slot].DamageMultiplier = placement.DamageMultiplier;
@@ -70,7 +88,7 @@ public class CastleGarrison : MonoBehaviour
             occupants[slot].SpeedMultiplier = placement.SpeedMultiplier;
         }
 
-        if (spawnedHero && HeroElementCounter.Instance != null)
+        if (rosterChanged && HeroElementCounter.Instance != null)
             HeroElementCounter.Instance.RefreshNow();
 
         int count = DefenseProgression.ArcherCount(archerPurchases);

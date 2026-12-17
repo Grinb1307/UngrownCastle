@@ -28,10 +28,12 @@ public class Daily_reward : MonoBehaviour
     [SerializeField] private GameManager gameManager;
 
     [Header("Days: index 0 = Day 1")]
-    [SerializeField] private Button[] dayButtons =
+    [SerializeField]
+    private Button[] dayButtons =
         new Button[6];
 
-    [SerializeField] private DailyRewardDefinition[] rewards =
+    [SerializeField]
+    private DailyRewardDefinition[] rewards =
         new DailyRewardDefinition[6];
 
 #if UNITY_EDITOR
@@ -43,17 +45,22 @@ public class Daily_reward : MonoBehaviour
     private int displayedDay;
     private float nextDateCheck;
 
+    // Về Home sẽ tải lại scene nhưng vẫn thuộc cùng một lần đăng nhập.
+    private static bool calendarCheckedThisSession;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCalendarCheck()
+    {
+        calendarCheckedThisSession = false;
+    }
+
     private int GetToday()
     {
-        DateTime date = DateTime.UtcNow.AddHours(7);
-
 #if UNITY_EDITOR
-        date = date.AddDays(debugDayOffset);
+        return Player.GetToday(debugDayOffset);
+#else
+        return Player.GetToday();
 #endif
-
-        return date.Year * 10000
-             + date.Month * 100
-             + date.Day;
     }
 
     private void Start()
@@ -98,7 +105,22 @@ public class Daily_reward : MonoBehaviour
         }
 
         ready = true;
+        player.EconomyChanged += RefreshUI;
         RefreshUI();
+        StartCoroutine(OpenCalendarAfterWelcome());
+    }
+
+    private System.Collections.IEnumerator OpenCalendarAfterWelcome()
+    {
+        while (player.NeedsWelcome)
+            yield return null;
+        TryAutoOpenCalendar();
+    }
+
+    private void OnDestroy()
+    {
+        if (player != null)
+            player.EconomyChanged -= RefreshUI;
     }
 
     private void Update()
@@ -159,9 +181,20 @@ public class Daily_reward : MonoBehaviour
             );
 
             dayButtons[i].interactable =
-                player.CanClaimDay(i, today);
+                player.CanClaimDay(i, today, rewards[i].type) &&
+                (rewards[i].type != RewardType.Item || player.CanStoreItem(rewards[i].itemId, rewards[i].amount));
         }
 
         displayedDay = today;
+    }
+
+    private void TryAutoOpenCalendar()
+    {
+        if (!ready || calendarCheckedThisSession)
+            return;
+
+        calendarCheckedThisSession = true;
+        if (GetToday() > player.LastClaimDay)
+            gameManager.CalendarPanelActive();
     }
 }

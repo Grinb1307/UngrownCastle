@@ -3,7 +3,9 @@ using System.Collections;
 
 public class Archer : BaseHeroes
 {
-    public override string SkillDetails => $"<b>Rapid Fire</b>\n{attackSpeedMultiplier:0.#}× attack speed and {attackDamageMultiplier:0.#}× damage for {skillDuration:0.#} s.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Bắn nhanh</b>\nTốc đánh ×{attackSpeedMultiplier:0.#} và sát thương ×{attackDamageMultiplier:0.#} trong {skillDuration:0.#} giây.")
+            : GameLanguage.Format($"<b>Rapid Fire</b>\n{attackSpeedMultiplier:0.#}× attack speed and {attackDamageMultiplier:0.#}× damage for {skillDuration:0.#} s.");
 
     [Header("Rapid Fire Skill")]
     [SerializeField] private float attackSpeedMultiplier = 2f;
@@ -12,10 +14,11 @@ public class Archer : BaseHeroes
 
     [SerializeField] private SpriteRenderer townHead;
     private int trainingRank = -1;
+    protected override bool IsTownArcher => trainingRank >= 0;
 
     public int TrainingRank => Mathf.Max(0, trainingRank);
-    public float CurrentDamage => damage;
-    public float CurrentAttackSpeed => attackSpeed;
+    public float CurrentDamage => BaseAttack;
+    public float CurrentAttackSpeed => BaseSpeed;
 
     public void SetTownTraining(int rank, Sprite head)
     {

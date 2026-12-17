@@ -103,9 +103,9 @@ TextureImporter:
       name: Slot_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 3
         y: 0
-        width: 105
+        width: 89
         height: 90
       alignment: 0
       pivot: {x: 0, y: 0}

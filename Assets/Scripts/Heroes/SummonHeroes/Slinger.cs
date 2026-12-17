@@ -3,7 +3,9 @@ using UngrownCastle.Enemies;
 
 public class Slinger : SummonHeroes
 {
-    public override string SkillDetails => $"<b>Spear Clones</b>\n{cloneCount} clones for {cloneDuration:0.#} s at {cloneDamageMultiplier:0.#}× damage.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Phân thân</b>\nTạo {cloneCount} phân thân trong {cloneDuration:0.#} giây với sát thương ×{cloneDamageMultiplier:0.#}.")
+            : GameLanguage.Format($"<b>Spear Clones</b>\n{cloneCount} clones for {cloneDuration:0.#} s at {cloneDamageMultiplier:0.#}× damage.");
 
     protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Poison;
 
@@ -119,6 +121,7 @@ public class Slinger : SummonHeroes
 
         int count = GetSummonCount(cloneCount);
         float effectiveDuration = GetSummonDuration(cloneDuration);
+        spawnedUnits.RemoveAll(unit => !unit);
 
         for (int i = 0; i < count; i++)
         {
@@ -137,6 +140,7 @@ public class Slinger : SummonHeroes
                 Quaternion.identity
             );
 
+            spawnedUnits.Add(summonedUnit);
             Vector3 slingerScale = transform.lossyScale;
             float scaleRatio = Mathf.Max(0.05f, cloneScaleMultiplier);
             summonedUnit.transform.localScale = new Vector3(

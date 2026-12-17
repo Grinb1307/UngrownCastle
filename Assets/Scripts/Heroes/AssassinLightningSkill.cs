@@ -183,7 +183,7 @@ public class AssassinLightningSkill : MonoBehaviour
         if (lightning != null) lightning.transform.localScale = maxScale;
 
         // Gây sát thương vùng tại tâm sét
-        DealAreaDamage(spawnPos, skillRadius, skillDamage);
+        DealAreaDamage(spawnPos, skillRadius, Player.CombatBonus(PlayerSkill.HeroDamage, skillDamage));
 
         // Thu nhỏ
         elapsed = 0f;
@@ -201,7 +201,7 @@ public class AssassinLightningSkill : MonoBehaviour
 
         // Hồi chiêu
         float timer = 0f;
-        while (timer < cooldownTime)
+        while (timer < Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime))
         {
             timer += Time.deltaTime;
             yield return null;

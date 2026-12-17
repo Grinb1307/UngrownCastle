@@ -14,6 +14,7 @@ namespace UngrownCastle.Enemies
     [SelectionBase]
     public class Enemy : MonoBehaviour
     {
+        public EnemyDataSO data;
         [Header("Enemy Info")]
         [SerializeField] private string enemyName = "Monster";
         [SerializeField] private float maxHp = 10f;
@@ -113,8 +114,9 @@ namespace UngrownCastle.Enemies
 
         public string EnemyName => enemyName;
         public float CurrentHp => currentHp;
+        public int ExpReward => isTrainingDummy ? 0 : expReward;
         public float MaxHp => maxHp;
-        public float MoveSpeed => moveSpeed * 1.12f;
+        public float MoveSpeed => moveSpeed * 1.4f;
         public EnemyState State => state;
         public bool IsDead => state == EnemyState.Dead;
         public bool IsFlying => isFlying;
@@ -270,6 +272,18 @@ namespace UngrownCastle.Enemies
             }
             else
             {
+                // Strike passing summons without blocking the march to the castle.
+                if (Time.time >= nextAttackTime && attackRange > 0f)
+                {
+                    var summon = SummonHealth.NearestInRange(transform, attackRange);
+                    if (summon != null)
+                    {
+                        summon.TakeDamage(EffectiveAttackDamage);
+                        nextAttackTime = Time.time + attackSpeed;
+                        if (walkAnimation != null) walkAnimation.TriggerAttackSwing();
+                    }
+                }
+
                 // Move towards castle
                 if (state != EnemyState.Moving)
                 {
@@ -299,8 +313,10 @@ namespace UngrownCastle.Enemies
 
             float finalDamage = EffectiveAttackDamage;
 
-            if (castleDefense != null) castleDefense.TakeDamage(finalDamage);
-            Debug.Log($"[{enemyName}] attacks Castle for {finalDamage:F1} damage!");
+            if (castleDefense == null) return;
+            float before = castleDefense.Health;
+            castleDefense.TakeDamage(finalDamage);
+            Debug.Log($"[{enemyName}] attacks Castle for {before - castleDefense.Health:F1} damage!");
         }
 
         private static float GetGlobalEnemyMoveSpeedMultiplier()

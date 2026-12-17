@@ -44,19 +44,22 @@ public static class Round1SettingsBuilder
         var safe = Rect("Safe Area", overlay, 0, 0, 0, 0);
         Stretch(safe);
         controller.safeArea = safe;
-        var panel = Rect("Settings Panel", safe, 0, 0, 906, 1272);
+        var panel = Rect("Settings Panel", safe, 0, 0, 906, 820);
         panel.anchorMin = panel.anchorMax = new Vector2(1, .5f);
         panel.pivot = new Vector2(1, .5f);
         panel.anchoredPosition = new Vector2(-36, 0);
         var background = panel.gameObject.AddComponent<Image>();
         background.sprite = Sprite("panel_background");
+        background.type = Image.Type.Sliced;
         background.raycastTarget = true;
         ArtImage("Title", panel, "title_settings", 129, 43, 306, 80);
-        var close = ArtImage("Close", panel, "close_button", 786, 69, 116, 119);
+        var close = ArtImage("Close", panel, null, 786, 69, 116, 119);
+        close.sprite = Resources.LoadAll<Sprite>("Calendar+Setting/Calendar/close_button_fixed")
+            .Single(sprite => sprite.name == "close_button_fixed_3");
+        close.preserveAspect = true;
         close.raycastTarget = true;
         controller.closeButton = close.gameObject.AddComponent<Button>();
         controller.closeButton.targetGraphic = close;
-        ArtImage("X", close.transform, "close_x", 24, 28, 64, 60);
         UnityEventTools.AddPersistentListener(controller.closeButton.onClick, controller.Close);
         // This is visible in the existing button's Inspector On Click().
         for (int i = open.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
@@ -67,33 +70,20 @@ public static class Round1SettingsBuilder
         ArtImage("Music Icon", panel, "icon_music", 70, 299, 98, 110);
         controller.soundSlider = Slider(panel, "Sound Volume", 268, 178, 542, 85);
         controller.musicSlider = Slider(panel, "Music Volume", 268, 311, 542, 85);
-        controller.soundValue = Label(panel, "Sound Percent", "100%", 680, 259, 140, 36, 26);
-        controller.musicValue = Label(panel, "Music Percent", "75%", 680, 392, 140, 36, 26);
+        controller.soundValue = Label(panel, "Sound Percent", "100%", 650, 257, 150, 46, 38);
+        controller.musicValue = Label(panel, "Music Percent", "75%", 650, 390, 150, 46, 38);
+        controller.soundValue.alignment = controller.musicValue.alignment = TextAnchor.MiddleCenter;
 
-        string[] icons = { "icon_effect", "icon_autosave", "icon_levelup", "icon_sell_lock", "icon_language" };
-        string[] captions = { "HIỆU ỨNG", "TỰ ĐỘNG LƯU", "LÊN CẤP", "KHÓA BÁN", "NGÔN NGỮ" };
-        float[] y = { 428, 616, 759, 902, 1045 };
-        controller.labels = new Text[5];
-        for (int i = 0; i < y.Length; i++)
+        ArtImage("Separator", panel, "separator", 91, 461, 721, 10);
+        ArtImage("icon_effect", panel, "icon_effect", 68, 495, 114, 110);
+        ArtImage("icon_language", panel, "icon_language", 68, 635, 114, 110);
+        controller.labels = new[]
         {
-            ArtImage(icons[i], panel, icons[i], 68, y[i] - 5, 114, 110);
-            controller.labels[i] = Label(panel, "Label " + i, captions[i], 238, y[i], 340, 96, 45);
-        }
-        ArtImage("Separator", panel, "separator", 91, 556, 721, 10);
-        controller.effectDropdown = Dropdown(panel, "Effects", 592, 428, new[] { "ON", "OFF" });
-        controller.languageDropdown = Dropdown(panel, "Language", 592, 1045, new[] { "VI", "EN" });
-        for (int i = 1; i <= 3; i++)
-        {
-            var control = ArtImage("Unavailable " + i, panel,
-                i == 1 ? "autosave_toggle" : i == 2 ? "levelup_toggle" : "sell_dropdown", 592, y[i], 222, 96);
-            var button = control.gameObject.AddComponent<Button>();
-            button.targetGraphic = control;
-            button.interactable = false;
-            Label(control.transform, "Unavailable", "--", 0, 0, 222, 96, 45);
-        }
-        controller.availabilityNote = Label(panel, "Availability Note", "Tự động lưu, lên cấp và khóa bán: chưa khả dụng.\nNgôn ngữ áp dụng cho bảng cài đặt.", 80, 1170, 740, 72, 25);
-        controller.availabilityNote.alignment = TextAnchor.MiddleCenter;
-        controller.availabilityNote.color = new Color(.9f, .84f, .7f);
+            Label(panel, "Label 0", "HIỆU ỨNG", 238, 500, 340, 96, 45),
+            Label(panel, "Label 1", "NGÔN NGỮ", 238, 640, 340, 96, 45)
+        };
+        controller.effectDropdown = Dropdown(panel, "Effects", 592, 500, new[] { "BẬT", "TẮT" });
+        controller.languageDropdown = Dropdown(panel, "Language", 592, 640, new[] { "VI", "EN" });
         controller.musicSource = Audio(root.transform, "Settings Music", "bgm", true);
         controller.uiSource = Audio(root.transform, "Settings UI Sound", "Button", false);
         controller.soundSlider.value = 1;
@@ -130,6 +120,7 @@ public static class Round1SettingsBuilder
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
+            if (name == "panel_background") importer.spriteBorder = new Vector4(48, 100, 48, 195);
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;

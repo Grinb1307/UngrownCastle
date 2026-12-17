@@ -8,18 +8,36 @@ public class CastleUpgrades : MonoBehaviour
     [SerializeField] private CastleGarrison garrisonPrefab;
     [SerializeField] private Button castleButton;
     [SerializeField] private Button archerButton;
+    [Header("First login guide")]
+    [SerializeField] private Button battleButton;
+    [SerializeField] private Button replayButton;
+    [SerializeField] private Button skillsButton;
+    [SerializeField] private RectTransform inventoryGuideTarget;
+    [SerializeField] private RectTransform settingsGuideTarget;
+    [SerializeField] private RectTransform calendarGuideTarget;
+    [Header("Status")]
     [SerializeField] private TMP_Text castleLabel;
     [SerializeField] private TMP_Text archerLabel;
+    [SerializeField] private TMP_Text castleCost;
+    [SerializeField] private TMP_Text archerCost;
     [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private Image healthBar;
+
+    [Header("Lobby artwork")]
+    [SerializeField] internal Sprite closeIcon;
+    [SerializeField] internal Sprite heroBanner;
+    [SerializeField] internal Color heroBannerTint = new Color(0.74f, 0.67f, 0.11f, 1f);
+    [SerializeField] internal Sprite reviewButton;
+    [SerializeField] internal Sprite portraitFrame;
+    [SerializeField] internal Sprite heroInfoFrame;
+    [SerializeField] internal RectTransform heroSlots;
 
     private Image experienceBar;
     private TMP_Text levelLabel;
     private CastleGarrison garrison;
     private bool deployed;
-    private TMP_Text castleCost;
-    private TMP_Text archerCost;
     private float missingHealth;
+    private float itemShield;
 
     public Player Owner => player;
     public float MaxHealth => player != null ? DefenseProgression.CastleHealth(player.CastlePurchases) : 100f;
@@ -39,15 +57,27 @@ public class CastleUpgrades : MonoBehaviour
         if (castleButton != null) castleButton.onClick.AddListener(BuyCastleUpgrade);
         if (archerButton != null) archerButton.onClick.AddListener(BuyArcherUpgrade);
         garrison.Owner = player;
-        gameObject.AddComponent<CastleLobby>().Initialize(this, experienceBar);
-        castleCost = SplitLabel(castleLabel, "Upgrade Castle");
-        archerCost = SplitLabel(archerLabel, "Upgrade Archer");
+        var lobby = gameObject.AddComponent<CastleLobby>();
+        lobby.Initialize(this, experienceBar);
         player.EconomyChanged += Refresh;
+        GameLanguage.Changed += RefreshCaptions;
         Refresh();
+        lobby.InitializeGuide(battleButton, replayButton, castleButton, archerButton,
+            skillsButton, inventoryGuideTarget, settingsGuideTarget, calendarGuideTarget);
     }
+
+#if UNITY_EDITOR
+    [ContextMenu("Test/Preview first login")]
+    private void PreviewFirstLogin()
+    {
+        if (Application.isPlaying && TryGetComponent<CastleLobby>(out var lobby))
+            lobby.PreviewGuide();
+    }
+#endif
 
     private void OnDestroy()
     {
+        GameLanguage.Changed -= RefreshCaptions;
         if (player != null) player.EconomyChanged -= Refresh;
         if (castleButton != null) castleButton.onClick.RemoveListener(BuyCastleUpgrade);
         if (archerButton != null) archerButton.onClick.RemoveListener(BuyArcherUpgrade);
@@ -68,15 +98,35 @@ public class CastleUpgrades : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (amount <= 0f || player == null || !player.IsReady) return;
+        amount = player.ApplySkillBonus(PlayerSkill.CastleDamageTaken, amount);
+        float absorbed = Mathf.Min(itemShield, amount);
+        itemShield -= absorbed;
+        amount -= absorbed;
+        if (amount <= 0) return;
         missingHealth = Mathf.Min(MaxHealth, missingHealth + amount);
+        if (Health <= 0f)
+        {
+            if (player.TriggerProtection("phoenix")) missingHealth = MaxHealth * .6f;
+        }
+        else if (Health <= MaxHealth * .35f && player.TriggerProtection("repair-kit"))
+            missingHealth = Mathf.Max(0, missingHealth - MaxHealth * .3f);
         RefreshHealth();
     }
 
     public void RestoreHealth()
     {
         missingHealth = 0f;
+        itemShield = Player.HasEffect("fortress-crest") ? MaxHealth * .25f : 0f;
         RefreshHealth();
     }
+
+#if UNITY_EDITOR
+    internal void ForceDefeatForTest()
+    {
+        missingHealth = MaxHealth;
+        RefreshHealth();
+    }
+#endif
 
     private void BindStatusBars()
     {
@@ -130,38 +180,21 @@ public class CastleUpgrades : MonoBehaviour
         if (garrison != null)
             garrison.Deploy(castle, archers, highlight);
 
-        if (castleCost) castleCost.text = $"Lv.{DefenseProgression.CastleLevel(castle)}    {castlePrice:N0} G";
+        RefreshCaptions();
+        RefreshHealth();
+    }
+
+    private void RefreshCaptions()
+    {
+        int castle = player.CastlePurchases;
+        int archers = player.ArcherPurchases;
+        if (castleLabel) castleLabel.text = GameLanguage.Pick("Nâng cấp thành", "Upgrade Castle");
+        if (archerLabel) archerLabel.text = GameLanguage.Pick("Nâng cấp cung thủ", "Upgrade Archer");
+        if (castleCost) castleCost.text = $"{GameLanguage.Pick("Cấp ", "Lv.")}{DefenseProgression.CastleLevel(castle)}    {GameLanguage.Number(DefenseProgression.CastlePrice(castle))} G";
         int count = DefenseProgression.ArcherCount(archers);
         string target = count < DefenseProgression.MaxArchers
             ? $"{count}/{DefenseProgression.MaxArchers}"
             : $"#{DefenseProgression.NextTrainedArcherSlot(archers) + 1}";
-        if (archerCost) archerCost.text = $"{target}    {archerPrice:N0} G";
-
-        RefreshHealth();
-    }
-
-    private static TMP_Text SplitLabel(TMP_Text title, string caption)
-    {
-        if (!title) return null;
-        TMP_Text cost = Instantiate(title, title.transform.parent);
-        cost.name = caption + " cost";
-        SetBand(title, .53f, .94f, 23);
-        SetBand(cost, .08f, .48f, 18);
-        title.text = caption;
-        cost.color = new Color(1f, .85f, .48f);
-        return cost;
-    }
-
-    private static void SetBand(TMP_Text label, float bottom, float top, float maxSize)
-    {
-        label.rectTransform.anchorMin = new Vector2(.04f, bottom);
-        label.rectTransform.anchorMax = new Vector2(.96f, top);
-        label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-        label.margin = Vector4.zero;
-        label.alignment = TextAlignmentOptions.Center;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 8;
-        label.fontSizeMax = maxSize;
-        label.raycastTarget = false;
+        if (archerCost) archerCost.text = $"{target}    {GameLanguage.Number(DefenseProgression.ArcherPrice(archers))} G";
     }
 }

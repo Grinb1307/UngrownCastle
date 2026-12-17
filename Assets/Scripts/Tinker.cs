@@ -369,7 +369,7 @@ public class Tinker : MonoBehaviour
         }
 
         Vector2 impactPos = new Vector2(targetPos.x, targetPos.y);
-        DealAreaDamage(impactPos, bombExplosionRadius, bombDamage, assignedEnemy);
+        DealAreaDamage(impactPos, bombExplosionRadius, Player.CombatBonus(PlayerSkill.HeroDamage, bombDamage), assignedEnemy);
         bomb.localRotation = restLocalRot;
         bomb.gameObject.SetActive(false);
 
@@ -378,7 +378,7 @@ public class Tinker : MonoBehaviour
 
     private IEnumerator CooldownRoutine()
     {
-        yield return new WaitForSeconds(cooldownTime);
+        yield return new WaitForSeconds(Player.CombatBonus(PlayerSkill.Cooldown, cooldownTime));
         isReadyToUse = true;
     }
 }

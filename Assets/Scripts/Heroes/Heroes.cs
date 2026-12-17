@@ -29,14 +29,17 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     public float DamageMultiplier { get; set; } = 1f;
     public float SpeedMultiplier { get; set; } = 1f;
     public bool AutoSkill { get; set; }
-    public float CritChance => critChance;
+    protected virtual bool IsTownArcher => false;
+    public float CritChance => Player.CombatBonus(PlayerSkill.CriticalChance, critChance, !IsTownArcher);
     public float CritMultiplier => critMultiplier;
     public float Range => attackRange;
     public virtual string SkillDetails => HeroMarket.Technique(name);
-    public float BaseAttack => damage;
-    public float BaseSpeed => attackSpeed;
+    public virtual string DescribeSkill(float damageMultiplier) => SkillDetails;
+    public float BaseAttack => Player.AttackDamage(damage, false, IsTownArcher);
+    public float BaseSpeed => Player.CombatBonus(PlayerSkill.AttackSpeed, attackSpeed)
+        * (IsTownArcher && Player.HasEffect("wind-feather") ? 1.3f : 1f);
     public float ManaCost => maxMana;
-    public float RechargeSeconds => manaRegen > 0 ? maxMana / manaRegen : 0;
+    public float RechargeSeconds => manaRegen > 0 ? Player.CombatBonus(PlayerSkill.Cooldown, maxMana / manaRegen) : 0;
     public HeroElement Elements => elements;
 
     public bool HasElement(HeroElement element)
@@ -61,6 +64,8 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     {
         return currentMana >= maxMana;
     }
+
+    internal void RestoreMana(float amount) => currentMana = Mathf.Min(maxMana, currentMana + amount);
 
 
     protected virtual void Update()
@@ -103,14 +108,15 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
             ? ElementSynergyManager.Instance.GetAttackSpeedMultiplier(elements)
             : 1f;
 
-        return attackSpeed * speedMult * SpeedMultiplier;
+        return BaseSpeed * speedMult * SpeedMultiplier;
     }
 
     protected float GetEffectiveCooldownMultiplier()
     {
-        return ElementSynergyManager.Instance != null
+        float multiplier = ElementSynergyManager.Instance != null
             ? ElementSynergyManager.Instance.GetCooldownMultiplier(elements)
             : 1f;
+        return IsTownArcher ? multiplier : Player.CombatBonus(PlayerSkill.Cooldown, multiplier);
     }
 
 
@@ -202,25 +208,25 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
     }
 
-    protected float CalculateDamage()
+    protected float CalculateDamage(bool isSkill = false)
     {
-        return CalculateDamageFromBase(damage);
+        return CalculateDamageFromBase(damage, isSkill);
     }
 
-    protected float CalculateDamageFromBase(float baseDamage)
+    protected float CalculateDamageFromBase(float baseDamage, bool isSkill = false)
     {
-        baseDamage *= DamageMultiplier;
+        baseDamage = Player.AttackDamage(baseDamage * DamageMultiplier, isSkill, IsTownArcher);
         if (ElementSynergyManager.Instance != null)
         {
             return ElementSynergyManager.Instance.CalculateDamageWithSynergy(
                 baseDamage,
-                critChance,
+                CritChance,
                 critMultiplier,
                 elements
             );
         }
 
-        bool critical = Random.value < critChance;
+        bool critical = Random.value < CritChance;
 
         return critical
             ? baseDamage * critMultiplier

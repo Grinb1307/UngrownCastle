@@ -58,25 +58,23 @@ public class HeroElementCounter : MonoBehaviour
     private struct ElementDisplayInfo
     {
         public HeroElement Element;
-        public string DisplayName;
         public Color Color;
 
-        public ElementDisplayInfo(HeroElement element, string displayName, Color color)
+        public ElementDisplayInfo(HeroElement element, Color color)
         {
             Element = element;
-            DisplayName = displayName;
             Color = color;
         }
     }
 
     private static readonly ElementDisplayInfo[] DisplayRows =
     {
-        new ElementDisplayInfo(HeroElement.Fire,      "Hỏa (Fire)",        new Color(1.00f, 0.42f, 0.21f, 1f)),
-        new ElementDisplayInfo(HeroElement.Ice,       "Băng (Ice)",        new Color(0.30f, 0.82f, 0.88f, 1f)),
-        new ElementDisplayInfo(HeroElement.Lightning, "Điện (Lightning)",  new Color(1.00f, 0.84f, 0.31f, 1f)),
-        new ElementDisplayInfo(HeroElement.Poison,    "Độc (Poison)",      new Color(0.40f, 0.78f, 0.42f, 1f)),
-        new ElementDisplayInfo(HeroElement.Summon,    "Triệu hồi (Summon)",new Color(0.76f, 0.46f, 0.86f, 1f)),
-        new ElementDisplayInfo(HeroElement.None,      "Không hệ",          new Color(0.70f, 0.75f, 0.78f, 1f))
+        new ElementDisplayInfo(HeroElement.Fire,      new Color(1.00f, 0.42f, 0.21f, 1f)),
+        new ElementDisplayInfo(HeroElement.Ice,       new Color(0.30f, 0.82f, 0.88f, 1f)),
+        new ElementDisplayInfo(HeroElement.Lightning, new Color(1.00f, 0.84f, 0.31f, 1f)),
+        new ElementDisplayInfo(HeroElement.Poison,    new Color(0.40f, 0.78f, 0.42f, 1f)),
+        new ElementDisplayInfo(HeroElement.Summon,    new Color(0.76f, 0.46f, 0.86f, 1f)),
+        new ElementDisplayInfo(HeroElement.None,      new Color(0.70f, 0.75f, 0.78f, 1f))
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -267,17 +265,17 @@ public class HeroElementCounter : MonoBehaviour
         }
     }
 
-    private static string FormatElements(HeroElement elem)
+    internal static string FormatElements(HeroElement elem)
     {
         if (elem == HeroElement.None)
-            return "Không hệ";
+            return GameLanguage.Element(elem);
 
         List<string> parts = new List<string>(3);
-        if ((elem & HeroElement.Fire) != 0) parts.Add("Hỏa");
-        if ((elem & HeroElement.Ice) != 0) parts.Add("Băng");
-        if ((elem & HeroElement.Lightning) != 0) parts.Add("Điện");
-        if ((elem & HeroElement.Poison) != 0) parts.Add("Độc");
-        if ((elem & HeroElement.Summon) != 0) parts.Add("Triệu hồi");
+        if ((elem & HeroElement.Fire) != 0) parts.Add(GameLanguage.Element(HeroElement.Fire));
+        if ((elem & HeroElement.Ice) != 0) parts.Add(GameLanguage.Element(HeroElement.Ice));
+        if ((elem & HeroElement.Lightning) != 0) parts.Add(GameLanguage.Element(HeroElement.Lightning));
+        if ((elem & HeroElement.Poison) != 0) parts.Add(GameLanguage.Element(HeroElement.Poison));
+        if ((elem & HeroElement.Summon) != 0) parts.Add(GameLanguage.Element(HeroElement.Summon));
 
         return string.Join(" + ", parts);
     }
@@ -356,7 +354,7 @@ public class HeroElementCounter : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!showHudOverlay)
+        if (!showHudOverlay || CastleLobby.GuideVisible)
             return;
 
         EnsureStyles();
@@ -412,7 +410,7 @@ public class HeroElementCounter : MonoBehaviour
         GUI.DrawTexture(headerRect, headerBgTex);
 
         Rect titleRect = new Rect(headerRect.x, headerRect.y, headerRect.width - 34f, headerRect.height);
-        GUI.Label(titleRect, $"HỆ TRÊN SÂN ({totalHeroCount} Hero)", headerStyle);
+        GUI.Label(titleRect, $"{GameLanguage.Pick("HỆ TRÊN SÂN", "ELEMENTS")} ({totalHeroCount})", headerStyle);
 
         Rect toggleRect = new Rect(headerRect.xMax - 28f, headerRect.y + 4f, 22f, 22f);
         if (GUI.Button(toggleRect, isCollapsed ? "+" : "-", collapseBtnStyle))
@@ -454,14 +452,14 @@ public class HeroElementCounter : MonoBehaviour
                 ? new Color(0.96f, 0.97f, 0.99f, 1f)
                 : new Color(0.55f, 0.60f, 0.66f, 1f);
             Rect nameRect = new Rect(rowRect.x + 12f, rowRect.y, rowRect.width - 95f, rowRect.height);
-            GUI.Label(nameRect, info.DisplayName, labelStyle);
+            GUI.Label(nameRect, GameLanguage.Element(info.Element), labelStyle);
 
             // Active tier badge (e.g. [Mốc 3] / [Mốc 5])
             if (activeTier > 0)
             {
                 tierStyle.normal.textColor = info.Color;
                 Rect tierRect = new Rect(rowRect.xMax - 92f, rowRect.y, 54f, rowRect.height);
-                GUI.Label(tierRect, $"[Mốc {activeTier}]", tierStyle);
+                GUI.Label(tierRect, $"[{GameLanguage.Pick("Mốc", "Tier")} {activeTier}]", tierStyle);
             }
 
             // Count value

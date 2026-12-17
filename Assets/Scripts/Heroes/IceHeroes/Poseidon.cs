@@ -5,7 +5,9 @@ using UngrownCastle.Enemies;
 
 public class Poseidon : IceHeroes
 {
-    public override string SkillDetails => $"<b>Water Slash</b>\nStrikes up to {maxTargets} enemies within {slashRange:0.#} units.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Thủy trảm</b>\nĐánh tối đa {maxTargets} kẻ địch trong phạm vi {slashRange:0.#} đơn vị.")
+            : GameLanguage.Format($"<b>Water Slash</b>\nStrikes up to {maxTargets} enemies within {slashRange:0.#} units.");
 
     [Header("Water Slash")]
     [SerializeField] private GameObject waterSlashPrefab;

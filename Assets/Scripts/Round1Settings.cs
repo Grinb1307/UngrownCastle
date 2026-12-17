@@ -13,7 +13,6 @@ public sealed class Round1Settings : MonoBehaviour
     public Dropdown effectDropdown, languageDropdown;
     public AudioSource musicSource, uiSource;
     public Text[] labels;
-    public Text availabilityNote;
     public Text soundValue, musicValue;
     public RectTransform safeArea;
 
@@ -25,6 +24,7 @@ public sealed class Round1Settings : MonoBehaviour
     private float previousTimeScale;
     private bool ownsPause;
     private GameObject previousSelection;
+    private Text englishHeading;
     private readonly Dictionary<Renderer, bool> effectRenderers = new Dictionary<Renderer, bool>();
 
     private void Awake()
@@ -169,7 +169,10 @@ public sealed class Round1Settings : MonoBehaviour
 
     public void SetLanguage(int value)
     {
+        value = Mathf.Clamp(value, 0, 1);
+        languageDropdown.SetValueWithoutNotify(value);
         PlayerPrefs.SetInt(Key + "Language", value);
+        PlayerPrefs.Save();
         ApplyLanguage();
         PlayClick();
     }
@@ -177,15 +180,29 @@ public sealed class Round1Settings : MonoBehaviour
     private void ApplyLanguage()
     {
         bool vi = languageDropdown.value == 0;
-        string[] text = vi
-            ? new[] { "HIỆU ỨNG", "TỰ ĐỘNG LƯU", "LÊN CẤP", "KHÓA BÁN", "NGÔN NGỮ" }
-            : new[] { "EFFECT", "AUTO SAVE", "LEVEL UP", "SELL LOCK", "LANGUAGE" };
-        for (int i = 0; i < labels.Length; i++) labels[i].text = text[i];
-        if (availabilityNote != null)
+        GameLanguage.Select(vi);
+        effectDropdown.options[0].text = GameLanguage.Pick("BẬT", "ON");
+        effectDropdown.options[1].text = GameLanguage.Pick("TẮT", "OFF");
+        effectDropdown.RefreshShownValue();
+        // The original title is a sprite with Vietnamese lettering.
+        var title = labels[0].transform.parent.Find("Title");
+        if (title && title.TryGetComponent<Image>(out var artwork))
         {
-            availabilityNote.text = vi
-                ? "Tự động lưu, lên cấp và khóa bán: chưa khả dụng.\nNgôn ngữ áp dụng cho bảng cài đặt."
-                : "Auto save, level up and sell lock: not available yet.\nLanguage applies to this settings panel.";
+            artwork.enabled = vi;
+            if (!vi && !englishHeading)
+            {
+                englishHeading = Instantiate(labels[0], title, false);
+                var rect = englishHeading.rectTransform;
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                englishHeading.text = "Settings";
+                englishHeading.alignment = TextAnchor.MiddleCenter;
+                englishHeading.resizeTextMaxSize = 64;
+            }
+            if (englishHeading) englishHeading.gameObject.SetActive(!vi);
         }
+        labels[0].text = GameLanguage.Pick("HIỆU ỨNG", "EFFECT");
+        labels[1].text = GameLanguage.Pick("NGÔN NGỮ", "LANGUAGE");
     }
 }

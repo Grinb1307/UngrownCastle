@@ -3,7 +3,9 @@ using System.Collections;
 
 public class FireMage : FireHeroes
 {
-    public override string SkillDetails => $"<b>Meteor Shower</b>\n{meteorCount} meteors deal {meteorDamageMultiplier:0.#}× damage each.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+            ? GameLanguage.Format($"<b>Mưa thiên thạch</b>\nGọi {meteorCount} thiên thạch, mỗi viên gây sát thương gấp {meteorDamageMultiplier:0.#} lần.")
+            : GameLanguage.Format($"<b>Meteor Shower</b>\n{meteorCount} meteors deal {meteorDamageMultiplier:0.#}× damage each.");
 
     [Header("Meteor Skill")]
     [SerializeField] private GameObject meteorPrefab;
@@ -75,7 +77,7 @@ public class FireMage : FireHeroes
             {
                 meteorScript.Initialize(
                     impactPosition,
-                    CalculateDamage() * meteorDamageMultiplier,
+                    CalculateDamage(isSkill: true) * meteorDamageMultiplier,
                     Elements
                 );
             }

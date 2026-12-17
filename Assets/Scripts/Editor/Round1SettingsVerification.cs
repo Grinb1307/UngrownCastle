@@ -90,9 +90,9 @@ public static class Round1SettingsVerification
                 Require(renderer.enabled, "Effect renderer must restore");
                 UnityEngine.Object.Destroy(effect);
                 settings.languageDropdown.value = 1;
-                Require(settings.labels[0].text == "EFFECT", "English localization failed");
+                Require(settings.labels.Length == 2 && settings.labels[1].text == "LANGUAGE" && settings.labels[0].text == "EFFECT", "English localization failed");
                 settings.languageDropdown.value = 0;
-                Require(settings.labels[0].text == "HIỆU ỨNG", "Vietnamese localization failed");
+                Require(settings.labels[1].text == "NGÔN NGỮ" && settings.labels[0].text == "HIỆU ỨNG", "Vietnamese localization failed");
                 settings.effectDropdown.Show();
                 Require(settings.effectDropdown.transform.Find("Dropdown List") != null, "Dropdown template did not open");
                 settings.effectDropdown.Hide();
