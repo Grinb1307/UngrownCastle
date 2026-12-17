@@ -139,6 +139,14 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         currentMana = Mathf.Clamp(currentMana + amount, 0f, maxMana);
     }
 
+    public virtual void ReduceCooldown(float seconds)
+    {
+        if (seconds <= 0f || maxMana <= 0f || manaRegen <= 0f) return;
+        float cdMultiplier = Mathf.Max(0.1f, GetEffectiveCooldownMultiplier());
+        float effectiveManaRegen = manaRegen / cdMultiplier;
+        RestoreMana(effectiveManaRegen * seconds);
+    }
+
     public void ApplyTemporaryBuff(float damageMultiplier, float speedMultiplier, float duration)
     {
         if (duration <= 0f) return;

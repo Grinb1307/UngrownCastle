@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Smith
   elements: 1
-  damage: 14
-  attackSpeed: 0.7
-  critChance: 0.25
+  damage: 0
+  attackSpeed: 0
+  critChance: 0
   critMultiplier: 2
   maxMana: 100
   manaRegen: 10
