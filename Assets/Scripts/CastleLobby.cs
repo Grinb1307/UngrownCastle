@@ -149,10 +149,13 @@ public sealed partial class CastleLobby : MonoBehaviour
     private Text Label(RectTransform parent, string value, int size)
     {
         var r = Rect("Label", parent);
-        Stretch(r);
+        r.anchorMin = new Vector2(-0.5f, -0.5f);
+        r.anchorMax = new Vector2(1.5f, 1.5f);
+        r.offsetMin = r.offsetMax = Vector2.zero;
+        r.localScale = Vector3.one * 0.5f;
         var t = r.gameObject.AddComponent<Text>();
         t.font = font;
-        t.fontSize = size;
+        t.fontSize = size * 2;
         t.text = value;
         t.color = Color.white;
         t.alignment = TextAnchor.MiddleCenter;
@@ -301,6 +304,7 @@ public sealed partial class CastleLobby : MonoBehaviour
 
     private void ShowWaveResult(WaveResult result)
     {
+<<<<<<< Updated upstream
         Close();
         var asset = Resources.Load<GameObject>("WaveClearPopup");
         if (!asset || !asset.TryGetComponent<WaveClearPopup>(out var prefab))
