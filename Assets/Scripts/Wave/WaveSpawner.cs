@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UngrownCastle.Enemies;
 
@@ -231,6 +232,37 @@ namespace UngrownCastle.Wave
             ActiveGroundY = groundY;
         }
 
+        private const string Forest = "Round1_ForestScene";
+        private const string Winter = "Scene_Round2_winter";
+        private const string Desert = "scene_Round3_desert";
+        private bool changingMap;
+        // A direct battle request (e.g. replay 14 from winter) must survive scene loading.
+        private static int requestedWave;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetMapRequest() => requestedWave = 0;
+
+        public static string SceneForWave(int wave)
+        {
+            if (wave < 15) return Forest;
+            if (wave < 30) return Winter;
+            return Desert;
+        }
+
+        private bool ChangeMapIfNeeded(int wave, bool startBattle = false)
+        {
+            if (changingMap) return true;
+            string current = gameObject.scene.name;
+            if (current != Forest && current != Winter && current != Desert) return false;
+            string target = SceneForWave(wave);
+            if (current == target) return false;
+
+            changingMap = true;
+            requestedWave = startBattle ? wave : 0;
+            SceneManager.LoadScene(target, LoadSceneMode.Single);
+            return true;
+        }
+
         private void Start()
         {
             ActiveGroundY = groundY;
@@ -247,6 +279,15 @@ namespace UngrownCastle.Wave
             }
 
             BindBattleButtonIfUnwired();
+
+            if (requestedWave > 0 && gameObject.scene.name == SceneForWave(requestedWave))
+            {
+                int wave = requestedWave;
+                requestedWave = 0;
+                BeginWave(wave - 1);
+                return;
+            }
+            if (ChangeMapIfNeeded(currentWaveIndex + 1)) return;
 
             if (autoStartNextWave && (useDynamicWaves || waves.Count > 0))
             {
@@ -615,6 +656,7 @@ namespace UngrownCastle.Wave
 
         private void BeginWave(int index)
         {
+            if (ChangeMapIfNeeded(index + 1, startBattle: true)) return;
             if (castle != null)
             {
                 castle.RestoreHealth();
@@ -768,7 +810,7 @@ namespace UngrownCastle.Wave
             // Standalone test scenes may have no player or result panel.
             if (!result.HasValue || WaveEnded == null)
             {
-                if (preparationMenu) preparationMenu.SetActive(true);
+                ReturnToPreparation();
                 return;
             }
 
@@ -780,6 +822,12 @@ namespace UngrownCastle.Wave
         {
             if (!awaitingContinue) return;
             awaitingContinue = false;
+            ReturnToPreparation();
+        }
+
+        private void ReturnToPreparation()
+        {
+            if (ChangeMapIfNeeded(NextRoundNumber)) return;
             if (preparationMenu) preparationMenu.SetActive(true);
         }
 
