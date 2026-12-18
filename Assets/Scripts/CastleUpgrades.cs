@@ -48,6 +48,7 @@ public class CastleUpgrades : MonoBehaviour
     public Player Owner => player;
     public float MaxHealth => player != null ? DefenseProgression.CastleHealth(player.CastlePurchases) : 100f;
     public float Health => Mathf.Max(0f, MaxHealth - missingHealth);
+    public event System.Action Defeated;
     public float MaxMana => player != null ? DefenseProgression.CastleMaxMana(player.WonWaves) : DefenseProgression.StartingCastleMana;
     public float Mana => Mathf.Max(0f, MaxMana - missingMana);
     public CastleGarrison Garrison => garrison;
@@ -121,7 +122,7 @@ public class CastleUpgrades : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (amount <= 0f || player == null || !player.IsReady) return;
+        if (amount <= 0f || Health <= 0f || player == null || !player.IsReady) return;
         amount *= 1f - Defender.GetTotalDamageReduction();
         amount = player.ApplySkillBonus(PlayerSkill.CastleDamageTaken, amount);
         float absorbed = Mathf.Min(itemShield, amount);
@@ -136,6 +137,8 @@ public class CastleUpgrades : MonoBehaviour
         else if (Health <= MaxHealth * .35f && player.TriggerProtection("repair-kit"))
             missingHealth = Mathf.Max(0, missingHealth - MaxHealth * .3f);
         RefreshHealth();
+        // Phoenix gets the first chance to revive the castle on a lethal hit.
+        if (Health <= 0f) Defeated?.Invoke();
     }
 
     public void RestoreHealth()
@@ -150,11 +153,12 @@ public class CastleUpgrades : MonoBehaviour
     {
         missingHealth = MaxHealth;
         RefreshHealth();
+        Defeated?.Invoke();
     }
 #endif
     public void Heal(float amount)
     {
-        if (amount <= 0f || player == null || !player.IsReady) return;
+        if (amount <= 0f || Health <= 0f || player == null || !player.IsReady) return;
         missingHealth = Mathf.Max(0f, missingHealth - amount);
         RefreshHealth();
     }

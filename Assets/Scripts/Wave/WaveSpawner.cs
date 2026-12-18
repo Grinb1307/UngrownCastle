@@ -230,6 +230,12 @@ namespace UngrownCastle.Wave
         private void OnEnable()
         {
             ActiveGroundY = groundY;
+            if (castle) castle.Defeated += OnCastleDefeated;
+        }
+
+        private void OnDisable()
+        {
+            if (castle) castle.Defeated -= OnCastleDefeated;
         }
 
         private const string Forest = "Round1_ForestScene";
@@ -574,7 +580,6 @@ namespace UngrownCastle.Wave
                 return;
             }
 
-            // Let the running coroutine finish the wave and award EXP exactly once.
             castle.ForceDefeatForTest();
         }
 #endif
@@ -600,7 +605,7 @@ namespace UngrownCastle.Wave
             if (GameManager._i) GameManager._i.SetBattleSpeedControl(running);
         }
 
-        public void ExitCombat()
+        private void StopCombat()
         {
             if (activeWaveCoroutine != null)
             {
@@ -609,6 +614,8 @@ namespace UngrownCastle.Wave
             }
 
             ClearAllCombatEnemies();
+            foreach (var projectile in FindObjectsByType<EnemyCannonball>(FindObjectsSortMode.None))
+                Destroy(projectile.gameObject);
 
             Heroes[] heroes = FindObjectsByType<Heroes>(FindObjectsSortMode.None);
             foreach (Heroes hero in heroes)
@@ -619,7 +626,13 @@ namespace UngrownCastle.Wave
                 }
             }
 
+            SkillFreezeController.CancelAllFreezes();
             SetWaveRunning(false);
+        }
+
+        public void ExitCombat()
+        {
+            StopCombat();
             spawned = 0;
             waveSize = 0;
             waveGold = 0;
@@ -744,8 +757,6 @@ namespace UngrownCastle.Wave
                 int nextIndex = 0;
                 while (nextIndex < spawnQueue.Count)
                 {
-                    if (EndDefeatedWave()) yield break;
-
                     while (nextIndex < spawnQueue.Count && elapsed >= spawnTimes[nextIndex])
                     {
                         float offsetX = NextSpawnOffsetX(roundRng);
@@ -765,7 +776,6 @@ namespace UngrownCastle.Wave
 
                     for (int i = 0; i < item.count; i++)
                     {
-                        if (EndDefeatedWave()) yield break;
                         float offsetX = NextSpawnOffsetX(roundRng);
                         SpawnEnemy(item.enemyPrefab, offsetX);
                         yield return new WaitForSeconds(item.spawnInterval);
@@ -776,12 +786,11 @@ namespace UngrownCastle.Wave
             // Wait until all enemies in wave are killed
             while (activeEnemies.Count > 0)
             {
-                if (EndDefeatedWave()) yield break;
                 activeEnemies.RemoveAll(e => e == null);
                 yield return new WaitForSeconds(0.5f);
             }
 
-            if (EndDefeatedWave()) yield break;
+            if (!isWaveRunning) yield break;
             Debug.Log($"=== {wave.waveName} CLEARED! ===");
             SetWaveRunning(false);
             activeWaveCoroutine = null;
@@ -831,12 +840,10 @@ namespace UngrownCastle.Wave
             if (preparationMenu) preparationMenu.SetActive(true);
         }
 
-        private bool EndDefeatedWave()
+        private void OnCastleDefeated()
         {
-            if (castle == null || castle.Health > 0) return false;
-            ClearAllCombatEnemies();
-            SetWaveRunning(false);
-            activeWaveCoroutine = null;
+            if (!isWaveRunning) return;
+            StopCombat();
             castle.RestoreMana();
             WaveResult? result = null;
             if (castle.Owner != null)
@@ -848,7 +855,6 @@ namespace UngrownCastle.Wave
                 Debug.Log($"Wave defeated. +{earned} EXP");
             }
             PresentResult(result);
-            return true;
         }
 
         private void CountKillReward(int gold, int xp)
