@@ -135,7 +135,7 @@ public partial class Player : MonoBehaviour
         data.diamondsReceivedToday = Math.Clamp(data.diamondsReceivedToday, 0, DailyDiamondLimit);
 
         data.effects ??= new List<ActiveItem>();
-        data.effects.RemoveAll(e => e == null || e.Expired || WaveDrops.Name(e.id) == null);
+        data.effects.RemoveAll(e => e == null || e.Expired || ItemCatalog.Name(e.id) == null);
         if (data.inventory == null)
             data.inventory = new List<InventoryEntry>();
         data.inventory.RemoveAll(item => item == null || item.quantity <= 0 || string.IsNullOrWhiteSpace(item.itemId));

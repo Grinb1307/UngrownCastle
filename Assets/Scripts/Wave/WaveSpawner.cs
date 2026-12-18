@@ -109,6 +109,7 @@ namespace UngrownCastle.Wave
             }
         }
         private bool awaitingContinue;
+        public bool AutoAdvancePending { get; private set; }
         public event Action<WaveResult> WaveEnded;
         public string LastLoot { get; private set; }
         private int spawned;
@@ -564,7 +565,7 @@ namespace UngrownCastle.Wave
             var player = castle.Owner;
             var result = player.TestBossDrop(number);
             string message = result.Loot != null
-                ? $"+1 {WaveDrops.Name(result.Loot)}. Trong túi hiện có {player.GetItemCount(result.Loot)}."
+                ? $"+1 {ItemCatalog.Name(result.Loot)}. Trong túi hiện có {player.GetItemCount(result.Loot)}."
                 : number % 10 == 0 ? "Không còn chỗ chứa vật phẩm." : "Không rơi vật phẩm.";
             Debug.Log($"[Test] Wave {number} — {message}", this);
             preparationMenu.SetActive(false);
@@ -632,6 +633,7 @@ namespace UngrownCastle.Wave
         public void ExitCombat()
         {
             StopCombat();
+            AutoAdvancePending = false;
             awaitingContinue = false;
             spawned = 0;
             waveSize = 0;
@@ -805,9 +807,11 @@ namespace UngrownCastle.Wave
 
             currentWaveIndex = index + 1;
             LastLoot = result?.Loot;
+            bool hasNext = useDynamicWaves ? loopAfterMaxRound || currentWaveIndex < MaxRounds : currentWaveIndex < waves.Count;
+            AutoAdvancePending = result.HasValue && hasNext && !autoStartNextWave && Player.HasEffect(ItemCatalog.AutoBattle);
             PresentResult(result);
 
-            if (autoStartNextWave && (useDynamicWaves ? (loopAfterMaxRound || index + 1 < MaxRounds) : currentWaveIndex < waves.Count))
+            if (autoStartNextWave && hasNext)
             {
                 while (awaitingContinue) yield return null;
                 yield return new WaitForSeconds(wave.delayBeforeNextWave);
@@ -820,6 +824,7 @@ namespace UngrownCastle.Wave
             // Standalone test scenes may have no player or result panel.
             if (!result.HasValue || WaveEnded == null)
             {
+                AutoAdvancePending = false;
                 ReturnToPreparation();
                 return;
             }
@@ -828,11 +833,14 @@ namespace UngrownCastle.Wave
             WaveEnded.Invoke(result.Value);
         }
 
-        public void ContinueAfterResult()
+        public void ContinueAfterResult(bool advance = false)
         {
             if (!awaitingContinue) return;
             awaitingContinue = false;
-            ReturnToPreparation();
+            bool start = advance && AutoAdvancePending && Player.HasEffect(ItemCatalog.AutoBattle);
+            AutoAdvancePending = false;
+            if (start) StartNextWave();
+            else ReturnToPreparation();
         }
 
         private void ReturnToPreparation()

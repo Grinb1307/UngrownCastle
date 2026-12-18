@@ -38,6 +38,22 @@ public sealed partial class CastleLobby : MonoBehaviour
     private static readonly Color ManaReady = new(.45f, .95f, 1f, 1f);
     private static readonly Color ManaPassive = new(.62f, .70f, .78f, .75f);
     public static CastleLobby Instance { get; private set; }
+#if UNITY_EDITOR
+    // Script reload clears runtime button listeners without running Awake/Start again.
+    // Rebuild the lobby only if this is an existing Play Mode scene, never mid-wave.
+    [UnityEditor.Callbacks.DidReloadScripts]
+    private static void RestoreLobbyAfterScriptReload()
+    {
+        if (!UnityEditor.EditorApplication.isPlaying || Instance) return;
+        var lobby = FindFirstObjectByType<CastleLobby>();
+        if (!lobby || !lobby.waves || lobby.waves.IsWaveRunning) return;
+        int index = lobby.gameObject.scene.buildIndex;
+        if (index < 0) return;
+        Debug.Log("[Lobby] Restoring UI after script reload.");
+        UnityEngine.SceneManagement.SceneManager.LoadScene(index);
+    }
+#endif
+
     public bool IsModalOpen => modal != null;
     public static bool IsLobbyModeActive => Instance != null &&
         (Instance.modal != null || (Instance.slots != null && Instance.slots.gameObject.activeSelf));
@@ -316,10 +332,10 @@ public sealed partial class CastleLobby : MonoBehaviour
         Stretch(modal);
         var popup = Instantiate(prefab, modal, false);
         popup.name = "WaveClearPopup";
-        popup.Show(result, () =>
+        popup.Show(result, waves.AutoAdvancePending, advance =>
         {
             Close();
-            waves.ContinueAfterResult();
+            waves.ContinueAfterResult(advance);
         });
     }
 
@@ -506,9 +522,19 @@ public sealed partial class CastleLobby : MonoBehaviour
         Portrait(panel, hero, 60, 94, 260);
     }
 
+    private void HeroDetailLabel(RectTransform parent, string value, int size, TextAnchor alignment = TextAnchor.MiddleLeft)
+    {
+        var label = Label(parent, value, size);
+        label.alignment = alignment;
+        // Label renders at double resolution on a half-scale transform.
+        label.resizeTextMaxSize = label.fontSize;
+        label.resizeTextMinSize = 30;
+        label.resizeTextForBestFit = true;
+        label.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
+    }
+
     private void ShowDetail(Heroes hero)
     {
-
         var owned = Owner.OwnedHero(hero.name);
         Window(GameLanguage.HeroName(hero.name), 802, 468, false, Owner.AtSlot(selectedSlot) == null ? ShowList : Close, useHeroBanner: true);
         refreshWindow = () => ShowDetail(hero);
@@ -521,34 +547,26 @@ public sealed partial class CastleLobby : MonoBehaviour
         Artwork(portrait, "Treasure_Assets/Treasure_Assets/pedestal_1", 25, 124, 126, 52);
         Portrait(portrait, hero, 22, 14, 132);
         var level = Rect("Level and element", portrait);
-        Place(level, 14, 166, 148, 61);
+        Place(level, 12, 173, 152, 58);
         var badge = HeroBadge(hero.name, hero.Elements);
-        var levelText = Label(level, $"<color=#AAED57><b>{GameLanguage.Pick("Cấp", "LV")} {owned?.Level ?? 1}/{HeroPlacement.MaxLevel}</b></color>\n{badge.label}", 21);
-        levelText.resizeTextForBestFit = true;
-        levelText.resizeTextMaxSize = 21;
+        HeroDetailLabel(level, $"<color=#AAED57><b>{GameLanguage.Pick("Cấp", "LV")} {owned?.Level ?? 1}/{HeroPlacement.MaxLevel}</b></color>\n{badge.label}", 21, TextAnchor.MiddleCenter);
 
         var info = Box("Combat and skill", panel, Ink);
         ApplyFrame(info, castle.heroInfoFrame);
         Place(info, 214, 84, 564, 245);
-        Artwork(info, badge.icon, 25, 24, 44, 44);
+        Artwork(info, badge.icon, 25, 41, 44, 44);
         var skill = Rect("Technique", info);
-        Place(skill, 80, 20, 456, 86);
-        var description = Label(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 20);
-        description.alignment = TextAnchor.MiddleLeft;
-        description.resizeTextForBestFit = true;
-        description.resizeTextMaxSize = 20;
+        Place(skill, 80, 22, 456, 82);
+        HeroDetailLabel(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 22);
         var stats = Rect("Combat stats", info);
-        Place(stats, 32, 104, 500, 122);
+        Place(stats, 32, 108, 500, 112);
         float damage = hero.BaseAttack * (owned?.DamageMultiplier ?? 1);
         float speed = hero.BaseSpeed * (owned?.SpeedMultiplier ?? 1);
-        var summary = Label(stats,
+        HeroDetailLabel(stats,
             GameLanguage.Format($"<color=#FFCF67>{GameLanguage.Pick("Công", "Attack")}</color>  {damage:0.#}     <color=#FFCF67>{GameLanguage.Pick("Tốc đánh", "Speed")}</color>  {speed:0.##}/s     <color=#FFCF67>{GameLanguage.Pick("Tầm", "Range")}</color>  {hero.Range:0.#}\n") +
             GameLanguage.Format($"<color=#FF9D7A>{GameLanguage.Pick("Chí mạng", "Critical")}</color>  {hero.CritChance:P0}   ×{hero.CritMultiplier:0.#}\n") +
             GameLanguage.Format($"<color=#71D6FF>{GameLanguage.Pick("Năng lượng", "Mana")}</color>  {hero.ManaCost:0} MP     <color=#71D6FF>{GameLanguage.Pick("Hồi chiêu", "Recharge")}</color>  {hero.RechargeSeconds:0.#} s") +
             (owned == null ? "" : $"\n<color=#B6EF67>{GameLanguage.Pick("Theo cấp   Công", "Level bonus   ATK")} +{owned.DamageBonusPercent}%   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>"), 20);
-        summary.alignment = TextAnchor.MiddleLeft;
-        summary.resizeTextForBestFit = true;
-        summary.resizeTextMaxSize = 20;
 
         bool equipped = owned != null && owned.slot == selectedSlot;
         int price = HeroMarket.Price(hero.name);

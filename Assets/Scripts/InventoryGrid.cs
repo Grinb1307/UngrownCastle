@@ -21,9 +21,9 @@ internal sealed class InventoryGrid
     private readonly Cell[] cells = new Cell[Columns * (VisibleRows + 1)];
     private readonly Dictionary<string, Sprite> icons = new()
     {
-        ["auto_battle_2h"] = SpriteAt(Calendar + "icon_autobattle_day_3"),
-        ["reward_chest"] = SpriteAt(Calendar + "icon_chest_day_5"),
-        ["mystery_box"] = SpriteAt(Calendar + "icon_box_day_6")
+        [ItemCatalog.AutoBattle] = SpriteAt(Calendar + "icon_autobattle_day_3"),
+        [ItemCatalog.Chest] = SpriteAt(Calendar + "icon_chest_day_5"),
+        [ItemCatalog.MysteryBox] = SpriteAt(Calendar + "icon_box_day_6")
     };
     private List<InventoryEntry> stacks;
     private long capacity;
@@ -41,7 +41,7 @@ internal sealed class InventoryGrid
     public InventoryGrid(RectTransform board, Player owner)
     {
         this.owner = owner;
-        foreach (var item in WaveDrops.Items)
+        foreach (var item in ItemCatalog.WaveRewards)
             icons[item.id] = SpriteAt("WaveDrops/" + item.id);
 
         // Legacy scenes have item1..item12 with blank Image components and "0" labels.
@@ -98,9 +98,10 @@ internal sealed class InventoryGrid
     private void PerformAction(bool activate)
     {
         if (selected == null) return;
-        string error;
-        bool ok = activate ? owner.UseDrop(selected, out error) : owner.SellDrop(selected, out error);
-        if (!ok && error.Length > 0) detail.text = error;
+        string message;
+        if (activate) owner.UseDrop(selected, out message);
+        else owner.SellDrop(selected, out message);
+        if (!string.IsNullOrEmpty(message)) detail.text = message;
     }
 
     internal void RefreshEffects()
@@ -187,14 +188,15 @@ internal sealed class InventoryGrid
         selected = item;
         foreach (var cell in cells)
             if (cell != null) Highlight(cell);
-        var drop = Array.Find(WaveDrops.Items, d => d.id == item?.itemId);
+        var drop = ItemCatalog.Find(item?.itemId);
         sell.gameObject.SetActive(drop.id != null);
         use.gameObject.SetActive(drop.id != null);
         if (drop.id != null)
         {
             sellText.text = GameLanguage.Pick("Bán ", "Sell ") + GameLanguage.Number(drop.price) + " G";
-            useText.text = GameLanguage.Pick("Sử dụng", "Use");
-            detail.text = $"<color=#FFDF88>{WaveDrops.Name(drop.id)}  x{item.quantity}</color>\n" +
+            useText.text = drop.id == ItemCatalog.Chest || drop.id == ItemCatalog.MysteryBox
+                ? GameLanguage.Pick("Mở", "Open") : GameLanguage.Pick("Sử dụng", "Use");
+            detail.text = $"<color=#FFDF88>{ItemCatalog.Name(drop.id)}  x{item.quantity}</color>\n" +
                 GameLanguage.Pick(drop.infoVi, drop.infoEn);
             return;
         }
@@ -211,14 +213,11 @@ internal sealed class InventoryGrid
 
     private static string ShortName(string id) => id switch
     {
-        "reward_chest" => GameLanguage.Pick("Rương thưởng", "Reward chest"),
-        "mystery_box" => GameLanguage.Pick("Hộp bí ẩn", "Mystery box"),
-        "auto_battle_2h" => GameLanguage.Pick("Tự động chiến đấu", "Auto battle"),
         "iron_blade" => GameLanguage.Pick("Kiếm sắt", "Iron Blade"),
         "ember_blade" => GameLanguage.Pick("Kiếm lửa", "Ember Blade"),
         "wind_ring" => GameLanguage.Pick("Nhẫn gió", "Wind Ring"),
         "storm_ring" => GameLanguage.Pick("Nhẫn bão", "Storm Ring"),
-        _ => WaveDrops.Name(id) ?? id.Replace('_', ' ')
+        _ => ItemCatalog.Name(id) ?? id.Replace('_', ' ')
     };
 
     private static Sprite SpriteAt(string path)
