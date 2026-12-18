@@ -24,7 +24,7 @@ public abstract class FireHeroes : Heroes
             return;
 
         aimDirection = (
-            target.position - transform.position
+            ProjectileGroundHelper.GetTargetAimPoint(target) - (Vector2)transform.position
         ).normalized;
 
         // Chỉ thay đổi hướng FirePoint

@@ -25,7 +25,7 @@ public class Elizabeth : IceHeroes
 
         // Hướng từ súng đến Enemy
         Vector2 direction =
-            (Vector2)target.position - (Vector2)flintlock.position;
+            ProjectileGroundHelper.GetTargetAimPoint(target) - (Vector2)flintlock.position;
 
         float angle = Mathf.Atan2(
             direction.y,

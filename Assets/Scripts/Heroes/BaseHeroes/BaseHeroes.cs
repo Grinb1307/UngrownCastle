@@ -22,7 +22,7 @@ public abstract class BaseHeroes : Heroes
             return;
 
         Vector2 direction =
-            (Vector2)target.position -
+            ProjectileGroundHelper.GetTargetAimPoint(target) -
             (Vector2)bowTransform.position;
 
         float angle = Mathf.Atan2(
@@ -52,8 +52,8 @@ public abstract class BaseHeroes : Heroes
         if (arrowPrefab == null || firePoint == null)
             return;
 
-        // Lấy vị trí Enemy tại thời điểm bắn
-        Vector2 targetPosition = target.position;
+        // Lấy vị trí tâm collider của Enemy tại thời điểm bắn (hỗ trợ Enemy bay có offset Y)
+        Vector2 targetPosition = ProjectileGroundHelper.GetTargetAimPoint(target);
 
         GameObject arrow = Instantiate(
             arrowPrefab,

@@ -34,9 +34,9 @@ public class Fireball : MonoBehaviour
             return;
         }
 
-        // Hướng bay đến Enemy
+        // Hướng bay đến tâm collider của Enemy (hỗ trợ Enemy bay có offset Y)
         Vector2 direction =
-            ((Vector2)target.position -
+            (ProjectileGroundHelper.GetTargetAimPoint(target) -
             (Vector2)transform.position).normalized;
 
         // Di chuyển Fireball

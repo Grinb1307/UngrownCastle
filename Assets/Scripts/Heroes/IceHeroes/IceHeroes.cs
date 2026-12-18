@@ -23,7 +23,7 @@ public abstract class IceHeroes : Heroes
             return;
 
         aimDirection =
-            ((Vector2)target.position - (Vector2)firePoint.position).normalized;
+            (ProjectileGroundHelper.GetTargetAimPoint(target) - (Vector2)firePoint.position).normalized;
     }
 
     protected virtual float BasicAttackFreezeChance => 0f;

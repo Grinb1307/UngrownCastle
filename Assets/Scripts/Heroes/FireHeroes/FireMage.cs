@@ -42,7 +42,7 @@ public class FireMage : FireHeroes
     private IEnumerator MeteorShower()
     {
         // Lưu vị trí mục tiêu tại thời điểm sử dụng skill
-        Vector2 center = target.position;
+        Vector2 center = ProjectileGroundHelper.GetTargetAimPoint(target);
 
         // Rơi lần lượt từ trái sang phải
         for (int i = 0; i < meteorCount; i++)

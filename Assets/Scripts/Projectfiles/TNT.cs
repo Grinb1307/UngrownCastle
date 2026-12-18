@@ -48,7 +48,7 @@ public class TNTProjectile : MonoBehaviour
         float gravity = Physics2D.gravity.y * rb.gravityScale;
 
         Vector2 displacement =
-            (Vector2)target.position - rb.position;
+            ProjectileGroundHelper.GetTargetAimPoint(target) - rb.position;
 
         float vx = displacement.x / flightTime;
 

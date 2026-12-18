@@ -136,8 +136,8 @@ MonoBehaviour:
   randomizeSpawnOrder: 1
   waveSpawnDuration: 20
   useAutoRounds: 1
-  maxRounds: 100
-  loopAfterMaxRound: 1
+  maxRounds: 50
+  loopAfterMaxRound: 0
   enemyCountGrowthPerCycle: 0.25
   enemyStatGrowthPerWave: 0.025
   slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
