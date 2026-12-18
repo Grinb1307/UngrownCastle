@@ -614,8 +614,7 @@ namespace UngrownCastle.Wave
             }
 
             ClearAllCombatEnemies();
-            foreach (var projectile in FindObjectsByType<EnemyCannonball>(FindObjectsSortMode.None))
-                Destroy(projectile.gameObject);
+            ClearEnemyProjectiles();
 
             Heroes[] heroes = FindObjectsByType<Heroes>(FindObjectsSortMode.None);
             foreach (Heroes hero in heroes)
@@ -633,21 +632,22 @@ namespace UngrownCastle.Wave
         public void ExitCombat()
         {
             StopCombat();
+            awaitingContinue = false;
             spawned = 0;
             waveSize = 0;
             waveGold = 0;
             waveExperience = 0;
             LastLoot = null;
 
-            if (castle != null)
-            {
-                castle.RestoreHealth();
-                castle.RestoreMana();
-            }
+            ShowLobby();
+        }
 
-            if (preparationMenu != null)
+        private void ClearEnemyProjectiles()
+        {
+            foreach (var projectile in FindObjectsByType<EnemyCannonball>(FindObjectsSortMode.None))
             {
-                preparationMenu.SetActive(true);
+                projectile.enabled = false;
+                Destroy(projectile.gameObject);
             }
         }
 
@@ -793,6 +793,7 @@ namespace UngrownCastle.Wave
             if (!isWaveRunning) yield break;
             Debug.Log($"=== {wave.waveName} CLEARED! ===");
             SetWaveRunning(false);
+            ClearEnemyProjectiles();
             activeWaveCoroutine = null;
             WaveResult? result = null;
             if (castle != null && castle.Owner != null)
@@ -837,6 +838,16 @@ namespace UngrownCastle.Wave
         private void ReturnToPreparation()
         {
             if (ChangeMapIfNeeded(NextRoundNumber)) return;
+            ShowLobby();
+        }
+
+        private void ShowLobby()
+        {
+            if (castle)
+            {
+                castle.RestoreHealth();
+                castle.RestoreMana();
+            }
             if (preparationMenu) preparationMenu.SetActive(true);
         }
 
