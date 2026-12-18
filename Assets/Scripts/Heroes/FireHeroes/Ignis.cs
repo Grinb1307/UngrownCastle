@@ -4,7 +4,9 @@ using System.Collections;
 
 public class Ignis : FireHeroes
 {
-    public override string SkillDetails => $"<b>Explosive Volley</b>\nFires {volleyCount} bomb arrows dealing {skillDamageMultiplier:0.#}× damage each.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Mưa tên nổ</b>\nBắn {volleyCount} mũi tên bom, mỗi mũi gây sát thương ×{skillDamageMultiplier:0.#}.")
+        : GameLanguage.Format($"<b>Explosive Volley</b>\nFires {volleyCount} bomb arrows dealing {skillDamageMultiplier:0.#}× damage each.");
 
     [SerializeField] protected Transform bowTransform;
 

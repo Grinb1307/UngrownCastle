@@ -6,7 +6,9 @@ using UngrownCastle.Enemies;
 public class Tinker : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Fire;
-    public override string SkillDetails => $"<b>Airship Bombardment</b>\nDrops {maxBombs} bombs dealing {bombDamage:0.#} crit-capable area damage each.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Oanh tạc không kích</b>\nThả {maxBombs} quả bom, mỗi quả gây {bombDamage:0.#} sát thương vùng (có chí mạng).")
+        : GameLanguage.Format($"<b>Airship Bombardment</b>\nDrops {maxBombs} bombs dealing {bombDamage:0.#} crit-capable area damage each.");
     public override float BaseAttack => bombDamage;
     public override float BaseSpeed => 0f;
     public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;

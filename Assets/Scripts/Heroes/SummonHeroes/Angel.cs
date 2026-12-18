@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class Angel : SummonHeroes
 {
-    public override string SkillDetails => $"<b>Heavenly Host</b>\nSummons {cloneCount} Angel Clones for {cloneDuration:0.#} s.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Đội quân Thiên thần</b>\nTriệu hồi {cloneCount} Thiên thần chiến đấu trong {cloneDuration:0.#} giây.")
+        : GameLanguage.Format($"<b>Heavenly Host</b>\nSummons {cloneCount} Angel Clones for {cloneDuration:0.#} s.");
 
     protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Lightning;
 

@@ -6,7 +6,9 @@ using UngrownCastle.Enemies;
 public class Alchemist : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Poison;
-    public override string SkillDetails => $"<b>Frog Alchemy</b>\nTransforms up to {FrogTargetCount} enemies into frogs for {FrogDuration:0.#} s and deals {ExplosionDamage:0.#} poison damage.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Giả kim hóa ếch</b>\nBiến tối đa {FrogTargetCount} kẻ địch mặt đất thành ếch trong {FrogDuration:0.#} giây và gây {ExplosionDamage:0.#} sát thương độc.")
+        : GameLanguage.Format($"<b>Frog Alchemy</b>\nTransforms up to {FrogTargetCount} ground enemies into frogs for {FrogDuration:0.#} s and deals {ExplosionDamage:0.#} poison damage.");
     public override float BaseAttack => ExplosionDamage;
     public override float BaseSpeed => 0f;
     public override float RechargeSeconds => CooldownTime > 0f ? CooldownTime : base.RechargeSeconds;

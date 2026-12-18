@@ -3,7 +3,9 @@ using UnityEngine;
 public class Smith : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Fire;
-    public override string SkillDetails => $"<b>Master Forge</b>\nRepairs the castle HP by {castleHealPercent:P0} of Max HP.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Thợ rèn bậc thầy</b>\nSửa chữa tường thành, hồi {castleHealPercent:P0} máu tối đa của thành.")
+        : GameLanguage.Format($"<b>Master Forge</b>\nRepairs the castle HP by {castleHealPercent:P0} of Max HP.");
 
     [Header("Smith Support Skill")]
     [SerializeField] private float castleHealPercent = 0.20f;

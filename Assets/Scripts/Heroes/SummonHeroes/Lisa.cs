@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class Lisa : SummonHeroes
 {
-    public override string SkillDetails => $"<b>Skeleton Legion</b>\nSummons {skeletonCount} Skeletons for {skeletonDuration:0.#} s.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Quân đoàn Xương</b>\nTriệu hồi {skeletonCount} chiến binh Xương trong {skeletonDuration:0.#} giây.")
+        : GameLanguage.Format($"<b>Skeleton Legion</b>\nSummons {skeletonCount} Skeletons for {skeletonDuration:0.#} s.");
 
     protected override HeroElement DefaultElements => HeroElement.Summon | HeroElement.Ice | HeroElement.Fire;
 

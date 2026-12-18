@@ -5,7 +5,9 @@ public class MilitaryBandM : Heroes
     protected override HeroElement DefaultElements => HeroElement.None;
     public override bool HasActiveSkill => false;
     protected override bool ConsumesCastleMana => false;
-    public override string SkillDetails => $"<b>War March</b>\nPassive: Increases Gold earned by {bonusGoldPercent:P0}.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Khúc quân hành</b>\nNội tại: Tăng {bonusGoldPercent:P0} Vàng nhận được.")
+        : GameLanguage.Format($"<b>War March</b>\nPassive: Increases Gold earned by {bonusGoldPercent:P0}.");
 
     [Header("Military Band (M) Support")]
     [SerializeField] private float bonusGoldPercent = 0.40f;

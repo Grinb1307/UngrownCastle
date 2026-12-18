@@ -3,7 +3,9 @@ using UnityEngine;
 public class WhiteMage : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.None;
-    public override string SkillDetails => $"<b>Arcane Blessing</b>\nReduces all other castle heroes' skill cooldowns by {cooldownReductionSeconds:0.#} sec.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Phúc lành bí thuật</b>\nGiảm {cooldownReductionSeconds:0.#} giây hồi chiêu cho toàn bộ tướng khác trên thành.")
+        : GameLanguage.Format($"<b>Arcane Blessing</b>\nReduces all other castle heroes' skill cooldowns by {cooldownReductionSeconds:0.#} sec.");
 
     [Header("White Mage Support Skill")]
     [SerializeField] private float cooldownReductionSeconds = 3.5f;

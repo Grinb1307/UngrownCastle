@@ -4,7 +4,9 @@ using UngrownCastle.Enemies;
 public class Succubus : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Poison;
-    public override string SkillDetails => "<b>Charming Heart</b>\nCharms up to 4 enemies and inflicts poison crit damage.";
+    public override string SkillDetails => GameLanguage.Pick(
+        "<b>Trái tim mê hoặc</b>\nMê hoặc tối đa 4 kẻ địch và gây sát thương độc (có chí mạng).",
+        "<b>Charming Heart</b>\nCharms up to 4 enemies and inflicts poison crit damage.");
     public override float RechargeSeconds
     {
         get

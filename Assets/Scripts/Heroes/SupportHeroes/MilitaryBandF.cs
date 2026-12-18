@@ -5,7 +5,9 @@ public class MilitaryBandF : Heroes
     protected override HeroElement DefaultElements => HeroElement.None;
     public override bool HasActiveSkill => false;
     protected override bool ConsumesCastleMana => false;
-    public override string SkillDetails => $"<b>Battle Cadence</b>\nPassive: Increases EXP earned by {bonusExpPercent:P0}.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Nhịp điệu chiến trận</b>\nNội tại: Tăng {bonusExpPercent:P0} EXP nhận được.")
+        : GameLanguage.Format($"<b>Battle Cadence</b>\nPassive: Increases EXP earned by {bonusExpPercent:P0}.");
 
     [Header("Military Band (F) Support")]
     [SerializeField] private float bonusExpPercent = 0.02f;

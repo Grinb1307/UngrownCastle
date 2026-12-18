@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class TinyGiant : SummonHeroes
 {
-    public override string SkillDetails => $"<b>Colossal Summon</b>\nSummons a Giant dealing {giantDamageMultiplier:0.#}× damage for {giantDuration:0.#} s.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Triệu hồi Khổng lồ</b>\nGọi Người khổng lồ gây sát thương ×{giantDamageMultiplier:0.#} trong {giantDuration:0.#} giây.")
+        : GameLanguage.Format($"<b>Colossal Summon</b>\nSummons a Giant dealing {giantDamageMultiplier:0.#}× damage for {giantDuration:0.#} s.");
 
     [Header("Tiny Giant Skill")]
     [SerializeField] private float giantDamageMultiplier = 6f;
