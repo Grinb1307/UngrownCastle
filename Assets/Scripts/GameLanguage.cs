@@ -62,6 +62,20 @@ public sealed class GameLanguage : MonoBehaviour
         "Slinger" => Pick("Lính phóng lao", "Slinger"),
         "Druid" => Pick("Tu sĩ rừng", "Druid"),
         "Goblin" => Pick("Yêu tinh", "Goblin"),
+        "Alchemist" => Pick("Nhà giả kim", "Alchemist"),
+        "Angel 1" => Pick("Thiên thần", "Angel"),
+        "Assasin" => Pick("Sát thủ", "Assassin"),
+        "Defender" => Pick("Vệ binh", "Defender"),
+        "Golem Master" => Pick("Bậc thầy Golem", "Golem Master"),
+        "LightningMage" => Pick("Pháp sư sét", "Lightning Mage"),
+        "Military Band(F)" => Pick("Quân nhạc (Nữ)", "Military Band (F)"),
+        "Military Band(M)" => Pick("Quân nhạc (Nam)", "Military Band (M)"),
+        "Rogue" => Pick("Đạo chích", "Rogue"),
+        "Smith" => Pick("Thợ rèn", "Smith"),
+        "Tinker" => Pick("Thợ máy", "Tinker"),
+        "Tiny Giant" => Pick("Người khổng lồ", "Tiny Giant"),
+        "WhiteMage" => Pick("Pháp sư trắng", "White Mage"),
+        "Town Archer" => Pick("Cung thủ thành", "Town Archer"),
         _ => id
     };
 

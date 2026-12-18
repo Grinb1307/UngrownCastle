@@ -66,23 +66,32 @@ public class HeroElementCounter : MonoBehaviour
         public string DisplayName;
         public string IconResourcePath;
         public Color AccentColor;
-        public string Tier3Summary;
-        public string Tier5Summary;
+        public string Tier3Vi;
+        public string Tier3En;
+        public string Tier5Vi;
+        public string Tier5En;
+
+        public string Tier3Summary => GameLanguage.Pick(Tier3Vi, Tier3En);
+        public string Tier5Summary => GameLanguage.Pick(Tier5Vi, Tier5En);
 
         public ElementDisplayInfo(
             HeroElement element,
             string displayName,
             string iconResourcePath,
             Color accentColor,
-            string tier3Summary,
-            string tier5Summary)
+            string tier3Vi,
+            string tier3En,
+            string tier5Vi,
+            string tier5En)
         {
             Element = element;
             DisplayName = displayName;
             IconResourcePath = iconResourcePath;
             AccentColor = accentColor;
-            Tier3Summary = tier3Summary;
-            Tier5Summary = tier5Summary;
+            Tier3Vi = tier3Vi;
+            Tier3En = tier3En;
+            Tier5Vi = tier5Vi;
+            Tier5En = tier5En;
         }
     }
 
@@ -93,16 +102,20 @@ public class HeroElementCounter : MonoBehaviour
             "Hỏa",
             "textures/icons/FireElement",
             new Color(1.00f, 0.45f, 0.22f, 1f),
-            "(3) +25% DMG, +25% Crit, +50% Crit DMG",
-            "(5) Thiêu đốt 10% MaxHP mỗi 0.5s (2.5s)"
+            "(3) +25% Sát thương, +25% Chí mạng, +50% ST chí mạng",
+            "(3) +25% DMG, +25% Crit Chance, +50% Crit DMG",
+            "(5) Thiêu đốt 10% Máu tối đa mỗi 0.5s (2.5s)",
+            "(5) Burn 10% Max HP every 0.5s (2.5s)"
         ),
         new ElementDisplayInfo(
             HeroElement.Ice,
             "Băng",
             "textures/icons/ColdElement",
             new Color(0.35f, 0.85f, 0.96f, 1f),
-            "(3) +30% Thời gian & +30% DMG Skill",
-            "(5) Enemy -50% Tốc chạy, -25% DMG"
+            "(3) +30% Thời gian & +30% Sát thương kỹ năng",
+            "(3) +30% Skill Duration & +30% Skill DMG",
+            "(5) Kẻ địch giảm 50% Tốc chạy, -25% Sát thương",
+            "(5) Enemies -50% Move Speed, -25% DMG"
         ),
         new ElementDisplayInfo(
             HeroElement.Lightning,
@@ -110,23 +123,29 @@ public class HeroElementCounter : MonoBehaviour
             "textures/icons/LightningElement",
             new Color(1.00f, 0.85f, 0.30f, 1f),
             "(3) Tướng Điện +50% Tốc đánh, -15% Hồi chiêu",
-            "(5) Điện +100% AS, -30% CD | Khác +50% AS"
+            "(3) Lightning +50% Attack Speed, -15% Cooldown",
+            "(5) Điện +100% Tốc đánh, -30% Hồi chiêu | Hệ khác +50% Tốc đánh",
+            "(5) Lightning +100% AS, -30% CD | Others +50% AS"
         ),
         new ElementDisplayInfo(
             HeroElement.Poison,
             "Độc",
             "textures/icons/PoisonElement",
             new Color(0.42f, 0.84f, 0.42f, 1f),
-            "(3) Tối đa 30 stack, 0.2% MaxHP / 2s",
-            "(5) Tối đa 50 stack, 0.5% MaxHP / 4s"
+            "(3) Tối đa 30 cộng dồn, 0.2% Máu tối đa / 2s",
+            "(3) Up to 30 stacks, 0.2% Max HP / 2s",
+            "(5) Tối đa 50 cộng dồn, 0.5% Máu tối đa / 4s",
+            "(5) Up to 50 stacks, 0.5% Max HP / 4s"
         ),
         new ElementDisplayInfo(
             HeroElement.Summon,
             "Triệu hồi",
             "textures/icons/SummonElement",
             new Color(0.78f, 0.48f, 0.92f, 1f),
-            "(3) Vật triệu hồi +20% DMG & +20% Thời gian",
-            "(5) x2 Số lượng vật triệu hồi"
+            "(3) Lính triệu hồi +20% Sát thương & +20% Thời gian",
+            "(3) Summons +20% DMG & +20% Duration",
+            "(5) Nhân đôi số lượng lính triệu hồi",
+            "(5) Double the number of summons"
         )
     };
 

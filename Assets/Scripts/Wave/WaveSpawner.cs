@@ -96,7 +96,8 @@ namespace UngrownCastle.Wave
 
         public static float ActiveGroundY { get; private set; } = -1.5f;
 
-        public float GroundY => groundY;
+        private float EffectiveGroundY => spawnPoint != null ? spawnPoint.position.y : groundY;
+        public float GroundY => EffectiveGroundY;
         public int CurrentWave { get; private set; } = 1;
         public float Progress
         {
@@ -225,12 +226,12 @@ namespace UngrownCastle.Wave
 
         private void Awake()
         {
-            ActiveGroundY = groundY;
+            ActiveGroundY = EffectiveGroundY;
         }
 
         private void OnEnable()
         {
-            ActiveGroundY = groundY;
+            ActiveGroundY = EffectiveGroundY;
             if (castle) castle.Defeated += OnCastleDefeated;
         }
 
@@ -272,7 +273,7 @@ namespace UngrownCastle.Wave
 
         private void Start()
         {
-            ActiveGroundY = groundY;
+            ActiveGroundY = EffectiveGroundY;
             ApplyWaveConfig();
             PopulateDefaultRosterIfEmpty();
             SyncLibraryToRoster();
@@ -892,12 +893,14 @@ namespace UngrownCastle.Wave
         private void SpawnEnemy(GameObject prefab, float offsetX)
         {
             float baseX = spawnPoint != null ? spawnPoint.position.x : defaultSpawnX;
+            float currentGroundY = EffectiveGroundY;
+            ActiveGroundY = currentGroundY;
 
             Enemy enemyComp = prefab.GetComponent<Enemy>();
             bool isFlying = enemyComp != null && enemyComp.IsFlying;
             float spawnY = isFlying
                 ? (enemyComp.StatsData != null ? enemyComp.FlyY : flyingY)
-                : groundY;
+                : currentGroundY;
 
             Vector3 pos = new Vector3(baseX + offsetX, spawnY, 0f);
 

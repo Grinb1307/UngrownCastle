@@ -5,7 +5,9 @@ public class Defender : Heroes
     protected override HeroElement DefaultElements => HeroElement.None;
     public override bool HasActiveSkill => false;
     protected override bool ConsumesCastleMana => false;
-    public override string SkillDetails => $"<b>Fortress Guard</b>\nPassive: Increases Castle Def by {castleDefensePercent:P0}.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Pháo đài kiên cố</b>\nNội tại: Tăng {castleDefensePercent:P0} phòng thủ cho tường thành.")
+        : GameLanguage.Format($"<b>Fortress Guard</b>\nPassive: Increases Castle Def by {castleDefensePercent:P0}.");
 
     [Header("Defender Support")]
     [SerializeField] private float castleDefensePercent = 0.10f;

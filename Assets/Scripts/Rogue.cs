@@ -6,7 +6,9 @@ using UngrownCastle.Enemies;
 public class Rogue : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.None;
-    public override string SkillDetails => $"<b>Blade Flurry</b>\nDeals {skillDamageMultiplier:0.#}× crit-capable area damage within {skillRadius:0.#} units.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Liên hoàn đao</b>\nGây sát thương vùng ×{skillDamageMultiplier:0.#} (có chí mạng) trong bán kính {skillRadius:0.#}.")
+        : GameLanguage.Format($"<b>Blade Flurry</b>\nDeals {skillDamageMultiplier:0.#}× crit-capable area damage within {skillRadius:0.#} units.");
     public override float BaseAttack => Player.AttackDamage(attackDamage, false, false);
     public override float BaseSpeed => attackInterval > 0f ? Player.CombatBonus(PlayerSkill.AttackSpeed, 1f / attackInterval) : base.BaseSpeed;
     public override float RechargeSeconds => cooldownTime > 0f ? cooldownTime : base.RechargeSeconds;

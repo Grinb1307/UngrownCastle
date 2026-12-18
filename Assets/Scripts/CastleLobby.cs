@@ -179,6 +179,21 @@ public sealed partial class CastleLobby : MonoBehaviour
         return t;
     }
 
+    private void StatRow(RectTransform parent, float x, float y, float width, float height, string caption, string value, string captionHex)
+    {
+        var row = Box("Stat", parent, new Color(0f, 0f, 0f, 0.22f));
+        row.GetComponent<Image>().raycastTarget = false;
+        Place(row, x, y, width, height);
+
+        var leftRect = Rect("Caption", row);
+        Place(leftRect, 10f, 0f, width * 0.5f - 12f, height);
+        HeroDetailLabel(leftRect, $"<color={captionHex}>{caption}</color>", 20);
+
+        var rightRect = Rect("Value", row);
+        Place(rightRect, width * 0.5f + 2f, 0f, width * 0.5f - 12f, height);
+        HeroDetailLabel(rightRect, $"<b>{value}</b>", 20, TextAnchor.MiddleRight);
+    }
+
     private RectTransform Button(RectTransform parent, string name, float x, float y, float w, float h,
         Action click, bool enabled = true, bool showLabel = true)
     {
@@ -554,19 +569,62 @@ public sealed partial class CastleLobby : MonoBehaviour
         var info = Box("Combat and skill", panel, Ink);
         ApplyFrame(info, castle.heroInfoFrame);
         Place(info, 214, 84, 564, 245);
-        Artwork(info, badge.icon, 25, 41, 44, 44);
+
+
+        var skillHeader = Box("Skill header", info, new Color(0f, 0f, 0f, 0.24f));
+        skillHeader.GetComponent<Image>().raycastTarget = false;
+        Place(skillHeader, 22, 18, 520, 74);
+        Artwork(info, badge.icon, 32, 29, 52, 52);
         var skill = Rect("Technique", info);
-        Place(skill, 80, 22, 456, 82);
+        Place(skill, 94, 21, 440, 68);
         HeroDetailLabel(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 22);
-        var stats = Rect("Combat stats", info);
-        Place(stats, 32, 108, 500, 112);
+
+        var divider = Box("Divider", info, new Color(1f, 1f, 1f, 0.14f));
+        divider.GetComponent<Image>().raycastTarget = false;
+        Place(divider, 22, 96, 520, 2);
+
         float damage = hero.BaseAttack * (owned?.DamageMultiplier ?? 1);
         float speed = hero.BaseSpeed * (owned?.SpeedMultiplier ?? 1);
-        HeroDetailLabel(stats,
-            GameLanguage.Format($"<color=#FFCF67>{GameLanguage.Pick("Công", "Attack")}</color>  {damage:0.#}     <color=#FFCF67>{GameLanguage.Pick("Tốc đánh", "Speed")}</color>  {speed:0.##}/s     <color=#FFCF67>{GameLanguage.Pick("Tầm", "Range")}</color>  {hero.Range:0.#}\n") +
-            GameLanguage.Format($"<color=#FF9D7A>{GameLanguage.Pick("Chí mạng", "Critical")}</color>  {hero.CritChance:P0}   ×{hero.CritMultiplier:0.#}\n") +
-            GameLanguage.Format($"<color=#71D6FF>{GameLanguage.Pick("Năng lượng", "Mana")}</color>  {hero.ManaCost:0} MP     <color=#71D6FF>{GameLanguage.Pick("Hồi chiêu", "Recharge")}</color>  {hero.RechargeSeconds:0.#} s") +
-            (owned == null ? "" : $"\n<color=#B6EF67>{GameLanguage.Pick("Theo cấp   Công", "Level bonus   ATK")} +{owned.DamageBonusPercent}%   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>"), 20);
+
+        float colLeftX = 22f;
+        float colRightX = 288f;
+        float colWidth = 254f;
+        float rowHeight = owned != null ? 28f : 36f;
+        float rowGap = owned != null ? 4f : 6f;
+        float startY = owned != null ? 102f : 104f;
+
+        StatRow(info, colLeftX, startY, colWidth, rowHeight,
+            GameLanguage.Pick("Công", "Attack"),
+            GameLanguage.Format($"{damage:0.#}"), "#FFCF67");
+        StatRow(info, colRightX, startY, colWidth, rowHeight,
+            GameLanguage.Pick("Tốc đánh", "Speed"),
+            GameLanguage.Format($"{speed:0.##}/s"), "#FFCF67");
+
+        float row2Y = startY + rowHeight + rowGap;
+        StatRow(info, colLeftX, row2Y, colWidth, rowHeight,
+            GameLanguage.Pick("Tầm đánh", "Range"),
+            GameLanguage.Format($"{hero.Range:0.#}"), "#FFCF67");
+        StatRow(info, colRightX, row2Y, colWidth, rowHeight,
+            GameLanguage.Pick("Chí mạng", "Critical"),
+            $"{Mathf.RoundToInt(hero.CritChance * 100f)}% ({Mathf.RoundToInt(hero.CritMultiplier * 100f)}%)", "#FF9D7A");
+
+        float row3Y = row2Y + rowHeight + rowGap;
+        StatRow(info, colLeftX, row3Y, colWidth, rowHeight,
+            GameLanguage.Pick("Năng lượng", "Mana"),
+            GameLanguage.Format($"{hero.ManaCost:0} MP"), "#71D6FF");
+        StatRow(info, colRightX, row3Y, colWidth, rowHeight,
+            GameLanguage.Pick("Hồi chiêu", "Recharge"),
+            GameLanguage.Format($"{hero.RechargeSeconds:0.#} s"), "#71D6FF");
+
+        if (owned != null)
+        {
+            var bonusBar = Box("Level bonus", info, new Color(0.16f, 0.25f, 0.10f, 0.45f));
+            bonusBar.GetComponent<Image>().raycastTarget = false;
+            Place(bonusBar, 22, 198, 520, 26);
+            HeroDetailLabel(bonusBar,
+                $"<color=#B6EF67><b>{GameLanguage.Pick("Theo cấp", "Level bonus")}:</b>   {GameLanguage.Pick("Công", "ATK")} +{owned.DamageBonusPercent}%   |   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>", 20, TextAnchor.MiddleCenter);
+        }
+
 
         bool equipped = owned != null && owned.slot == selectedSlot;
         int price = HeroMarket.Price(hero.name);

@@ -5,7 +5,9 @@ using UngrownCastle.Enemies;
 public class AssassinKnifeAttack : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Lightning;
-    public override string SkillDetails => "<b>Lightning Slash</b>\nStrikes enemies with a lightning bolt dealing area crit damage.";
+    public override string SkillDetails => GameLanguage.Pick(
+        "<b>Trảm lôi kích</b>\nGiáng tia sét đánh trúng kẻ địch, gây sát thương vùng (có chí mạng).",
+        "<b>Lightning Slash</b>\nStrikes enemies with a lightning bolt dealing area crit damage.");
     public override float BaseAttack => Player.AttackDamage(attackDamage, false, false);
     public override float BaseSpeed => attackInterval > 0f ? Player.CombatBonus(PlayerSkill.AttackSpeed, 1f / attackInterval) : base.BaseSpeed;
     public override float RechargeSeconds

@@ -3987,7 +3987,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 21.15
+  m_fontSize: 21.2
   m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4558,6 +4558,9 @@ MonoBehaviour:
   archerCost: {fileID: 1784790012}
   healthLabel: {fileID: 0}
   healthBar: {fileID: 0}
+  manaLabel: {fileID: 0}
+  manaBar: {fileID: 0}
+  manaRegenPerSecond: 10
   closeIcon: {fileID: 7834792470162566213, guid: ed4ce7b93fd48a0468d92871f826ee56, type: 3}
   heroBanner: {fileID: 21300000, guid: 75b6b0185f7b4296af879d2933b99e14, type: 3}
   heroBannerTint: {r: 0.74, g: 0.67, b: 0.11, a: 1}
@@ -10530,7 +10533,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18.15
+  m_fontSize: 22
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12682,7 +12685,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22.65
+  m_fontSize: 22.7
   m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -17858,24 +17861,8 @@ MonoBehaviour:
   waveConfig: {fileID: 11400000, guid: f6782aba96c943b47842652d417e03a0, type: 2}
   spawnPoint: {fileID: 1634373559}
   defaultSpawnX: 10
-  groundY: -1.5
-  flyingY: 0.4
-  waves: []
+  groundY: -2.5
   autoStartNextWave: 0
-  randomizeSpawnOrder: 1
-  waveSpawnDuration: 20
-  slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-  zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-  koboldPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-  cannibalPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-  orkPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-  trollPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-  harpyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-  slimeKingPrefab: {fileID: 2060006283800141364, guid: 834a2e5670a0cb747a32de105fc776a4, type: 3}
-  zombieKingPrefab: {fileID: 597133429356353531, guid: f091d35ea8010674fb1e38f1e22205fb, type: 3}
-  giantKingPrefab: {fileID: 764472274076904784, guid: 4800daf4abd5ae94fa7d8546100ab96f, type: 3}
-  sexySlimePrefab: {fileID: 7232529236253820123, guid: 2c78fd1cad2174040af9c561375e8777, type: 3}
-  orcZeppelinPrefab: {fileID: 9200000000000000001, guid: 0466065bdcc25cf4084ab1721170e58d, type: 3}
   castle: {fileID: 300000001}
   preparationMenu: {fileID: 1957730108}
 --- !u!4 &1261918333
@@ -22525,7 +22512,7 @@ Transform:
   m_GameObject: {fileID: 1634373558}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.9, y: -2.87, z: -0.0043200417}
+  m_LocalPosition: {x: 8.86, y: -2.5, z: -0.0043200417}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

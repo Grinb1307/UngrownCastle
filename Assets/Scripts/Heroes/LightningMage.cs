@@ -5,7 +5,9 @@ using UngrownCastle.Enemies;
 public class LightningMage : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Lightning;
-    public override string SkillDetails => $"<b>Thunderstorm</b>\nCalls down lightning dealing {SkillDamage:0.#} crit-capable damage in a {SkillRadius:0.#} radius.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Bão sấm sét</b>\nGọi sét đánh trong bán kính {SkillRadius:0.#}, gây {SkillDamage:0.#} sát thương (có chí mạng).")
+        : GameLanguage.Format($"<b>Thunderstorm</b>\nCalls down lightning dealing {SkillDamage:0.#} crit-capable damage in a {SkillRadius:0.#} radius.");
     public override float RechargeSeconds => CooldownTime > 0f ? CooldownTime : base.RechargeSeconds;
 
     private float SkillDamage => skillData != null ? skillData.skillDamage : 40f;

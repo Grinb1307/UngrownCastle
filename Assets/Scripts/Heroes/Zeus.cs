@@ -6,7 +6,9 @@ using UngrownCastle.Enemies;
 public class Zeus : Heroes
 {
     protected override HeroElement DefaultElements => HeroElement.Lightning;
-    public override string SkillDetails => $"<b>Thunder Wrath</b>\nStrikes up to {SkillMaxTargets} enemies with lightning dealing {SkillDamage:0.#} crit-capable damage.";
+    public override string SkillDetails => GameLanguage.Vietnamese
+        ? GameLanguage.Format($"<b>Thịnh nộ sấm sét</b>\nGiáng sét trúng tối đa {SkillMaxTargets} kẻ địch, gây {SkillDamage:0.#} sát thương (có chí mạng).")
+        : GameLanguage.Format($"<b>Thunder Wrath</b>\nStrikes up to {SkillMaxTargets} enemies with lightning dealing {SkillDamage:0.#} crit-capable damage.");
     public override float RechargeSeconds => CooldownTime > 0f ? CooldownTime : base.RechargeSeconds;
 
     private float SkillDamage => skillData != null ? skillData.skillDamage : 35f;
