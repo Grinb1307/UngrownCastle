@@ -65,7 +65,7 @@ public class Slinger : SummonHeroes
         if (spear != null)
         {
             spear.SetSprite(spearSprite);
-            spear.Initialize(target.position, CalculateDamage(), 0f, Elements);
+            spear.Initialize(ProjectileGroundHelper.GetTargetAimPoint(target), CalculateDamage(), 0f, Elements);
         }
     }
 

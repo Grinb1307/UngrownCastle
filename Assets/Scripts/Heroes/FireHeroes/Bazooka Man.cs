@@ -35,7 +35,7 @@ public class BazookaMan : FireHeroes
             return;
 
         Vector2 direction =
-            (target.position - bazookaPivot.position).normalized;
+            (ProjectileGroundHelper.GetTargetAimPoint(target) - (Vector2)bazookaPivot.position).normalized;
 
         aimDirection = direction;
 
@@ -143,7 +143,7 @@ public class BazookaMan : FireHeroes
 
         // Tính vận tốc bay parabol
         Vector2 displacement =
-            (Vector2)target.position - (Vector2)spawnPosition;
+            ProjectileGroundHelper.GetTargetAimPoint(target) - (Vector2)spawnPosition;
 
         float gravity =
             Physics2D.gravity.y * rb.gravityScale;

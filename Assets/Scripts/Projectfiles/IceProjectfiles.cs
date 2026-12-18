@@ -39,9 +39,9 @@ public class IceProjectile : MonoBehaviour
             return;
         }
 
-        // Tính hướng từ đạn đến Enemy
+        // Tính hướng từ đạn đến tâm collider của Enemy (hỗ trợ Enemy bay có offset Y)
         Vector2 direction =
-            ((Vector2)target.position -
+            (ProjectileGroundHelper.GetTargetAimPoint(target) -
              (Vector2)transform.position).normalized;
 
         // Cho đạn bay

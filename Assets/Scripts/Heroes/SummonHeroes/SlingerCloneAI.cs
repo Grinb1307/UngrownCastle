@@ -261,7 +261,7 @@ public class SlingerCloneAI : SummonHealth
 
             spear.SetSprite(spearSprite);
             spear.Initialize(
-                targetEnemy.transform.position,
+                ProjectileGroundHelper.GetTargetAimPoint(targetEnemy.transform),
                 finalDmg,
                 0f,
                 ownerElements

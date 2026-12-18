@@ -34,8 +34,9 @@ public class ArrowProjectile : MonoBehaviour
         Vector2 startPosition = transform.position;
         Vector2 distance = targetPosition - startPosition;
 
+        float speed = Mathf.Max(horizontalSpeed, 0.1f);
         float flightTime = Mathf.Max(
-            Mathf.Abs(distance.x) / horizontalSpeed,
+            Mathf.Max(Mathf.Abs(distance.x), Mathf.Abs(distance.y)) / speed,
             0.15f
         );
 

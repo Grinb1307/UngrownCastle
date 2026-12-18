@@ -19,7 +19,7 @@ public class Ignis : FireHeroes
             return;
 
         Vector2 direction =
-            (Vector2)target.position -
+            ProjectileGroundHelper.GetTargetAimPoint(target) -
             (Vector2)bowTransform.position;
 
         float angle = Mathf.Atan2(
@@ -53,7 +53,7 @@ public class Ignis : FireHeroes
 
     private IEnumerator ExplosiveVolleyRoutine()
     {
-        Vector2 fallbackPos = target != null ? (Vector2)target.position : (Vector2)transform.position + Vector2.right * 4f;
+        Vector2 fallbackPos = target != null ? ProjectileGroundHelper.GetTargetAimPoint(target) : (Vector2)transform.position + Vector2.right * 4f;
         for (int i = 0; i < volleyCount; i++)
         {
             if (target != null)
@@ -74,11 +74,7 @@ public class Ignis : FireHeroes
         if (target == null || ProjectilePrefab == null || firePoint == null)
             return;
 
-        Collider2D enemyCollider = target.GetComponent<Collider2D>();
-
-        Vector2 targetPosition = enemyCollider != null
-            ? enemyCollider.bounds.center
-            : (Vector2)target.position;
+        Vector2 targetPosition = ProjectileGroundHelper.GetTargetAimPoint(target);
 
         LaunchBombArrowAt(targetPosition, multiplier);
     }
