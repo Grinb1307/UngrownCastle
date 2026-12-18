@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UngrownCastle.Wave;
 
 public class GameManager : MonoBehaviour
@@ -15,7 +16,7 @@ public class GameManager : MonoBehaviour
     public GameObject x2_Button;
     [Header("Check_bool_variables")]
     public bool isPause;
-    private bool isHome;
+    private bool returningHome;
     public bool isPlay;
     public bool isPlayerSkillsActive;
     public bool isTreasureActive;
@@ -79,7 +80,22 @@ public class GameManager : MonoBehaviour
 
     public void BackHome()
     {
-        isHome = true;
+        if (returningHome) return;
+        var spawners = FindObjectsByType<WaveSpawner>(FindObjectsSortMode.None);
+        int sceneIndex = gameObject.scene.buildIndex;
+        if (sceneIndex >= 0 && System.Array.Exists(spawners, spawner => spawner.IsWaveRunning))
+        {
+            // Keep the old scene paused until the new GameManager.Awake restores normal speed.
+            // Reloading removes projectiles, summons and delayed volleys owned by different scripts.
+            returningHome = true;
+            isPause = true;
+            Time.timeScale = 0f;
+            foreach (var spawner in spawners) spawner.ExitCombat();
+            SceneManager.LoadScene(sceneIndex, LoadSceneMode.Single);
+            return;
+        }
+
+        isPlay = false;
         isPause = false;
         isPlayerSkillsActive = false;
         isInventoryActive = false;
@@ -98,7 +114,6 @@ public class GameManager : MonoBehaviour
             Time.timeScale = 1f;
         }
 
-        WaveSpawner[] spawners = FindObjectsByType<WaveSpawner>(FindObjectsSortMode.None);
         foreach (WaveSpawner spawner in spawners)
         {
             if (spawner != null)
@@ -197,13 +212,6 @@ public class GameManager : MonoBehaviour
     {
         if (isPause) PauseGamePanel.SetActive(true);
         else PauseGamePanel.SetActive(false);
-
-        if(isHome)
-        {
-            if (NotificationPanel != null) NotificationPanel.SetActive(true);
-            isHome  = false;
-            isPause = false;
-        }
 
         if(isPlay)
         {
