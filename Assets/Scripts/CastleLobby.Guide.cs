@@ -58,9 +58,35 @@ public sealed partial class CastleLobby
                 "Daily Rewards", "Press the calendar to open <b>Daily Rewards</b>. Select the highlighted reward to claim it. You can claim one reward per day.")
         };
         if (Owner.NeedsWelcome) OpenGuide(false);
+#if UNITY_EDITOR
+        else if (previewOnPlay) PreviewGuide();
+#endif
     }
 
 #if UNITY_EDITOR
+    private const string PreviewRequest = "Library/UngrownCastle.preview-guide";
+    private static bool previewOnPlay;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void ReadGuidePreviewRequest()
+    {
+        // Keep the request across the initial redirect to the saved campaign map.
+        previewOnPlay = System.IO.File.Exists(PreviewRequest);
+        if (previewOnPlay) System.IO.File.Delete(PreviewRequest);
+    }
+
+    [UnityEditor.MenuItem("Tools/UngrownCastle/Preview First Login")]
+    private static void RequestGuidePreview()
+    {
+        if (!Application.isPlaying)
+        {
+            System.IO.File.WriteAllText(PreviewRequest, "");
+            Debug.Log("Press Play to preview the first login guide.");
+            return;
+        }
+        if (Instance) Instance.PreviewGuide();
+    }
+
     internal void PreviewGuide()
     {
         if (guideOverlay || modal || (waves && waves.IsWaveRunning)) return;
@@ -105,15 +131,18 @@ public sealed partial class CastleLobby
         Place(guideCard, 0, 0, width, height);
     }
 
-    private void GuideText(string value, float y, float height, int size, Color color)
+    private void GuideText(string value, float y, float height, int size, Color color, RectTransform parent = null)
     {
-        var area = Rect("Text", guideCard);
-        Place(area, 38, y, guideCard.sizeDelta.x - 76, height);
+        float inset = parent ? 16 : 36;
+        if (!parent) parent = guideCard;
+        var area = Rect("Text", parent);
+        Place(area, inset, y, parent.sizeDelta.x - 2 * inset, height);
         var label = Label(area, value, size);
         label.color = color;
+        // Label renders at twice the requested size on a half-scale transform.
         label.resizeTextForBestFit = true;
-        label.resizeTextMaxSize = size;
-        label.resizeTextMinSize = 15;
+        label.resizeTextMaxSize = label.fontSize;
+        label.resizeTextMinSize = 36;
         label.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
     }
 
@@ -123,43 +152,54 @@ public sealed partial class CastleLobby
         ApplyFrame(control, castle.reviewButton, 2.2f);
         var label = control.GetComponentInChildren<Text>();
         label.fontStyle = FontStyle.Bold;
-        label.fontSize = 21;
+        label.fontSize = 46;
         label.color = primary ? Gold : Color.white;
         label.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
         // Keep keyboard navigation inside the guide.
         control.GetComponent<Button>().navigation = new Navigation { mode = Navigation.Mode.None };
     }
 
+    private void ChoiceButton(string caption, string hint, string icon, float x, Action action)
+    {
+        var control = Button(guideCard, caption, x, 128, 320, 198, action, showLabel: false);
+        ApplyFrame(control, castle.reviewButton, 2.2f);
+        control.GetComponent<Button>().navigation = new Navigation { mode = Navigation.Mode.None };
+        Artwork(control, icon, 126, 18, 68, 68);
+        GuideText($"<b>{caption}</b>", 88, 44, 32, Gold, control);
+        GuideText(hint, 134, 46, 21, Color.white, control);
+    }
+
     private void ShowChoice()
     {
         step = -1;
-        GuideCard(660, 310);
-        GuideText(GameLanguage.Pick("<b>Chào mừng đến với Rune Castle!</b>", "<b>Welcome to Rune Castle!</b>"), 28, 54, 32, Gold);
-        GuideText(GameLanguage.Pick("Bạn muốn bắt đầu thế nào?", "How would you like to start?"), 82, 42, 24, Color.white);
-        GuideText(GameLanguage.Pick($"Chọn <b>Tân thủ</b> để xem {steps.Length} bước hướng dẫn.\nChọn <b>Kì cựu</b> để vào thẳng sảnh.",
-            $"Choose <b>Beginner</b> for a {steps.Length}-step guide.\nChoose <b>Veteran</b> to skip the guide."), 126, 72, 21, Color.white);
-        GuideButton(GameLanguage.Pick("Tân thủ", "Beginner"), 56, 258, () =>
+        GuideCard(760, 370);
+        GuideText(GameLanguage.Pick("<b>Chào mừng đến với Rune Castle!</b>", "<b>Welcome to Rune Castle!</b>"), 28, 52, 36, Gold);
+        GuideText(GameLanguage.Pick("Bạn muốn bắt đầu thế nào?", "How would you like to start?"), 80, 36, 24, Color.white);
+        ChoiceButton(GameLanguage.Pick("Tân thủ", "Beginner"),
+            GameLanguage.Pick($"Xem hướng dẫn {steps.Length} bước", $"Start the {steps.Length}-step guide"), "blue_shield_transparent", 46, () =>
         {
             if (!preview) Owner.SetWelcome(WelcomeState.Tutorial);
             ShowStep(0);
-        }, true);
-        GuideButton(GameLanguage.Pick("Kì cựu", "Veteran"), 346, 258, () => FinishGuide(WelcomeState.Veteran));
+        });
+        ChoiceButton(GameLanguage.Pick("Kì cựu", "Veteran"),
+            GameLanguage.Pick("Vào thẳng sảnh", "Go straight to the lobby"), "crossed_swords_transparent", 394,
+            () => FinishGuide(WelcomeState.Veteran));
         PositionGuide();
     }
 
     private void ShowStep(int index)
     {
         step = index;
-        GuideCard(550, 294);
-        GuideText($"{GameLanguage.Pick("BƯỚC", "STEP")} {index + 1} / {steps.Length}", 22, 30, 17, Color.white);
-        GuideText($"<b>{GameLanguage.Pick(steps[index].title, steps[index].enTitle)}</b>", 52, 42, 28, Gold);
-        GuideText(GameLanguage.Pick(steps[index].hint, steps[index].enHint), 96, 98, 21, Color.white);
-        GuideButton(GameLanguage.Pick("Bỏ qua", "Skip"), 34, 136, () => FinishGuide(WelcomeState.Beginner));
-        if (index > 0) GuideButton(GameLanguage.Pick("Quay lại", "Back"), 180, 146, () => ShowStep(index - 1));
+        GuideCard(590, 330);
+        GuideText($"{GameLanguage.Pick("BƯỚC", "STEP")} {index + 1} / {steps.Length}", 24, 32, 20, Color.white);
+        GuideText($"<b>{GameLanguage.Pick(steps[index].title, steps[index].enTitle)}</b>", 56, 44, 29, Gold);
+        GuideText(GameLanguage.Pick(steps[index].hint, steps[index].enHint), 104, 120, 22, Color.white);
+        GuideButton(GameLanguage.Pick("Bỏ qua", "Skip"), 36, 144, () => FinishGuide(WelcomeState.Beginner));
+        if (index > 0) GuideButton(GameLanguage.Pick("Quay lại", "Back"), 194, 156, () => ShowStep(index - 1));
         if (index + 1 < steps.Length)
-            GuideButton(GameLanguage.Pick("Tiếp theo", "Next"), 336, 180, () => ShowStep(index + 1), true);
+            GuideButton(GameLanguage.Pick("Tiếp theo", "Next"), 364, 190, () => ShowStep(index + 1), true);
         else
-            GuideButton(GameLanguage.Pick("Hoàn tất", "Finish"), 336, 180, () => FinishGuide(WelcomeState.Beginner), true);
+            GuideButton(GameLanguage.Pick("Hoàn tất", "Finish"), 364, 190, () => FinishGuide(WelcomeState.Beginner), true);
         PositionGuide();
     }
 
@@ -212,6 +252,9 @@ public sealed partial class CastleLobby
 
     private void FinishGuide(WelcomeState state)
     {
+#if UNITY_EDITOR
+        previewOnPlay = false;
+#endif
         if (!preview) Owner.SetWelcome(state);
         ReleaseGuide();
     }

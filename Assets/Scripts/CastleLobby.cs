@@ -38,6 +38,22 @@ public sealed partial class CastleLobby : MonoBehaviour
     private static readonly Color ManaReady = new(.45f, .95f, 1f, 1f);
     private static readonly Color ManaPassive = new(.62f, .70f, .78f, .75f);
     public static CastleLobby Instance { get; private set; }
+#if UNITY_EDITOR
+    // Script reload clears runtime button listeners without running Awake/Start again.
+    // Rebuild the lobby only if this is an existing Play Mode scene, never mid-wave.
+    [UnityEditor.Callbacks.DidReloadScripts]
+    private static void RestoreLobbyAfterScriptReload()
+    {
+        if (!UnityEditor.EditorApplication.isPlaying || Instance) return;
+        var lobby = FindFirstObjectByType<CastleLobby>();
+        if (!lobby || !lobby.waves || lobby.waves.IsWaveRunning) return;
+        int index = lobby.gameObject.scene.buildIndex;
+        if (index < 0) return;
+        Debug.Log("[Lobby] Restoring UI after script reload.");
+        UnityEngine.SceneManagement.SceneManager.LoadScene(index);
+    }
+#endif
+
     public bool IsModalOpen => modal != null;
     public static bool IsLobbyModeActive => Instance != null &&
         (Instance.modal != null || (Instance.slots != null && Instance.slots.gameObject.activeSelf));
@@ -161,29 +177,6 @@ public sealed partial class CastleLobby : MonoBehaviour
         t.alignment = TextAnchor.MiddleCenter;
         t.raycastTarget = false;
         return t;
-    }
-
-    private void StatRow(RectTransform parent, float x, float y, float width, float height, string caption, string value, string captionHex)
-    {
-        var row = Box("Stat", parent, new Color(0f, 0f, 0f, 0.22f));
-        row.GetComponent<Image>().raycastTarget = false;
-        Place(row, x, y, width, height);
-
-        var leftRect = Rect("Caption", row);
-        Place(leftRect, 10f, 0f, width * 0.52f, height);
-        var leftLabel = Label(leftRect, $"<color={captionHex}>{caption}</color>", 15);
-        leftLabel.alignment = TextAnchor.MiddleLeft;
-        leftLabel.resizeTextForBestFit = true;
-        leftLabel.resizeTextMinSize = 20;
-        leftLabel.resizeTextMaxSize = 30;
-
-        var rightRect = Rect("Value", row);
-        Place(rightRect, width * 0.45f, 0f, width * 0.55f - 10f, height);
-        var rightLabel = Label(rightRect, $"<b>{value}</b>", 16);
-        rightLabel.alignment = TextAnchor.MiddleRight;
-        rightLabel.resizeTextForBestFit = true;
-        rightLabel.resizeTextMinSize = 20;
-        rightLabel.resizeTextMaxSize = 32;
     }
 
     private RectTransform Button(RectTransform parent, string name, float x, float y, float w, float h,
@@ -339,10 +332,10 @@ public sealed partial class CastleLobby : MonoBehaviour
         Stretch(modal);
         var popup = Instantiate(prefab, modal, false);
         popup.name = "WaveClearPopup";
-        popup.Show(result, () =>
+        popup.Show(result, waves.AutoAdvancePending, advance =>
         {
             Close();
-            waves.ContinueAfterResult();
+            waves.ContinueAfterResult(advance);
         });
     }
 
@@ -529,9 +522,19 @@ public sealed partial class CastleLobby : MonoBehaviour
         Portrait(panel, hero, 60, 94, 260);
     }
 
+    private void HeroDetailLabel(RectTransform parent, string value, int size, TextAnchor alignment = TextAnchor.MiddleLeft)
+    {
+        var label = Label(parent, value, size);
+        label.alignment = alignment;
+        // Label renders at double resolution on a half-scale transform.
+        label.resizeTextMaxSize = label.fontSize;
+        label.resizeTextMinSize = 30;
+        label.resizeTextForBestFit = true;
+        label.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
+    }
+
     private void ShowDetail(Heroes hero)
     {
-
         var owned = Owner.OwnedHero(hero.name);
         Window(GameLanguage.HeroName(hero.name), 802, 468, false, Owner.AtSlot(selectedSlot) == null ? ShowList : Close, useHeroBanner: true);
         refreshWindow = () => ShowDetail(hero);
@@ -544,78 +547,26 @@ public sealed partial class CastleLobby : MonoBehaviour
         Artwork(portrait, "Treasure_Assets/Treasure_Assets/pedestal_1", 25, 124, 126, 52);
         Portrait(portrait, hero, 22, 14, 132);
         var level = Rect("Level and element", portrait);
-        Place(level, 14, 166, 148, 61);
+        Place(level, 12, 173, 152, 58);
         var badge = HeroBadge(hero.name, hero.Elements);
-        var levelText = Label(level, $"<color=#AAED57><b>{GameLanguage.Pick("Cấp", "LV")} {owned?.Level ?? 1}/{HeroPlacement.MaxLevel}</b></color>\n{badge.label}", 21);
-        levelText.resizeTextForBestFit = true;
-        levelText.resizeTextMaxSize = 21;
+        HeroDetailLabel(level, $"<color=#AAED57><b>{GameLanguage.Pick("Cấp", "LV")} {owned?.Level ?? 1}/{HeroPlacement.MaxLevel}</b></color>\n{badge.label}", 21, TextAnchor.MiddleCenter);
 
         var info = Box("Combat and skill", panel, Ink);
         ApplyFrame(info, castle.heroInfoFrame);
         Place(info, 214, 84, 564, 245);
-
-        var skillHeader = Box("Skill header", info, new Color(0f, 0f, 0f, 0.24f));
-        skillHeader.GetComponent<Image>().raycastTarget = false;
-        Place(skillHeader, 22, 18, 520, 74);
-        Artwork(info, badge.icon, 32, 29, 52, 52);
+        Artwork(info, badge.icon, 25, 41, 44, 44);
         var skill = Rect("Technique", info);
-        Place(skill, 94, 21, 440, 68);
-        var description = Label(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 18);
-        description.alignment = TextAnchor.MiddleLeft;
-        description.resizeTextForBestFit = true;
-        description.resizeTextMinSize = 20;
-        description.resizeTextMaxSize = 34;
-        description.lineSpacing = 1.15f;
-
-        var divider = Box("Divider", info, new Color(1f, 1f, 1f, 0.14f));
-        divider.GetComponent<Image>().raycastTarget = false;
-        Place(divider, 22, 96, 520, 2);
-
+        Place(skill, 80, 22, 456, 82);
+        HeroDetailLabel(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 22);
+        var stats = Rect("Combat stats", info);
+        Place(stats, 32, 108, 500, 112);
         float damage = hero.BaseAttack * (owned?.DamageMultiplier ?? 1);
         float speed = hero.BaseSpeed * (owned?.SpeedMultiplier ?? 1);
-
-        float colLeftX = 22f;
-        float colRightX = 288f;
-        float colWidth = 254f;
-        float rowHeight = owned != null ? 28f : 36f;
-        float rowGap = owned != null ? 4f : 6f;
-        float startY = owned != null ? 102f : 104f;
-
-        StatRow(info, colLeftX, startY, colWidth, rowHeight,
-            GameLanguage.Pick("Công", "Attack"),
-            GameLanguage.Format($"{damage:0.#}"), "#FFCF67");
-        StatRow(info, colRightX, startY, colWidth, rowHeight,
-            GameLanguage.Pick("Tốc đánh", "Speed"),
-            GameLanguage.Format($"{speed:0.##}/s"), "#FFCF67");
-
-        float row2Y = startY + rowHeight + rowGap;
-        StatRow(info, colLeftX, row2Y, colWidth, rowHeight,
-            GameLanguage.Pick("Tầm đánh", "Range"),
-            GameLanguage.Format($"{hero.Range:0.#}"), "#FFCF67");
-        StatRow(info, colRightX, row2Y, colWidth, rowHeight,
-            GameLanguage.Pick("Chí mạng", "Critical"),
-            $"{Mathf.RoundToInt(hero.CritChance * 100f)}% ({Mathf.RoundToInt(hero.CritMultiplier * 100f)}%)", "#FF9D7A");
-
-        float row3Y = row2Y + rowHeight + rowGap;
-        StatRow(info, colLeftX, row3Y, colWidth, rowHeight,
-            GameLanguage.Pick("Năng lượng", "Mana"),
-            GameLanguage.Format($"{hero.ManaCost:0} MP"), "#71D6FF");
-        StatRow(info, colRightX, row3Y, colWidth, rowHeight,
-            GameLanguage.Pick("Hồi chiêu", "Recharge"),
-            GameLanguage.Format($"{hero.RechargeSeconds:0.#} s"), "#71D6FF");
-
-        if (owned != null)
-        {
-            var bonusBar = Box("Level bonus", info, new Color(0.16f, 0.25f, 0.10f, 0.45f));
-            bonusBar.GetComponent<Image>().raycastTarget = false;
-            Place(bonusBar, 22, 198, 520, 26);
-            var bonusLabel = Label(bonusBar,
-                $"<color=#B6EF67><b>{GameLanguage.Pick("Theo cấp", "Level bonus")}:</b>   {GameLanguage.Pick("Công", "ATK")} +{owned.DamageBonusPercent}%   |   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>", 15);
-            bonusLabel.alignment = TextAnchor.MiddleCenter;
-            bonusLabel.resizeTextForBestFit = true;
-            bonusLabel.resizeTextMinSize = 18;
-            bonusLabel.resizeTextMaxSize = 30;
-        }
+        HeroDetailLabel(stats,
+            GameLanguage.Format($"<color=#FFCF67>{GameLanguage.Pick("Công", "Attack")}</color>  {damage:0.#}     <color=#FFCF67>{GameLanguage.Pick("Tốc đánh", "Speed")}</color>  {speed:0.##}/s     <color=#FFCF67>{GameLanguage.Pick("Tầm", "Range")}</color>  {hero.Range:0.#}\n") +
+            GameLanguage.Format($"<color=#FF9D7A>{GameLanguage.Pick("Chí mạng", "Critical")}</color>  {hero.CritChance:P0}   ×{hero.CritMultiplier:0.#}\n") +
+            GameLanguage.Format($"<color=#71D6FF>{GameLanguage.Pick("Năng lượng", "Mana")}</color>  {hero.ManaCost:0} MP     <color=#71D6FF>{GameLanguage.Pick("Hồi chiêu", "Recharge")}</color>  {hero.RechargeSeconds:0.#} s") +
+            (owned == null ? "" : $"\n<color=#B6EF67>{GameLanguage.Pick("Theo cấp   Công", "Level bonus   ATK")} +{owned.DamageBonusPercent}%   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>"), 20);
 
         bool equipped = owned != null && owned.slot == selectedSlot;
         int price = HeroMarket.Price(hero.name);

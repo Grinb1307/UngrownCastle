@@ -80,21 +80,24 @@ public static class HeroMarket
         "ember_blade" => GameLanguage.Pick("Kiếm lửa (Hiếm)  +20% sát thương", "Ember Blade (Rare)  +20% damage"),
         "wind_ring" => GameLanguage.Pick("Nhẫn gió (Thường)  +8% tốc đánh", "Wind Ring (Common)  +8% speed"),
         "storm_ring" => GameLanguage.Pick("Nhẫn bão (Hiếm)  +15% tốc đánh", "Storm Ring (Rare)  +15% speed"),
-        _ => WaveDrops.Name(id) ?? GameLanguage.Pick("Trống", "Empty")
+        _ => ItemCatalog.Name(id) ?? GameLanguage.Pick("Trống", "Empty")
     };
 }
 
 public readonly struct WaveResult
 {
     public readonly int Wave, Gold, Experience, PreviousLevel, Level;
+    // Null means the popup's second reward is EXP. Zero diamonds can occur at the daily cap.
+    public readonly int? Diamonds;
     public readonly string Loot;
     public readonly bool Won;
 
-    public WaveResult(int wave, int gold, int experience, int previousLevel, int level, string loot, bool won = true)
+    public WaveResult(int wave, int gold, int experience, int previousLevel, int level, string loot, bool won = true, int? diamonds = null)
     {
         Won = won;
         Wave = wave;
         Gold = gold;
+        Diamonds = diamonds;
         Experience = experience;
         PreviousLevel = previousLevel;
         Level = level;
@@ -116,12 +119,12 @@ public partial class Player
         SaveProgress();
     }
 
-    private void RecordWave(int number, bool won, int gold, int experience, string loot)
+    private void RecordWave(int number, bool won, int gold, int experience, string loot, int diamonds = 0)
     {
         data.pendingWave = won ? 0 : number;
         data.recentWaves.Add(new WaveRecord
         {
-            wave = number, won = won, gold = gold, experience = experience, loot = loot
+            wave = number, won = won, gold = gold, diamonds = diamonds, experience = experience, loot = loot
         });
         const int historyLimit = 20;
         if (data.recentWaves.Count > historyLimit)
@@ -202,15 +205,27 @@ public partial class Player
     private BigInteger WaveReward(BigInteger amount) =>
         BigInteger.Max(0, amount) * (100L + 10L * (PlayerLevel - 1)) / 100;
 
+    private const int ReplayDiamonds = 1;
+    private static bool IsMilestone(int number) => number > 0 && number % 10 == 0;
+
     public WaveResult? CompleteWave(int number, bool boss, BigInteger gold, BigInteger xp)
     {
         if (!IsReady) return null;
+        // Check saved progress before advancing it. A retry after defeat is still a first clear.
+        bool milestoneReplay = IsMilestone(number) && number <= ClearedWaves;
         data.wonWaves = Math.Max(data.wonWaves, data.clearedWaves) + 1;
         data.clearedWaves = Math.Max(number, data.clearedWaves);
         int previousLevel = PlayerLevel;
         BigInteger goldWithBonus = ApplyRewardBonus(PlayerSkill.Gold, WaveReward(gold));
         if (HasEffect("coin-boon")) goldWithBonus *= 2;
-        int earnedGold = CreditCurrency(RewardType.Coin, goldWithBonus, GetToday());
+        int today = GetToday();
+        int earnedGold = CreditCurrency(RewardType.Coin, goldWithBonus, today);
+        if (milestoneReplay)
+        {
+            int diamonds = CreditCurrency(RewardType.Diamond, ReplayDiamonds, today);
+            RecordWave(number, true, earnedGold, 0, null, diamonds);
+            return new WaveResult(number, earnedGold, 0, previousLevel, PlayerLevel, null, diamonds: diamonds);
+        }
         int earnedExperience = ApplyWaveExperience(xp, true);
         // Check after XP, since a level-up can open new slots.
         string loot = StoreWaveDrop(number, boss);
@@ -220,8 +235,8 @@ public partial class Player
 
     private string StoreWaveDrop(int number, bool boss)
     {
-        if (!boss || number <= 0 || number % 10 != 0) return null;
-        var available = Array.FindAll(WaveDrops.Items, item => CanStoreItem(item.id, 1));
+        if (!boss || !IsMilestone(number)) return null;
+        var available = Array.FindAll(ItemCatalog.WaveRewards, item => CanStoreItem(item.id, 1));
         if (available.Length == 0) return null;
         string id = available[UnityEngine.Random.Range(0, available.Length)].id;
         return TryStoreItem(id, 1) ? id : null;
