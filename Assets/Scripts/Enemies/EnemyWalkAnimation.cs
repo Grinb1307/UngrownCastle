@@ -196,14 +196,9 @@ namespace UngrownCastle.Enemies
                     bodyTransform.localRotation = Quaternion.identity;
                 }
 
-                bodyTransform.localPosition += new Vector3(
-                    0.12f * punch + Mathf.Sin(k * 28f) * 0.03f * k,
-                    0.035f * punch,
-                    0f
-                );
                 if (attackSwingCoroutine == null)
                 {
-                    bodyTransform.localRotation *= Quaternion.Euler(0f, 0f, -12f * punch);
+                    bodyTransform.localRotation *= Quaternion.Euler(0f, 0f, -8f * punch);
                 }
 
                 Vector3 baseScale = baseSetsScale ? bodyTransform.localScale : initialScale;
