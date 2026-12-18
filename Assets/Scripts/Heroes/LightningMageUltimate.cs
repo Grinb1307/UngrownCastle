@@ -46,25 +46,18 @@ public class LightningMageUltimate : MonoBehaviour
             enemiesInCircle.Add(enemy);
         }
 
-        // Tất cả Enemy nằm trong vòng đều bị sét đánh trúng (có CR/CD)
+        // Gây sát thương đồng bộ tại khoảnh khắc tia sét đánh trúng từng Enemy
         HeroElement elem = owner != null ? owner.Elements : HeroElement.Lightning;
-        foreach (Enemy enemy in enemiesInCircle)
-        {
-            if (enemy != null && !enemy.IsDead)
-            {
-                float dmg = owner != null ? owner.CalculateDamageWithCrit(strikeDamage) : strikeDamage;
-                enemy.TakeDamage(dmg);
-                ElementSynergyManager.NotifyEnemyHit(enemy, elem);
-            }
-        }
+        HashSet<Enemy> damagedEnemies = new HashSet<Enemy>();
 
-        int totalBolts = Mathf.Max(strikeCount, 1);
+        int totalBolts = Mathf.Max(strikeCount, enemiesInCircle.Count, 1);
         for (int i = 0; i < totalBolts; i++)
         {
+            Enemy targetEnemy = null;
             Vector2 strikePos;
             if (enemiesInCircle.Count > 0)
             {
-                Enemy targetEnemy = enemiesInCircle[i % enemiesInCircle.Count];
+                targetEnemy = enemiesInCircle[i % enemiesInCircle.Count];
                 Vector2 baseEnemyPos = targetEnemy != null ? (Vector2)targetEnemy.transform.position : stormCenter;
                 Vector2 jitter = i >= enemiesInCircle.Count ? UnityEngine.Random.insideUnitCircle * 0.15f : Vector2.zero;
                 strikePos = baseEnemyPos + jitter;
@@ -74,7 +67,7 @@ public class LightningMageUltimate : MonoBehaviour
                 strikePos = stormCenter + UnityEngine.Random.insideUnitCircle * (stormRadius * 0.75f);
             }
 
-            StartCoroutine(SpawnAndAnimateBolt(strikePos));
+            StartCoroutine(SpawnAndAnimateBolt(strikePos, targetEnemy, owner, elem, damagedEnemies));
             yield return new WaitForSeconds(strikeInterval);
         }
 
@@ -85,7 +78,12 @@ public class LightningMageUltimate : MonoBehaviour
         onComplete?.Invoke();
     }
 
-    private IEnumerator SpawnAndAnimateBolt(Vector2 strikePos)
+    private IEnumerator SpawnAndAnimateBolt(
+        Vector2 strikePos,
+        Enemy targetEnemy,
+        Heroes owner,
+        HeroElement elem,
+        HashSet<Enemy> damagedEnemies)
     {
         GameObject boltObj;
 
@@ -126,6 +124,11 @@ public class LightningMageUltimate : MonoBehaviour
         {
             if (boltObj == null) yield break;
             elapsed += Time.deltaTime;
+            if (targetEnemy != null && !targetEnemy.IsDead)
+            {
+                endPos = new Vector3(targetEnemy.transform.position.x, targetEnemy.transform.position.y + boltHeightOffset, 0f);
+                startPos = endPos + new Vector3(0f, targetScale.y * 1.2f, 0f);
+            }
             float t = Mathf.Clamp01(elapsed / Mathf.Max(boltStrikeDuration, 0.001f));
             boltObj.transform.position = Vector3.Lerp(startPos, endPos, t);
             boltObj.transform.localScale = new Vector3(targetScale.x, Mathf.Lerp(0f, targetScale.y, t), targetScale.z);
@@ -135,6 +138,13 @@ public class LightningMageUltimate : MonoBehaviour
         if (boltObj == null) yield break;
         boltObj.transform.position = endPos;
         boltObj.transform.localScale = targetScale;
+
+        if (targetEnemy != null && !targetEnemy.IsDead && damagedEnemies != null && damagedEnemies.Add(targetEnemy))
+        {
+            float dmg = owner != null ? owner.CalculateDamageWithCrit(strikeDamage) : strikeDamage;
+            targetEnemy.TakeDamage(dmg);
+            ElementSynergyManager.NotifyEnemyHit(targetEnemy, elem);
+        }
 
         // 2. Mờ dần rồi biến mất
         Color[] baseColors = new Color[renderers.Length];

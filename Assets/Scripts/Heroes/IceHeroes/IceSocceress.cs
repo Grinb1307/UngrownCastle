@@ -143,15 +143,24 @@ public class IceSocceress : IceHeroes
     {
         Vector2 skillPosition = AutoSkill && target != null ? (Vector2)target.position : GetMouseWorldPosition();
 
-        // Gây sát thương và đóng băng Enemy trong vùng
-        ApplyIceEffect(skillPosition);
-
-        // Tạo hiệu ứng mưa băng
+        // Tạo hiệu ứng mưa băng và đồng bộ sát thương / đóng băng khi băng rơi chạm đất
+        float firstDropFallTime = rainFallSpeed > 0.01f ? rainSpawnHeight / rainFallSpeed : 0f;
         StartCoroutine(SpawnIceRain(skillPosition));
+        StartCoroutine(ApplyIceEffectDelayed(skillPosition, firstDropFallTime));
 
         FinishSkillSelection();
 
         Debug.Log("Ice Socceress: Đã sử dụng Mưa Băng!");
+    }
+
+    private IEnumerator ApplyIceEffectDelayed(Vector2 position, float delay)
+    {
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+
+        ApplyIceEffect(position);
     }
 
     // Tìm Enemy trong vùng và áp dụng hiệu ứng

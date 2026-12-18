@@ -11,6 +11,7 @@ public class ZeusSkill : MonoBehaviour
     public float boltYOffset = 0f;     // Độ lệch Y bổ sung nếu muốn tinh chỉnh thêm
 
     private Transform[] childTransforms;
+    private Transform[] activeTargets;
     private Vector3[] targetLocalPositions; // Lưu vị trí gốc của các con
     private Vector3[] targetScales;         // Lưu kích thước gốc của các con
     private Vector3[] animStartLocalPositions;
@@ -31,6 +32,7 @@ public class ZeusSkill : MonoBehaviour
 
         int childCount = transform.childCount;
         childTransforms = new Transform[childCount];
+        activeTargets = new Transform[childCount];
         targetLocalPositions = new Vector3[childCount];
         targetScales = new Vector3[childCount];
         animStartLocalPositions = new Vector3[childCount];
@@ -41,6 +43,7 @@ public class ZeusSkill : MonoBehaviour
         {
             Transform child = transform.GetChild(i);
             childTransforms[i] = child;
+            activeTargets[i] = null;
             targetLocalPositions[i] = child.localPosition;
             targetScales[i] = child.localScale;
             animEndLocalPositions[i] = targetLocalPositions[i];
@@ -61,6 +64,37 @@ public class ZeusSkill : MonoBehaviour
         return target.position;
     }
 
+    private void ComputeBoltWorldPositions(
+        int boltIndex,
+        Vector2 colliderCenter,
+        out Vector3 worldStart,
+        out Vector3 worldEnd,
+        out float finalScaleY)
+    {
+        Transform bolt = childTransforms[boltIndex];
+        Camera cam = Camera.main;
+
+        float parentLossyY = Mathf.Abs(transform.lossyScale.y);
+        if (parentLossyY < 0.0001f) parentLossyY = 1f;
+
+        float skyTopY = (cam != null && cam.orthographic)
+            ? cam.transform.position.y + cam.orthographicSize + 0.5f
+            : colliderCenter.y + 6f;
+
+        float desiredWorldHeight = Mathf.Max(skyTopY - (colliderCenter.y + boltYOffset), 1.5f);
+
+        SpriteRenderer sr = bolt != null ? bolt.GetComponent<SpriteRenderer>() : null;
+        float spriteHeight = (sr != null && sr.sprite != null) ? sr.sprite.bounds.size.y : 1f;
+        finalScaleY = desiredWorldHeight / Mathf.Max(spriteHeight * parentLossyY, 0.001f);
+
+        float boltWorldScaleX = transform.lossyScale.x * targetScales[boltIndex].x;
+        float spriteCenterOffsetX = (sr != null && sr.sprite != null) ? sr.sprite.bounds.center.x * boltWorldScaleX : 0f;
+        float alignedX = colliderCenter.x - spriteCenterOffsetX;
+
+        worldStart = new Vector3(alignedX, skyTopY, 0f);
+        worldEnd = new Vector3(alignedX, skyTopY - desiredWorldHeight * 0.5f, 0f);
+    }
+
     public void TriggerSkill()
     {
         StopAllCoroutines();
@@ -71,6 +105,7 @@ public class ZeusSkill : MonoBehaviour
 
         for (int i = 0; i < childTransforms.Length; i++)
         {
+            activeTargets[i] = null;
             if (childTransforms[i] == null) continue;
 
             childTransforms[i].gameObject.SetActive(true);
@@ -124,35 +159,23 @@ public class ZeusSkill : MonoBehaviour
             }
         }
 
-        Camera cam = Camera.main;
-        float parentLossyY = Mathf.Abs(transform.lossyScale.y);
-        if (parentLossyY < 0.0001f) parentLossyY = 1f;
-
         for (int i = 0; i < childTransforms.Length; i++)
         {
-            if (childTransforms[i] == null) continue;
+            if (childTransforms[i] == null)
+            {
+                activeTargets[i] = null;
+                continue;
+            }
 
             if (i < uniqueTargets.Count && uniqueTargets[i] != null)
             {
+                activeTargets[i] = uniqueTargets[i];
                 childTransforms[i].gameObject.SetActive(true);
 
                 Vector2 colliderCenter = GetColliderCenter(uniqueTargets[i]);
+                ComputeBoltWorldPositions(i, colliderCenter, out Vector3 worldStart, out Vector3 worldEnd, out float finalScaleY);
 
-                float skyTopY = (cam != null && cam.orthographic)
-                    ? cam.transform.position.y + cam.orthographicSize + 0.5f
-                    : colliderCenter.y + 6f;
-
-                float desiredWorldHeight = Mathf.Max(skyTopY - (colliderCenter.y + boltYOffset), 1.5f);
-
-                SpriteRenderer sr = childTransforms[i].GetComponent<SpriteRenderer>();
-                float spriteHeight = (sr != null && sr.sprite != null) ? sr.sprite.bounds.size.y : 1f;
-                float finalScaleY = desiredWorldHeight / Mathf.Max(spriteHeight * parentLossyY, 0.001f);
                 animEndScaleY[i] = finalScaleY;
-
-                // Giữ đầu trên của tia sét cố định trên trời và kéo thẳng xuống tâm Collider của Enemy
-                Vector3 worldStart = new Vector3(colliderCenter.x, skyTopY, 0f);
-                Vector3 worldEnd = new Vector3(colliderCenter.x, skyTopY - desiredWorldHeight * 0.5f, 0f);
-
                 animStartLocalPositions[i] = transform.InverseTransformPoint(worldStart);
                 animEndLocalPositions[i] = transform.InverseTransformPoint(worldEnd);
 
@@ -162,6 +185,7 @@ public class ZeusSkill : MonoBehaviour
             }
             else
             {
+                activeTargets[i] = null;
                 childTransforms[i].gameObject.SetActive(false);
             }
         }
@@ -180,6 +204,22 @@ public class ZeusSkill : MonoBehaviour
         for (int i = 0; i < childTransforms.Length; i++)
         {
             if (childTransforms[i] == null || !childTransforms[i].gameObject.activeSelf) continue;
+
+            if (activeTargets != null && i < activeTargets.Length && activeTargets[i] != null)
+            {
+                Enemy e = activeTargets[i].GetComponentInParent<Enemy>();
+                bool targetValid = e != null
+                    ? (e.gameObject.activeInHierarchy && !e.IsDead)
+                    : activeTargets[i].gameObject.activeInHierarchy;
+                if (targetValid)
+                {
+                    Vector2 liveCenter = GetColliderCenter(activeTargets[i]);
+                    ComputeBoltWorldPositions(i, liveCenter, out Vector3 worldStart, out Vector3 worldEnd, out float finalScaleY);
+                    animStartLocalPositions[i] = transform.InverseTransformPoint(worldStart);
+                    animEndLocalPositions[i] = transform.InverseTransformPoint(worldEnd);
+                    animEndScaleY[i] = finalScaleY;
+                }
+            }
 
             childTransforms[i].localPosition = Vector3.Lerp(animStartLocalPositions[i], animEndLocalPositions[i], progress);
 

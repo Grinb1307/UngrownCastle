@@ -38,6 +38,7 @@ public class Succubus : Heroes
     private Vector3 endWorldPos;
     private float animTimer = 0f;
     private bool isSlashing = false;
+    private bool hasDealtSlashDamage = false;
     private Enemy slashingTarget;
     private SuccubusUltimate ultimateComponent;
 
@@ -93,6 +94,16 @@ public class Succubus : Heroes
             clawTransform.position = Vector3.Lerp(startWorldPos, endWorldPos, progress);
             float currentScaleY = Mathf.Lerp(baseScale.y, 0f, progress);
             clawTransform.localScale = new Vector3(baseScale.x, currentScaleY, baseScale.z);
+
+            if (!hasDealtSlashDamage && progress >= 0.5f)
+            {
+                hasDealtSlashDamage = true;
+                if (slashingTarget != null && !slashingTarget.IsDead)
+                {
+                    slashingTarget.TakeDamage(CalculateDamageFromBase(damage));
+                    ElementSynergyManager.NotifyEnemyHit(slashingTarget, Elements);
+                }
+            }
 
             if (progress >= 1f)
             {
@@ -186,12 +197,7 @@ public class Succubus : Heroes
         clawTransform.position = startWorldPos;
         clawTransform.localScale = baseScale;
 
-        if (enemy != null && !enemy.IsDead)
-        {
-            enemy.TakeDamage(CalculateDamageFromBase(damage));
-            ElementSynergyManager.NotifyEnemyHit(enemy, Elements);
-        }
-
+        hasDealtSlashDamage = false;
         animTimer = 0f;
         isSlashing = true;
     }

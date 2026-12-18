@@ -1,4 +1,5 @@
 using UnityEngine;
+using UngrownCastle.Enemies;
 
 public class SkeletonAI : SummonedUnitAI
 {
@@ -85,6 +86,50 @@ public class SkeletonAI : SummonedUnitAI
         base.Update();
     }
 
+    protected override Enemy FindNearestEnemy()
+    {
+        Enemy[] allEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+        Enemy nearest = null;
+        float minSqrDistance = Mathf.Infinity;
+        float maxSqrRange = detectionRange * detectionRange;
+        Vector2 selfPos = transform.position;
+
+        for (int i = 0; i < allEnemies.Length; i++)
+        {
+            Enemy enemy = allEnemies[i];
+            if (!IsTargetValid(enemy) || enemy.IsFlying)
+                continue;
+
+            float sqrDistance = ((Vector2)enemy.transform.position - selfPos).sqrMagnitude;
+            if (sqrDistance <= maxSqrRange && sqrDistance < minSqrDistance)
+            {
+                minSqrDistance = sqrDistance;
+                nearest = enemy;
+            }
+        }
+
+        return nearest;
+    }
+
+    protected override bool IsInAttackRange(Enemy enemy, float extraBuffer = 0f)
+    {
+        if (!IsTargetValid(enemy))
+            return false;
+
+        Collider2D enemyCol = enemy.GetComponentInChildren<Collider2D>();
+        if (unitCollider != null && unitCollider.enabled && enemyCol != null && enemyCol.enabled)
+        {
+            ColliderDistance2D dist = unitCollider.Distance(enemyCol);
+            if (dist.isValid)
+            {
+                return dist.isOverlapped || dist.distance <= 0.12f + extraBuffer;
+            }
+        }
+
+        float fallbackDist = Vector2.Distance(transform.position, enemy.transform.position);
+        return fallbackDist <= 0.65f + extraBuffer;
+    }
+
     protected override void MoveToTarget()
     {
         if (!IsTargetValid(targetEnemy))
@@ -95,7 +140,11 @@ public class SkeletonAI : SummonedUnitAI
 
         SetWalking(true);
 
-        Vector2 destination = (Vector2)targetEnemy.transform.position + new Vector2(0f, approachVerticalOffset);
+        Collider2D enemyCol = targetEnemy.GetComponentInChildren<Collider2D>();
+        Vector2 destination = enemyCol != null && enemyCol.enabled
+            ? (Vector2)enemyCol.bounds.center
+            : (Vector2)targetEnemy.transform.position;
+
         transform.position = Vector2.MoveTowards(
             transform.position,
             destination,

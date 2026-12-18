@@ -104,8 +104,7 @@ public class SuccubusUltimate : MonoBehaviour
         if (isExecuting) return;
         isExecuting = true;
         StopAllCoroutines();
-        ApplyUltimateOnHit(owner);
-        StartCoroutine(RunUltimateAnimation());
+        StartCoroutine(RunUltimateAnimation(owner));
     }
 
     void Update()
@@ -214,8 +213,7 @@ public class SuccubusUltimate : MonoBehaviour
         isReadyToUse = false;
         isExecuting = true;
         StopAllCoroutines();
-        ApplyUltimateOnHit(null);
-        StartCoroutine(RunUltimateAnimation());
+        StartCoroutine(RunUltimateAnimation(null));
     }
 
     private void ApplyUltimateOnHit(Heroes owner)
@@ -240,7 +238,7 @@ public class SuccubusUltimate : MonoBehaviour
         }
     }
 
-    IEnumerator RunUltimateAnimation()
+    IEnumerator RunUltimateAnimation(Heroes owner = null)
     {
         // ==========================================
         // BƯỚC 1: ULTIMATE MỌC TỪ DƯỚI LÊN
@@ -276,7 +274,8 @@ public class SuccubusUltimate : MonoBehaviour
             ultimateTransform.localScale = ultimateTargetScale;
         }
 
-        // Mê hoặc tối đa 4 Enemy ngẫu nhiên trên sân trong 3 giây (kèm icon Heart trên đầu)
+        // Gây sát thương & mê hoặc tối đa 4 Enemy ngẫu nhiên trên sân trong 3 giây (đồng bộ sau khi Ultimate trồi lên)
+        ApplyUltimateOnHit(owner);
         CharmRandomEnemies(charmTargetCount, charmDuration);
 
         // ==========================================

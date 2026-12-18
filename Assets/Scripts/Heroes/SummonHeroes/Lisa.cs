@@ -36,7 +36,7 @@ public class Lisa : SummonHeroes
     {
         base.Update();
 
-        if (summonPrefab == null || autoSummonInterval <= 0f)
+        if (CastleLobby.IsLobbyModeActive || summonPrefab == null || autoSummonInterval <= 0f)
             return;
 
         autoSummonTimer -= Time.deltaTime;
@@ -59,11 +59,16 @@ public class Lisa : SummonHeroes
 
     protected override void Summon()
     {
+        if (CastleLobby.IsLobbyModeActive)
+            return;
+
         if (summonPrefab == null)
         {
             Debug.LogWarning($"{gameObject.name}: Missing Skeleton Prefab!");
             return;
         }
+
+        spawnedUnits.RemoveAll(u => u == null);
 
         Vector3 spawnOrigin = GetLisaSpawnOrigin();
         int count = GetSummonCount(skeletonCount);
@@ -108,9 +113,12 @@ public class Lisa : SummonHeroes
             if (skeletonAI != null)
             {
                 float approachOffsetY = normalizedIndex * 0.2f;
+                skeletonAI.Summoner = this;
                 skeletonAI.Initialize(skeletonDamage, effectiveDuration, enemyLayer, approachOffsetY);
                 skeletonAI.SetOwnerCombatInfo(Elements, critChance, critMultiplier);
             }
+
+            spawnedUnits.Add(summonedUnit);
         }
 
         Debug.Log($"Lisa summoned {count} Skeletons! Damage: {skeletonDamage:F1}, Duration: {effectiveDuration:F1}s");

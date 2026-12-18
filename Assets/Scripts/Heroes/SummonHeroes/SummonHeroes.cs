@@ -31,6 +31,16 @@ public abstract class SummonHeroes : Heroes
         spawnedUnits.Clear();
     }
 
+    protected virtual void OnDisable()
+    {
+        DismissUnits();
+    }
+
+    protected virtual void OnDestroy()
+    {
+        DismissUnits();
+    }
+
     protected int GetSummonCount(int baseCount)
     {
         int safeBase = Mathf.Max(1, baseCount);
