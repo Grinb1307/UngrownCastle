@@ -28,9 +28,9 @@ public static class HeroMarket
 {
     public static int Price(string id) => id switch
     {
-        "Hunter" or "Elf" or "Goblin" or "Elizabeth" => 5_000,
-        "IceMage" or "Slinger" or "Druid" or "Poseidon" => 7_500,
-        "FireMage" or "Ice Socceress" or "Bazooka Man" => 10_000,
+        "Hunter" => 320, "Elf" => 360, "Goblin" => 380, "Elizabeth" => 420,
+        "IceMage" => 480, "Slinger" => 500, "Druid" => 520, "Poseidon" => 560,
+        "FireMage" => 600, "Ice Socceress" => 640, "Bazooka Man" => 680,
         "Ignis" => 240, "Angel 1" => 350, "Golem Master" => 340, "Lisa" => 310, "Tiny Giant" => 360,
         "Alchemist" => 300, "Assasin" => 330, "LightningMage" => 390, "Succubus" => 370,
         "Zeus" => 460, "Rogue" => 210, "Tinker" => 430,
