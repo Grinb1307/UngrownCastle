@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -26,6 +27,7 @@ namespace UngrownCastle.Enemies
         [SerializeField] private EnemyWalkAnimation walkAnimation;
         [SerializeField] private SpriteRenderer[] renderersToFlash;
         [SerializeField] private SortingGroup sortingGroup;
+        private Color[] originalRendererColors;
 
         // Runtime stats populated from statsData in Awake()
         private string enemyName = "Monster";
@@ -198,10 +200,27 @@ namespace UngrownCastle.Enemies
                 walkAnimation = GetComponent<EnemyWalkAnimation>();
             }
 
-            // Auto-collect all SpriteRenderers in children for flash effect
+            // Auto-collect all SpriteRenderers in children for flash effect (excluding Shadow)
             if (renderersToFlash == null || renderersToFlash.Length == 0)
             {
-                renderersToFlash = GetComponentsInChildren<SpriteRenderer>(true);
+                SpriteRenderer[] allRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+                var filtered = new System.Collections.Generic.List<SpriteRenderer>(allRenderers.Length);
+                foreach (SpriteRenderer sr in allRenderers)
+                {
+                    if (sr == null || sr.gameObject.name.Equals("Shadow", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    filtered.Add(sr);
+                }
+                renderersToFlash = filtered.ToArray();
+            }
+
+            if (renderersToFlash != null && renderersToFlash.Length > 0)
+            {
+                originalRendererColors = new Color[renderersToFlash.Length];
+                for (int i = 0; i < renderersToFlash.Length; i++)
+                {
+                    originalRendererColors[i] = renderersToFlash[i] != null ? renderersToFlash[i].color : Color.white;
+                }
             }
 
             // Ensure Enemy layer is set so Heroes (OverlapCircleAll with enemyLayer) detect this Enemy
@@ -514,7 +533,7 @@ namespace UngrownCastle.Enemies
 
             currentHp -= damage;
 
-            // Flash visual effect
+            // Flash visual effect & hurt recoil
             if (triggerFlash)
             {
                 if (flashCoroutine != null)
@@ -522,6 +541,11 @@ namespace UngrownCastle.Enemies
                     StopCoroutine(flashCoroutine);
                 }
                 flashCoroutine = StartCoroutine(FlashRoutine());
+
+                if (currentHp > 0f && walkAnimation != null)
+                {
+                    walkAnimation.OnHurt();
+                }
             }
 
             if (currentHp <= 0f)
@@ -592,7 +616,7 @@ namespace UngrownCastle.Enemies
             isFlashing = true;
             UpdateEnemyColor();
 
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(0.20f);
 
             isFlashing = false;
             flashCoroutine = null;
@@ -1226,10 +1250,11 @@ namespace UngrownCastle.Enemies
             if (renderersToFlash == null)
                 return;
 
-            Color currentColor;
+            bool useStatusOrFlashColor = true;
+            Color currentColor = Color.white;
 
             if (isFlashing)
-                currentColor = Color.red;
+                currentColor = new Color(1f, 0.22f, 0.22f, 1f);
             else if (isFrozen)
                 currentColor = frozenColor;
             else if (isBurning)
@@ -1239,14 +1264,20 @@ namespace UngrownCastle.Enemies
             else if (slowMultiplier < 1f || IsGlobalIceChillActive())
                 currentColor = slowedColor;
             else
-                currentColor = Color.white;
+                useStatusOrFlashColor = false;
 
-            foreach (SpriteRenderer sr in renderersToFlash)
+            for (int i = 0; i < renderersToFlash.Length; i++)
             {
+                SpriteRenderer sr = renderersToFlash[i];
                 if (sr != null)
                 {
-                    currentColor.a = sr.color.a;
-                    sr.color = currentColor;
+                    Color targetColor = useStatusOrFlashColor
+                        ? currentColor
+                        : (originalRendererColors != null && i < originalRendererColors.Length
+                            ? originalRendererColors[i]
+                            : Color.white);
+                    targetColor.a = sr.color.a;
+                    sr.color = targetColor;
                 }
             }
         }

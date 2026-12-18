@@ -75,6 +75,9 @@ namespace UngrownCastle.Enemies
         private bool isIdle = false;
         private bool isDead = false;
         private float walkTimer = 0f;
+        private float hurtTimer = 0f;
+        private bool hurtOverlayActive = false;
+        private const float hurtDuration = 0.20f;
         private Coroutine attackSwingCoroutine;
 
         private void Awake()
@@ -155,6 +158,73 @@ namespace UngrownCastle.Enemies
                     // Keep zeppelin/harpy hovering gently between ranged cannon shots
                     AnimateFlyingFlap();
                 }
+            }
+
+            ApplyHurtOverlay();
+        }
+
+        public void OnHurt()
+        {
+            if (isDead || bodyTransform == null) return;
+            hurtTimer = hurtDuration;
+        }
+
+        private void ApplyHurtOverlay()
+        {
+            if (isDead || bodyTransform == null) return;
+
+            bool isSquashStyle =
+                style == AnimationStyle.SlimeBounce ||
+                style == AnimationStyle.BossSlime ||
+                style == AnimationStyle.BossSexySlime;
+            bool baseSetsPos = !isIdle && (!isAttacking || style == AnimationStyle.FlyingFlap);
+            bool baseSetsRot = baseSetsPos && style != AnimationStyle.SlimeBounce && style != AnimationStyle.FlyingFlap;
+            bool baseSetsScale = isSquashStyle && !isIdle && !isAttacking;
+
+            if (hurtTimer > 0f)
+            {
+                hurtTimer = Mathf.Max(0f, hurtTimer - Time.deltaTime);
+                float k = hurtTimer / hurtDuration;
+                float punch = Mathf.Sin(k * Mathf.PI);
+
+                if (!baseSetsPos && attackSwingCoroutine == null)
+                {
+                    bodyTransform.localPosition = initialBodyPos;
+                }
+                if (!baseSetsRot && attackSwingCoroutine == null)
+                {
+                    bodyTransform.localRotation = Quaternion.identity;
+                }
+
+                if (attackSwingCoroutine == null)
+                {
+                    bodyTransform.localRotation *= Quaternion.Euler(0f, 0f, -8f * punch);
+                }
+
+                Vector3 baseScale = baseSetsScale ? bodyTransform.localScale : initialScale;
+                bodyTransform.localScale = new Vector3(
+                    baseScale.x * (1f + 0.12f * punch),
+                    baseScale.y * (1f - 0.12f * punch),
+                    baseScale.z
+                );
+
+                hurtOverlayActive = true;
+            }
+            else if (hurtOverlayActive)
+            {
+                if (!baseSetsPos && attackSwingCoroutine == null)
+                {
+                    bodyTransform.localPosition = initialBodyPos;
+                }
+                if (!baseSetsRot && attackSwingCoroutine == null)
+                {
+                    bodyTransform.localRotation = Quaternion.identity;
+                }
+                if (!baseSetsScale)
+                {
+                    bodyTransform.localScale = initialScale;
+                }
+                hurtOverlayActive = false;
             }
         }
 
@@ -797,11 +867,14 @@ namespace UngrownCastle.Enemies
         public void OnDeath()
         {
             isDead = true;
+            hurtTimer = 0f;
+            hurtOverlayActive = false;
             if (attackSwingCoroutine != null)
             {
                 StopCoroutine(attackSwingCoroutine);
             }
 
+            bodyTransform.localScale = initialScale;
             bodyTransform.localRotation = Quaternion.Euler(0, 0, -80f);
             bodyTransform.localPosition = initialBodyPos + new Vector3(0, -0.1f, 0);
             if (leftLegTransform != null) leftLegTransform.localRotation = initialLeftLegRot * Quaternion.Euler(0, 0, -35f);

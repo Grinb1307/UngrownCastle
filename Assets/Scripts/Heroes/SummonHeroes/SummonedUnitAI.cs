@@ -35,6 +35,7 @@ public abstract class SummonedUnitAI : SummonHealth
 
     protected Enemy targetEnemy;
     protected bool isAttacking;
+    protected Collider2D unitCollider;
     protected HeroElement ownerElements = HeroElement.None;
     protected float ownerCritChance = 0f;
     protected float ownerCritMultiplier = 2f;
@@ -94,6 +95,11 @@ public abstract class SummonedUnitAI : SummonHealth
     protected virtual void Awake()
     {
         AutoAssignComponents();
+        unitCollider = GetComponent<Collider2D>();
+        if (unitCollider == null)
+        {
+            unitCollider = GetComponentInChildren<Collider2D>();
+        }
 
         if (sortingGroup == null)
         {
@@ -170,12 +176,7 @@ public abstract class SummonedUnitAI : SummonHealth
 
         UpdateFacing();
 
-        float distance = Vector2.Distance(
-            transform.position,
-            targetEnemy.transform.position
-        );
-
-        if (distance > attackRange)
+        if (!IsInAttackRange(targetEnemy))
         {
             MoveToTarget();
         }
@@ -188,6 +189,18 @@ public abstract class SummonedUnitAI : SummonHealth
                 StartAttack();
             }
         }
+    }
+
+    protected virtual bool IsInAttackRange(Enemy enemy, float extraBuffer = 0f)
+    {
+        if (!IsTargetValid(enemy))
+            return false;
+
+        float distance = Vector2.Distance(
+            transform.position,
+            enemy.transform.position
+        );
+        return distance <= attackRange + extraBuffer;
     }
 
     protected bool IsTargetValid(Enemy enemy)
@@ -355,12 +368,7 @@ public abstract class SummonedUnitAI : SummonHealth
         if (!IsTargetValid(targetEnemy))
             return;
 
-        float distance = Vector2.Distance(
-            transform.position,
-            targetEnemy.transform.position
-        );
-
-        if (distance > attackRange + attackHitBuffer)
+        if (!IsInAttackRange(targetEnemy, attackHitBuffer))
             return;
 
         DealAttackDamage(targetEnemy);

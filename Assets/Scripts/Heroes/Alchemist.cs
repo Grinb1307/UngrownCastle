@@ -179,7 +179,6 @@ public class Alchemist : Heroes
             {
                 effectPos = GetEnemyBottomPosition(chosenEnemy);
                 effectPos.y += explosionBottomYOffset;
-                chosenEnemy.ApplyFrogTransform(FrogDuration, frogTemplate);
             }
             else
             {
@@ -190,13 +189,26 @@ public class Alchemist : Heroes
                 );
             }
 
-            ApplyExplosionOnHit(effectPos);
+            Enemy targetForExplosion = chosenEnemy;
+            Vector3 impactPos = effectPos;
+            System.Action applyImpact = () =>
+            {
+                if (targetForExplosion != null && !targetForExplosion.IsDead)
+                {
+                    targetForExplosion.ApplyFrogTransform(FrogDuration, frogTemplate);
+                }
+                ApplyExplosionOnHit(impactPos);
+            };
 
             if (explosions[i] != null)
             {
                 explosions[i].position = effectPos;
                 explosions[i].gameObject.SetActive(true);
-                StartCoroutine(ScaleAndFadeExplosion(explosions[i], explosionScales[i]));
+                StartCoroutine(ScaleAndFadeExplosion(explosions[i], explosionScales[i], applyImpact));
+            }
+            else
+            {
+                applyImpact();
             }
         }
 
@@ -221,11 +233,12 @@ public class Alchemist : Heroes
         }
     }
 
-    IEnumerator ScaleAndFadeExplosion(Transform explosion, Vector3 targetScale)
+    IEnumerator ScaleAndFadeExplosion(Transform explosion, Vector3 targetScale, System.Action onImpact = null)
     {
         if (explosion == null) yield break;
 
         float elapsed = 0f;
+        bool impactTriggered = false;
         Vector3 startPos = explosion.position;
         Vector3 targetPos = startPos + new Vector3(0f, explosionRiseHeight, 0f);
 
@@ -241,6 +254,12 @@ public class Alchemist : Heroes
             explosion.position = Vector3.Lerp(startPos, targetPos, progress);
             explosion.localScale = Vector3.Lerp(Vector3.zero, targetScale, progress);
 
+            if (!impactTriggered && progress >= 0.7f)
+            {
+                impactTriggered = true;
+                onImpact?.Invoke();
+            }
+
             yield return null;
         }
 
@@ -248,6 +267,12 @@ public class Alchemist : Heroes
 
         explosion.position = targetPos;
         explosion.localScale = targetScale;
+
+        if (!impactTriggered)
+        {
+            impactTriggered = true;
+            onImpact?.Invoke();
+        }
 
         yield return new WaitForSeconds(holdDuration);
         if (explosion != null) explosion.gameObject.SetActive(false);

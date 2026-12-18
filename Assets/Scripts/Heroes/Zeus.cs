@@ -193,6 +193,12 @@ public class Zeus : Heroes
                     controller.TriggerSkillOnTargets(targets);
                 }
 
+                float impactDelay = controller != null ? Mathf.Max(0f, controller.duration) : 0f;
+                if (impactDelay > 0f)
+                {
+                    yield return new WaitForSeconds(impactDelay);
+                }
+
                 foreach (Transform t in targets)
                 {
                     if (t == null) continue;
@@ -214,13 +220,16 @@ public class Zeus : Heroes
             List<Transform> targets = FindNearestEnemies(autoAttackMaxTargets);
             if (targets.Count > 0)
             {
-                if (Skill != null)
+                ZeusSkill controller = Skill != null ? Skill.GetComponent<ZeusSkill>() : null;
+                if (controller != null)
                 {
-                    ZeusSkill controller = Skill.GetComponent<ZeusSkill>();
-                    if (controller != null)
-                    {
-                        controller.TriggerSkillOnTargets(targets);
-                    }
+                    controller.TriggerSkillOnTargets(targets);
+                }
+
+                float impactDelay = controller != null ? Mathf.Max(0f, controller.duration) : 0f;
+                if (impactDelay > 0f)
+                {
+                    yield return new WaitForSeconds(impactDelay);
                 }
 
                 foreach (Transform t in targets)
