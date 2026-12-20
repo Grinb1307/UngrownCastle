@@ -264,7 +264,6 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         if (Round1Settings.BlocksGameplay) return;
         if (SkillFreezeController.IsFrozen) return;
         if (CastleLobby.IsLobbyModeActive) return;
-        Debug.Log($"{gameObject.name}: Click detected!");
 
         TryActivateSkill();
     }
@@ -279,20 +278,17 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
         if (!IsManaFull())
         {
-            Debug.Log("Mana chưa đầy!");
             return false;
         }
 
         if (!CanUseSkill())
         {
-            Debug.Log("Không đủ điều kiện sử dụng skill!");
             return false;
         }
 
         CastleUpgrades castle = UsesCastleMana ? CastleUpgrades.ActiveCastle : null;
         if (castle != null && !castle.TrySpendMana(ManaCost))
         {
-            Debug.Log($"{gameObject.name}: Không đủ mana tổng ({castle.Mana:0}/{ManaCost:0})!");
             return false;
         }
 

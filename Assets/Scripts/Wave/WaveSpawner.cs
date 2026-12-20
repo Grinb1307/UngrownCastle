@@ -565,10 +565,6 @@ namespace UngrownCastle.Wave
 
             var player = castle.Owner;
             var result = player.TestBossDrop(number);
-            string message = result.Loot != null
-                ? $"+1 {ItemCatalog.Name(result.Loot)}. Trong túi hiện có {player.GetItemCount(result.Loot)}."
-                : number % 10 == 0 ? "Không còn chỗ chứa vật phẩm." : "Không rơi vật phẩm.";
-            Debug.Log($"[Test] Wave {number} — {message}", this);
             preparationMenu.SetActive(false);
             PresentResult(result);
         }
@@ -719,7 +715,6 @@ namespace UngrownCastle.Wave
             SetWaveRunning(true);
             nextManaPulse = Time.time + 5f;
             frostEnd = Player.HasEffect("frost-seal") ? Time.time + 6f : 0f;
-            Debug.Log($"=== Starting {wave.waveName} ({waveSize} enemies in {waveSpawnDuration:0.#}s) ===");
 
             System.Random roundRng = new System.Random(unchecked(1337 + CurrentWave * 7919));
 
@@ -794,7 +789,6 @@ namespace UngrownCastle.Wave
             }
 
             if (!isWaveRunning) yield break;
-            Debug.Log($"=== {wave.waveName} CLEARED! ===");
             SetWaveRunning(false);
             ClearEnemyProjectiles();
             activeWaveCoroutine = null;
@@ -872,7 +866,6 @@ namespace UngrownCastle.Wave
                 int earned = castle.Owner.AwardDefeatExperience(CurrentWave, totalWaveExperience);
                 result = new WaveResult(CurrentWave, 0, earned, previousLevel,
                     castle.Owner.PlayerLevel, null, won: false);
-                Debug.Log($"Wave defeated. +{earned} EXP");
             }
             PresentResult(result);
         }
@@ -932,7 +925,6 @@ namespace UngrownCastle.Wave
             }
             spawned++;
             activeEnemies.Add(enemy);
-            Debug.Log($"[WaveSpawner] Spawned {prefab.name} at {pos}");
         }
     }
 }

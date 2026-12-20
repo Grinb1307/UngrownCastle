@@ -32,7 +32,6 @@ public class Elf : BaseHeroes
 
     private IEnumerator RapidFire()
     {
-        Debug.Log("Elf activated Rapid Fire!");
 
         // Tăng tốc độ bắn
         attackSpeed = originalAttackSpeed *

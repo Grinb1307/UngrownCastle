@@ -85,7 +85,6 @@ public class Angel : SummonHeroes
             }
         }
 
-        Debug.Log($"Angel summoned {count} Angel clones! Damage: {cloneDamage}, Duration: {effectiveDuration:F1}s");
     }
 
     // Ưu tiên vị trí hiển thị thực tế của Angel (tránh lệch khi child sprite có offset so với root)

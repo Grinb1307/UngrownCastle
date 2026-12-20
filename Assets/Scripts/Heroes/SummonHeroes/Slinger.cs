@@ -140,6 +140,5 @@ public class Slinger : SummonHeroes
             }
         }
 
-        Debug.Log($"Slinger summoned {count} Slinger clones (Duration: {effectiveDuration:F1}s)!");
     }
 }

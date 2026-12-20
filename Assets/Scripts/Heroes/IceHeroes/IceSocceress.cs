@@ -79,7 +79,6 @@ public class IceSocceress : IceHeroes
 
         SkillFreezeController.BeginTargetingFreeze(this, $"{name} - Select Area");
 
-        Debug.Log("Ice Socceress: Chọn vùng để gọi mưa băng!");
     }
 
     protected override void Update()
@@ -150,7 +149,6 @@ public class IceSocceress : IceHeroes
 
         FinishSkillSelection();
 
-        Debug.Log("Ice Socceress: Đã sử dụng Mưa Băng!");
     }
 
     private IEnumerator ApplyIceEffectDelayed(Vector2 position, float delay)
@@ -201,7 +199,6 @@ public class IceSocceress : IceHeroes
             enemy.Freeze(finalFreezeDuration);
         }
 
-        Debug.Log($"Mưa Băng trúng {affectedEnemies.Count} Enemy!");
     }
 
     // Tạo các sprite băng rơi từ trên trời
@@ -301,7 +298,6 @@ public class IceSocceress : IceHeroes
         // Hoàn lại mana nếu người chơi hủy
         RefundSkillMana();
 
-        Debug.Log("Đã hủy Mưa Băng!");
     }
 
     private void FinishSkillSelection()

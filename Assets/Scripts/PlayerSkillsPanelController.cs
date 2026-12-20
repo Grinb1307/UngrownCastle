@@ -91,7 +91,6 @@ public class PlayerSkillsPanelController : MonoBehaviour
 
         if (success)
         {
-            Debug.Log($"Upgrade {skillNames[selectedSkillIndex].en} successfully!");
         }
     }
     // Update is called once per frame

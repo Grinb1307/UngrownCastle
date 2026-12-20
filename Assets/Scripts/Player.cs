@@ -152,9 +152,6 @@ public partial class Player : MonoBehaviour
         data.experience = Math.Max(0, data.experience);
         session = data;
         IsReady = true;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Debug.Log($"[Save] Lv {PlayerLevel}, {Coin} G, {Diamond} diamonds, Battle wave {BattleWave}", this);
-#endif
     }
 
     private void OnDestroy() => GameLanguage.Changed -= RefreshUI;
@@ -395,7 +392,6 @@ public partial class Player : MonoBehaviour
         string next = Array.Find(ids, id => GetItemCount(id) == 0);
         if (next == null)
         {
-            Debug.Log("Túi đã có đủ 7 loại vật phẩm thử nghiệm.", this);
             return;
         }
         TestStoreItem(next, 1);
@@ -413,7 +409,6 @@ public partial class Player : MonoBehaviour
             return;
         }
         CommitEconomyChange();
-        Debug.Log($"{id} x{GetItemCount(id)} | {data.inventory.Count}/{InventoryCapacity} ô", this);
     }
 
     [ContextMenu("Test/Add 30000 Coins for Hero Upgrades")]
@@ -432,7 +427,6 @@ public partial class Player : MonoBehaviour
             data.coin += added;
             CommitEconomyChange();
         }
-        Debug.Log($"Đã cộng {added:N0} coin test. Số dư {Coin:N0} coin.", this);
     }
 
 [ContextMenu("Test/Add 10 SP")]
@@ -441,24 +435,12 @@ private void TestAddSkillPoints()
     if(!Application.isPlaying || !IsReady) return;
     data.skillPoints +=10;
     CommitEconomyChange();
-    Debug.Log($"Current SP: {data.skillPoints}");
 }
 
 [ContextMenu("Test/Check All Skill Bonuses")]
 private void TestAllSkillBonus()
 {
     if(!Application.isPlaying || !IsReady) return;
-
-    foreach(PlayerSkill skill in Enum.GetValues(typeof(PlayerSkill)))
-    {
-        float baseValue = skill == PlayerSkill.CriticalChance ? 0.2f : 100f;
-        float finalValue = ApplySkillBonus(skill, baseValue);
-        int level = GetSkillLevel((int)skill);
-        Debug.Log(
-            $"{skill} | level: {level} | " +
-            $"Base: {baseValue} | Final: {finalValue: 0.###}"
-        );
-    }
 }
 
 #endif

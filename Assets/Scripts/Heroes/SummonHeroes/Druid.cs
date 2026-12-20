@@ -25,7 +25,6 @@ public class Druid : SummonHeroes
             ent = summonedUnit.GetComponent<EntAI>();
         }
 
-        Debug.Log($"Druid summoned {spawnedUnits.Count} Ent(s)!");
     }
 
     public override bool HasActiveSkill => false;

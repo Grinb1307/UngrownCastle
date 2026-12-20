@@ -123,7 +123,6 @@ public class Lisa : SummonHeroes
             spawnedUnits.Add(summonedUnit);
         }
 
-        Debug.Log($"Lisa summoned {count} Skeletons! Damage: {skeletonDamage:F1}, Duration: {effectiveDuration:F1}s");
     }
 
     private Vector3 GetLisaSpawnOrigin()

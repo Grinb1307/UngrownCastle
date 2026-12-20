@@ -157,10 +157,6 @@ public class Daily_reward : MonoBehaviour
 
         if (!success)
         {
-            Debug.Log(
-                "Chưa thể nhận ngày này, đã nhận hôm nay, "
-                + "hoặc cấu hình thưởng chưa hợp lệ."
-            );
         }
 
         RefreshUI();

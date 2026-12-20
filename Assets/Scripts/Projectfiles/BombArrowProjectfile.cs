@@ -148,7 +148,6 @@ public class BombArrowProjectile : MonoBehaviour
 
         hasExploded = true;
 
-        Debug.Log("BombArrow đã chạm mục tiêu: " + other.name);
 
         Vector2 hitPosition =
             other.ClosestPoint(transform.position);

@@ -49,7 +49,6 @@ public sealed partial class CastleLobby : MonoBehaviour
         if (!lobby || !lobby.waves || lobby.waves.IsWaveRunning) return;
         int index = lobby.gameObject.scene.buildIndex;
         if (index < 0) return;
-        Debug.Log("[Lobby] Restoring UI after script reload.");
         UnityEngine.SceneManagement.SceneManager.LoadScene(index);
     }
 #endif

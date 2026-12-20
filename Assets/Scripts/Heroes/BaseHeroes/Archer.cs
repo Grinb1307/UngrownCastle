@@ -85,7 +85,6 @@ public class Archer : BaseHeroes
 
     private IEnumerator RapidFire()
     {
-        Debug.Log($"{gameObject.name} activated Rapid Fire!");
 
         isOwnSkillActive = true;
         RecalculateStats();

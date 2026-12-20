@@ -60,8 +60,5 @@ public class Elizabeth : IceHeroes
 
         skillActivated = true;
 
-        Debug.Log(
-            $"Elizabeth kích hoạt skill! Crit Damage hiện tại: x{critMultiplier}"
-        );
     }
 }
