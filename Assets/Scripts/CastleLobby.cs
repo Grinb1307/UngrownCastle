@@ -572,25 +572,31 @@ public sealed partial class CastleLobby : MonoBehaviour
 
         var skillHeader = Box("Skill header", info, new Color(0f, 0f, 0f, 0.24f));
         skillHeader.GetComponent<Image>().raycastTarget = false;
-        Place(skillHeader, 22, 18, 520, 74);
-        Artwork(info, badge.icon, 32, 29, 52, 52);
+        Place(skillHeader, 30, 24, 504, 66);
+        Artwork(info, badge.icon, 38, 33, 48, 48);
         var skill = Rect("Technique", info);
-        Place(skill, 94, 21, 440, 68);
-        HeroDetailLabel(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 22);
+        Place(skill, 94, 27, 432, 60);
+        var description = Label(skill, $"<color=#B6EF67>{hero.DescribeSkill(owned?.DamageMultiplier ?? 1f)}</color>", 16);
+        description.alignment = TextAnchor.MiddleLeft;
+        description.resizeTextForBestFit = true;
+        description.resizeTextMinSize = 20;
+        description.resizeTextMaxSize = 32;
+        description.lineSpacing = 1.12f;
+        description.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
 
         var divider = Box("Divider", info, new Color(1f, 1f, 1f, 0.14f));
         divider.GetComponent<Image>().raycastTarget = false;
-        Place(divider, 22, 96, 520, 2);
+        Place(divider, 30, 94, 504, 2);
 
         float damage = hero.BaseAttack * (owned?.DamageMultiplier ?? 1);
         float speed = hero.BaseSpeed * (owned?.SpeedMultiplier ?? 1);
 
-        float colLeftX = 22f;
+        float colLeftX = 30f;
         float colRightX = 288f;
-        float colWidth = 254f;
-        float rowHeight = owned != null ? 28f : 36f;
-        float rowGap = owned != null ? 4f : 6f;
-        float startY = owned != null ? 102f : 104f;
+        float colWidth = 246f;
+        float rowHeight = owned != null ? 26f : 34f;
+        float rowGap = owned != null ? 4f : 5f;
+        float startY = owned != null ? 100f : 102f;
 
         StatRow(info, colLeftX, startY, colWidth, rowHeight,
             GameLanguage.Pick("Công", "Attack"),
@@ -619,9 +625,14 @@ public sealed partial class CastleLobby : MonoBehaviour
         {
             var bonusBar = Box("Level bonus", info, new Color(0.16f, 0.25f, 0.10f, 0.45f));
             bonusBar.GetComponent<Image>().raycastTarget = false;
-            Place(bonusBar, 22, 198, 520, 26);
-            HeroDetailLabel(bonusBar,
-                $"<color=#B6EF67><b>{GameLanguage.Pick("Theo cấp", "Level bonus")}:</b>   {GameLanguage.Pick("Công", "ATK")} +{owned.DamageBonusPercent}%   |   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>", 20, TextAnchor.MiddleCenter);
+            Place(bonusBar, 30, 190, 504, 25);
+            var bonusLabel = Label(bonusBar,
+                $"<color=#B6EF67><b>{GameLanguage.Pick("Theo cấp", "Level bonus")}:</b>   {GameLanguage.Pick("Công", "ATK")} +{owned.DamageBonusPercent}%   |   {GameLanguage.Pick("Tốc đánh", "Speed")} +{owned.SpeedBonusPercent}%</color>", 14);
+            bonusLabel.alignment = TextAnchor.MiddleCenter;
+            bonusLabel.resizeTextForBestFit = true;
+            bonusLabel.resizeTextMinSize = 18;
+            bonusLabel.resizeTextMaxSize = 28;
+            bonusLabel.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
         }
 
 
