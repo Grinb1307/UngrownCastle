@@ -52,6 +52,5 @@ public class TinyGiant : SummonHeroes
             }
         }
 
-        Debug.Log($"Tiny Giant summoned {spawnedUnits.Count} Giant(s)! Damage: {giantDamage}, Duration: {effectiveDuration:F1}s");
     }
 }

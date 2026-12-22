@@ -105,9 +105,6 @@ public class ArrowProjectile : MonoBehaviour
 
             enemy.TakeDamage(damage);
 
-            Debug.Log(
-                $"Arrow gây {damage} damage cho {enemy.EnemyName}"
-            );
 
             Destroy(gameObject);
             return;
@@ -123,7 +120,6 @@ public class ArrowProjectile : MonoBehaviour
 
             dummy.TakeDamage(damage);
 
-            Debug.Log($"Arrow gây {damage} damage cho Dummy");
 
             Destroy(gameObject);
             return;

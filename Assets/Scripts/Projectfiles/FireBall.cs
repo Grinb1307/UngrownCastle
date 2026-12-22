@@ -90,10 +90,6 @@ public class Fireball : MonoBehaviour
                 enemy.TakeDamage(damage);
                 ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
 
-                Debug.Log(
-                    $"Fireball hit {enemy.EnemyName} " +
-                    $"for {damage} damage!"
-                );
 
                 Destroy(gameObject);
             }

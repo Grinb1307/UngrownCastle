@@ -158,22 +158,15 @@ public class TownArcherGroup : MonoBehaviour
             return;
 
         Archer[] archers = GetComponentsInChildren<Archer>(false);
-        int activatedCount = 0;
 
         foreach (Archer archer in archers)
         {
             if (archer != null &&
                 archer.isActiveAndEnabled &&
-                archer.gameObject.activeInHierarchy &&
-                archer.TryActivateSkill())
+                archer.gameObject.activeInHierarchy)
             {
-                activatedCount++;
+                archer.TryActivateSkill();
             }
-        }
-
-        if (activatedCount > 0)
-        {
-            Debug.Log($"TownArcherGroup: {activatedCount} Town Archers activated skill!");
         }
     }
 

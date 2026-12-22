@@ -82,7 +82,6 @@ public class IceMage : IceHeroes
 
         SkillFreezeController.BeginTargetingFreeze(this, $"{name} - Select Area");
 
-        Debug.Log("Ice Mage: Hãy chọn vùng sử dụng skill!");
     }
 
     protected override void Update()
@@ -245,7 +244,6 @@ public class IceMage : IceHeroes
         // Hoàn lại mana
         RefundSkillMana();
 
-        Debug.Log("Đã hủy chọn vùng băng!");
     }
 
     // Kết thúc quá trình chọn vị trí

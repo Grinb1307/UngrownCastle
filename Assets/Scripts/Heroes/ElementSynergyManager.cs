@@ -233,9 +233,6 @@ public class ElementSynergyManager : MonoBehaviour
 
         if (changed)
         {
-            Debug.Log(
-                $"[ElementSynergy] Hỏa: Mốc {activeFireTier} | Băng: Mốc {activeIceTier} | Điện: Mốc {activeElectricTier} | Độc: Mốc {activePoisonTier} | Triệu hồi: Mốc {activeSummonTier}"
-            );
             OnSynergiesUpdated?.Invoke();
         }
     }

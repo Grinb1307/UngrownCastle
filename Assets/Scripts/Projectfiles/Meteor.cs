@@ -84,15 +84,8 @@ public class Meteor : MonoBehaviour
             enemy.TakeDamage(damage);
             ElementSynergyManager.NotifyEnemyHit(enemy, sourceElements);
 
-            Debug.Log(
-                $"Meteor hit {enemy.EnemyName} for {damage} damage!"
-            );
         }
 
-        Debug.Log(
-            $"Meteor exploded at {targetPosition}. " +
-            $"Hit {damagedEnemies.Count} enemies."
-        );
 
         Destroy(gameObject);
     }

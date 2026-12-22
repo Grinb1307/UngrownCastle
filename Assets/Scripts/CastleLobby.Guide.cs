@@ -81,7 +81,6 @@ public sealed partial class CastleLobby
         if (!Application.isPlaying)
         {
             System.IO.File.WriteAllText(PreviewRequest, "");
-            Debug.Log("Press Play to preview the first login guide.");
             return;
         }
         if (Instance) Instance.PreviewGuide();

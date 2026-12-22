@@ -25,7 +25,6 @@ public class GolemMaster : SummonHeroes
             golem = summonedUnit.GetComponent<GolemAI>();
         }
 
-        Debug.Log($"Golem Master summoned {spawnedUnits.Count} Golem(s)!");
     }
 
     public override bool HasActiveSkill => false;

@@ -40,7 +40,6 @@ internal static class SaveManager
         }
         PlayerPrefs.DeleteKey(SaveKey);
         PlayerPrefs.Save();
-        Debug.Log("[Save] Cleared the cached test profile.");
     }
 
     [UnityEditor.MenuItem(ResetMenu, true)]
@@ -58,11 +57,9 @@ internal static class SaveManager
             var directory = System.IO.Directory.CreateDirectory(".utmp/player-backups");
             string path = System.IO.Path.Combine(directory.FullName, $"editor-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json");
             System.IO.File.WriteAllText(path, PlayerPrefs.GetString(SaveKey));
-            Debug.Log($"[Save] Test profile backed up to {path}");
         }
         PlayerPrefs.DeleteKey(SaveKey);
         PlayerPrefs.Save();
-        Debug.Log("[Save] Test profile reset. Press Play to choose Beginner or Veteran.");
     }
 #endif
 

@@ -83,22 +83,16 @@ public class Hunter : BaseHeroes
 
     private IEnumerator BuffTownArchers(List<TownArcherGroup> targetGroups)
     {
-        int buffedCount = 0;
-
         foreach (TownArcherGroup group in targetGroups)
         {
             if (group != null)
             {
-                buffedCount += group.ApplyAttackSpeedBuff(
+                group.ApplyAttackSpeedBuff(
                     attackSpeedMultiplier,
                     skillDuration
                 );
             }
         }
-
-        Debug.Log(
-            $"Hunter buffed {buffedCount} Town Archers ({targetGroups.Count} group(s)): x{attackSpeedMultiplier} attack speed for {skillDuration}s!"
-        );
 
         yield return new WaitForSeconds(skillDuration);
 

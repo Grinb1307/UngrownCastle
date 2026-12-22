@@ -399,9 +399,7 @@ namespace UngrownCastle.Enemies
                 }
 
                 if (castleDefense == null) return;
-                float before = castleDefense.Health;
                 castleDefense.TakeDamage(finalDamage);
-                Debug.Log($"[{enemyName}] attacks Castle for {before - castleDefense.Health:F1} damage!");
                 return;
             }
 
@@ -607,7 +605,6 @@ namespace UngrownCastle.Enemies
                 if (WaveKillReward != null) WaveKillReward(finalGoldReward, finalExpReward);
                 else if (rewardOwner != null) rewardOwner.AwardGold(finalGoldReward);
             }
-            Debug.Log($"[{enemyName}] died! +{finalGoldReward} Gold, +{finalExpReward} Exp");
             StartCoroutine(FadeAndDestroyRoutine());
         }
 
@@ -1167,7 +1164,6 @@ namespace UngrownCastle.Enemies
                     tickAccumulator = Mathf.Max(0f, tickAccumulator - burnTickInterval);
                     float burnDamage = maxHp * burnPercentPerTick;
                     TakeDamage(burnDamage, false);
-                    Debug.Log($"[{enemyName}] bị thiêu đốt gây {burnDamage:F1} sát thương ({burnPercentPerTick * 100f:F0}% MaxHP)!");
                 }
 
                 yield return null;
@@ -1228,9 +1224,6 @@ namespace UngrownCastle.Enemies
                     float poisonDamage = maxHp * percentPerSecondPerStack * poisonTickInterval * poisonStacks;
 
                     TakeDamage(poisonDamage, false);
-                    Debug.Log(
-                        $"[{enemyName}] trúng độc ({poisonStacks} stack) gây {poisonDamage:F2} sát thương!"
-                    );
                 }
 
                 yield return null;

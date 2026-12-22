@@ -121,10 +121,8 @@ public class IceProjectile : MonoBehaviour
         if (freezeChance > 0f && freezeDuration > 0f && Random.value < freezeChance)
         {
             enemy.Freeze(freezeDuration);
-            Debug.Log($"Ice Projectile đóng băng {enemy.EnemyName} trong {freezeDuration}s!");
         }
 
-        Debug.Log($"Ice Projectile gây {damage} damage cho {enemy.EnemyName}");
 
         Destroy(gameObject);
     }
