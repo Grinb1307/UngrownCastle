@@ -73,6 +73,11 @@ namespace UngrownCastle.Wave
         private float enemyCountGrowthPerCycle = 0.25f;
         private float maxEnemyCountMultiplier = 3.5f;
         private float enemyStatGrowthPerWave = 0.06f;
+        private int baseEnemiesWave1 = 18;
+        private int maxEnemiesPerWave = 400;
+        private float baseSpawnInterval = 0.42f;
+        private float minSpawnInterval = 0.05f;
+        private float spawnIntervalDecayPerWave = 0.038f;
         private int onboardingRounds = 5;
         private float onboardingStartHpMultiplier = 0.60f;
         private float onboardingStartDamageMultiplier = 0.65f;
@@ -184,6 +189,11 @@ namespace UngrownCastle.Wave
             enemyCountGrowthPerCycle = waveConfig.enemyCountGrowthPerCycle;
             maxEnemyCountMultiplier = waveConfig.maxEnemyCountMultiplier;
             enemyStatGrowthPerWave = waveConfig.enemyStatGrowthPerWave;
+            if (waveConfig.baseEnemiesWave1 > 0) baseEnemiesWave1 = waveConfig.baseEnemiesWave1;
+            if (waveConfig.maxEnemiesPerWave > 0) maxEnemiesPerWave = waveConfig.maxEnemiesPerWave;
+            if (waveConfig.baseSpawnInterval > 0f) baseSpawnInterval = waveConfig.baseSpawnInterval;
+            if (waveConfig.minSpawnInterval > 0f) minSpawnInterval = waveConfig.minSpawnInterval;
+            if (waveConfig.spawnIntervalDecayPerWave >= 0f) spawnIntervalDecayPerWave = waveConfig.spawnIntervalDecayPerWave;
             onboardingRounds = waveConfig.onboardingRounds;
             onboardingStartHpMultiplier = waveConfig.onboardingStartHpMultiplier;
             onboardingStartDamageMultiplier = waveConfig.onboardingStartDamageMultiplier;
@@ -464,6 +474,40 @@ namespace UngrownCastle.Wave
             return bosses;
         }
 
+        private int ComputeTargetRegularCount(int roundNumber)
+        {
+            int w = Mathf.Max(1, roundNumber);
+            int baseCount = Mathf.Max(1, baseEnemiesWave1);
+            int cap = Mathf.Max(baseCount, maxEnemiesPerWave);
+            float c;
+            if (w <= 30)
+            {
+                c = baseCount + (w - 1) * 2.4f;
+            }
+            else if (w <= 100)
+            {
+                float c30 = baseCount + 29f * 2.4f;
+                c = c30 + (w - 30) * 1.85f;
+            }
+            else
+            {
+                float c100 = baseCount + 29f * 2.4f + 70f * 1.85f;
+                float remain = Mathf.Max(0f, cap - c100);
+                float logRatio = Mathf.Log(1f + (w - 100) / 80f) / Mathf.Log(1f + 900f / 80f);
+                c = c100 + remain * Mathf.Clamp01(logRatio);
+            }
+            return Mathf.Clamp(Mathf.RoundToInt(c), baseCount, cap);
+        }
+
+        private float ComputeSpawnIntervalForRound(int roundNumber)
+        {
+            int w = Mathf.Max(1, roundNumber);
+            float baseIv = Mathf.Max(0.02f, baseSpawnInterval);
+            float minIv = Mathf.Clamp(minSpawnInterval, 0.02f, baseIv);
+            float decay = Mathf.Max(0f, spawnIntervalDecayPerWave);
+            return Mathf.Max(minIv, baseIv / (1f + decay * (w - 1)));
+        }
+
         private WaveData BuildDynamicWave(int waveNumber)
         {
             int roundNumber = Mathf.Clamp(waveNumber, 1, MaxRounds);
@@ -474,11 +518,10 @@ namespace UngrownCastle.Wave
             }
 
             int templateCount = waves.Count;
-            int cycleIndex = (roundNumber - 1) / templateCount;
             int templateIndex = (roundNumber - 1) % templateCount;
             WaveData template = waves[templateIndex];
-            float rawCountMultiplier = 1f + cycleIndex * Mathf.Max(0f, enemyCountGrowthPerCycle);
-            float countMultiplier = Mathf.Min(Mathf.Max(1f, maxEnemyCountMultiplier), rawCountMultiplier);
+            int targetRegular = ComputeTargetRegularCount(roundNumber);
+            float roundInterval = ComputeSpawnIntervalForRound(roundNumber);
             bool isBossRound = (roundNumber % 5) == 0;
             int bossCount = roundNumber >= 150 ? 4 : roundNumber >= 70 ? 3 : roundNumber >= 30 ? 2 : 1;
             List<GameObject> enabledBosses = isBossRound ? GetEnabledBossPrefabs() : null;
@@ -494,6 +537,8 @@ namespace UngrownCastle.Wave
             };
 
             bool addedBoss = false;
+            var regularItems = new List<WaveSpawnItem>();
+            int templateRegularTotal = 0;
             if (template != null && template.spawnItems != null)
             {
                 for (int i = 0; i < template.spawnItems.Count; i++)
@@ -523,16 +568,68 @@ namespace UngrownCastle.Wave
                     if (opt != null && !opt.enabled)
                         continue;
 
-                    int scaledCount = Mathf.Max(1, Mathf.RoundToInt(item.count * countMultiplier));
-                    float interval = item.spawnInterval > 0f
-                        ? item.spawnInterval
-                        : (waveSpawnDuration > 0f ? waveSpawnDuration / Mathf.Max(1, scaledCount) : 0.4f);
+                    regularItems.Add(item);
+                    templateRegularTotal += item.count;
+                }
+            }
 
+            if (regularItems.Count > 0 && templateRegularTotal > 0)
+            {
+                int n = regularItems.Count;
+                float[] exact = new float[n];
+                int[] alloc = new int[n];
+                int allocated = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    exact[i] = targetRegular * (regularItems[i].count / (float)templateRegularTotal);
+                    alloc[i] = targetRegular >= n ? Mathf.Max(1, Mathf.FloorToInt(exact[i])) : Mathf.FloorToInt(exact[i]);
+                    allocated += alloc[i];
+                }
+
+                while (allocated < targetRegular)
+                {
+                    int bestIdx = 0;
+                    float bestRem = exact[0] - alloc[0];
+                    for (int i = 1; i < n; i++)
+                    {
+                        float rem = exact[i] - alloc[i];
+                        if (rem > bestRem)
+                        {
+                            bestRem = rem;
+                            bestIdx = i;
+                        }
+                    }
+                    alloc[bestIdx]++;
+                    allocated++;
+                }
+
+                while (allocated > targetRegular)
+                {
+                    int bestIdx = -1;
+                    float worstRem = float.MaxValue;
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (alloc[i] <= 1) continue;
+                        float rem = exact[i] - alloc[i];
+                        if (rem < worstRem)
+                        {
+                            worstRem = rem;
+                            bestIdx = i;
+                        }
+                    }
+                    if (bestIdx < 0) break;
+                    alloc[bestIdx]--;
+                    allocated--;
+                }
+
+                for (int i = 0; i < n; i++)
+                {
+                    if (alloc[i] <= 0) continue;
                     wave.spawnItems.Add(new WaveSpawnItem
                     {
-                        enemyPrefab = item.enemyPrefab,
-                        count = scaledCount,
-                        spawnInterval = interval
+                        enemyPrefab = regularItems[i].enemyPrefab,
+                        count = alloc[i],
+                        spawnInterval = roundInterval
                     });
                 }
             }
@@ -599,17 +696,20 @@ namespace UngrownCastle.Wave
 
             if (candidates.Count > 0)
             {
-                int perType = Mathf.Max(2, 6 / candidates.Count + (roundNumber - 1));
-                float interval = waveSpawnDuration > 0f
-                    ? waveSpawnDuration / Mathf.Max(1, perType * candidates.Count)
-                    : 0.4f;
+                int targetRegular = ComputeTargetRegularCount(roundNumber);
+                float interval = ComputeSpawnIntervalForRound(roundNumber);
+                int n = candidates.Count;
+                int basePer = targetRegular / n;
+                int remainder = targetRegular % n;
 
-                for (int i = 0; i < candidates.Count; i++)
+                for (int i = 0; i < n; i++)
                 {
+                    int c = basePer + (i < remainder ? 1 : 0);
+                    if (c <= 0) continue;
                     wave.spawnItems.Add(new WaveSpawnItem
                     {
                         enemyPrefab = candidates[i],
-                        count = perType,
+                        count = c,
                         spawnInterval = interval
                     });
                 }
@@ -881,17 +981,23 @@ namespace UngrownCastle.Wave
                 }
             }
 
-            if (waveSpawnDuration > 0f && spawnQueue.Count > 0)
+            float roundInterval = ComputeSpawnIntervalForRound(CurrentWave);
+            float effectiveInterval = waveSpawnDuration > 0f && spawnQueue.Count > 1
+                ? Mathf.Min(roundInterval, waveSpawnDuration / Mathf.Max(1, spawnQueue.Count - 1))
+                : roundInterval;
+
+            if (spawnQueue.Count > 0)
             {
                 float[] spawnTimes = new float[spawnQueue.Count];
                 spawnTimes[0] = 0f;
                 for (int i = 1; i < spawnTimes.Length; i++)
                 {
-                    spawnTimes[i] = roundRng != null
-                        ? (float)(roundRng.NextDouble() * waveSpawnDuration)
-                        : UnityEngine.Random.Range(0f, waveSpawnDuration);
+                    float jitter = roundRng != null
+                        ? (float)((roundRng.NextDouble() * 2.0 - 1.0) * 0.20 * effectiveInterval)
+                        : UnityEngine.Random.Range(-0.20f, 0.20f) * effectiveInterval;
+                    float planned = i * effectiveInterval + jitter;
+                    spawnTimes[i] = Mathf.Max(spawnTimes[i - 1], planned);
                 }
-                Array.Sort(spawnTimes);
 
                 float elapsed = 0f;
                 int nextIndex = 0;

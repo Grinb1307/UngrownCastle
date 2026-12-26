@@ -222,6 +222,11 @@ MonoBehaviour:
   enemyCountGrowthPerCycle: 0.25
   maxEnemyCountMultiplier: 3.5
   enemyStatGrowthPerWave: 0.06
+  baseEnemiesWave1: 18
+  maxEnemiesPerWave: 400
+  baseSpawnInterval: 0.42
+  minSpawnInterval: 0.05
+  spawnIntervalDecayPerWave: 0.038
   onboardingRounds: 5
   onboardingStartHpMultiplier: 0.6
   onboardingStartDamageMultiplier: 0.65

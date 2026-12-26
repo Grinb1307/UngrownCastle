@@ -21,6 +21,11 @@ namespace UngrownCastle.Wave
         [Min(0f)] public float enemyCountGrowthPerCycle = 0.25f;
         [Min(1f)] public float maxEnemyCountMultiplier = 3.5f;
         [Min(0f)] public float enemyStatGrowthPerWave = 0.06f;
+        [Min(1)] public int baseEnemiesWave1 = 18;
+        [Min(10)] public int maxEnemiesPerWave = 400;
+        [Min(0.02f)] public float baseSpawnInterval = 0.42f;
+        [Min(0.02f)] public float minSpawnInterval = 0.05f;
+        [Min(0f)] public float spawnIntervalDecayPerWave = 0.038f;
 
         [Header("D1 Retention Onboarding (Easy Early Waves)")]
         [Min(1)] public int onboardingRounds = 5;
