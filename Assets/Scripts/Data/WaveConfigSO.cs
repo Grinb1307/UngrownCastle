@@ -24,8 +24,8 @@ namespace UngrownCastle.Wave
 
         [Header("D1 Retention Onboarding (Easy Early Waves)")]
         [Min(1)] public int onboardingRounds = 5;
-        [Range(0.25f, 1f)] public float onboardingStartHpMultiplier = 0.65f;
-        [Range(0.25f, 1f)] public float onboardingStartDamageMultiplier = 0.70f;
+        [Range(0.25f, 1f)] public float onboardingStartHpMultiplier = 0.60f;
+        [Range(0.25f, 1f)] public float onboardingStartDamageMultiplier = 0.65f;
         [Range(1f, 2f)] public float onboardingStartRewardMultiplier = 1.35f;
 
         [Header("Enemy Prefab Library")]
