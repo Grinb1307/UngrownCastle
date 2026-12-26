@@ -64,7 +64,7 @@ public partial class Player : MonoBehaviour
 {
     public const int CycleLength = 6;
     public const int MaxSkillLevel = 10;
-    public const int DailyCoinLimit = 30_000;
+    public const int DailyCoinLimit = int.MaxValue;
     public const int DailyDiamondLimit = 100;
     public const int MaxCurrencyBalance = 999_999;
     private static readonly float[] skillBonusPerLevel =
@@ -129,9 +129,9 @@ public partial class Player : MonoBehaviour
         data.recentWaves ??= new List<WaveRecord>();
         if (data.skillLevels == null || data.skillLevels.Length != skillBonusPerLevel.Length)
             Array.Resize(ref data.skillLevels, skillBonusPerLevel.Length);
-        data.coin = Math.Clamp(data.coin, 0, MaxCurrencyBalance);
+        data.coin = Math.Max(0, data.coin);
         data.diamond = Math.Clamp(data.diamond, 0, MaxCurrencyBalance);
-        data.coinsReceivedToday = Math.Clamp(data.coinsReceivedToday, 0, DailyCoinLimit);
+        data.coinsReceivedToday = Math.Max(0, data.coinsReceivedToday);
         data.diamondsReceivedToday = Math.Clamp(data.diamondsReceivedToday, 0, DailyDiamondLimit);
 
         data.effects ??= new List<ActiveItem>();
@@ -174,8 +174,7 @@ public partial class Player : MonoBehaviour
         bool newDay = today > data.incomeDay;
         if (type == RewardType.Coin)
         {
-            int received = newDay ? 0 : data.coinsReceivedToday;
-            return Math.Min(DailyCoinLimit - received, MaxCurrencyBalance - Coin);
+            return int.MaxValue - Coin;
         }
         if (type == RewardType.Diamond)
         {
@@ -202,7 +201,7 @@ public partial class Player : MonoBehaviour
         if (type == RewardType.Coin)
         {
             data.coin += credited;
-            data.coinsReceivedToday += credited;
+            data.coinsReceivedToday = (int)Math.Min((long)int.MaxValue, (long)data.coinsReceivedToday + credited);
         }
         else
         {
@@ -421,10 +420,27 @@ public partial class Player : MonoBehaviour
         }
 
         // Test funds bypass reward bonuses and the daily earning counter.
-        int added = Math.Min(30_000, MaxCurrencyBalance - Coin);
+        int added = Math.Min(30_000, int.MaxValue - Coin);
         if (added > 0)
         {
             data.coin += added;
+            CommitEconomyChange();
+        }
+    }
+
+    [ContextMenu("Test/Add 50 Diamonds")]
+    private void TestAddDiamonds()
+    {
+        if (!Application.isPlaying || !IsReady)
+        {
+            Debug.LogWarning("Hãy vào Play Mode và chờ Player khởi tạo xong.", this);
+            return;
+        }
+
+        int added = Math.Min(50, MaxCurrencyBalance - Diamond);
+        if (added > 0)
+        {
+            data.diamond += added;
             CommitEconomyChange();
         }
     }
@@ -451,6 +467,14 @@ private void TestAllSkillBonus()
 
         data.coin -= (int)price;
         purchases++;
+        CommitEconomyChange();
+        return true;
+    }
+
+    public bool TrySpendDiamonds(int amount)
+    {
+        if (!IsReady || amount <= 0 || Diamond < amount) return false;
+        data.diamond -= amount;
         CommitEconomyChange();
         return true;
     }

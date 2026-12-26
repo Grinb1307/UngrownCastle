@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: LightningMage
   elements: 4
-  damage: 15
-  attackSpeed: 0.67
-  critChance: 0.25
+  damage: 11
+  attackSpeed: 0.8
+  critChance: 0.2
   critMultiplier: 2
   maxMana: 100
   manaRegen: 10

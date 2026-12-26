@@ -7,8 +7,8 @@ public class TinyGiant : SummonHeroes
         : GameLanguage.Format($"<b>Colossal Summon</b>\nSummons a Giant dealing {giantDamageMultiplier:0.#}× damage for {giantDuration:0.#} s.");
 
     [Header("Tiny Giant Skill")]
-    [SerializeField] private float giantDamageMultiplier = 6f;
-    [SerializeField] private float giantDuration = 15f;
+    [SerializeField] private float giantDamageMultiplier = 3.2f;
+    [SerializeField] private float giantDuration = 12f;
 
     private GiantAI giant;
 

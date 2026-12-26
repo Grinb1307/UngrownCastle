@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Hunter
   elements: 0
-  damage: 10
-  attackSpeed: 3
+  damage: 8
+  attackSpeed: 1.15
   critChance: 0.2
   critMultiplier: 2
   maxMana: 100

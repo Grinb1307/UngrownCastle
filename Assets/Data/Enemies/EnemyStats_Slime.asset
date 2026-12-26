@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_Slime
   m_EditorClassIdentifier: 
   enemyName: Slime
-  maxHp: 50
-  moveSpeed: 0.8
-  attackDamage: 5
+  maxHp: 32
+  moveSpeed: 0.85
+  attackDamage: 4
   attackRange: 0.5
   attackSpeed: 1
-  goldReward: 10
-  expReward: 10
+  goldReward: 6
+  expReward: 6
   isFlying: 0
   spriteFacesRight: 0
   isRangedAttacker: 0

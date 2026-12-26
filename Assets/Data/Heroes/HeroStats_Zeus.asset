@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Zeus
   elements: 4
-  damage: 15
-  attackSpeed: 0.67
-  critChance: 0.25
-  critMultiplier: 2.2
+  damage: 7.5
+  attackSpeed: 0.65
+  critChance: 0.2
+  critMultiplier: 2
   maxMana: 100
   manaRegen: 10
   attackRange: 6

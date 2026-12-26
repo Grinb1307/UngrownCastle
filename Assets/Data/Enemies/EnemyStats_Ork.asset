@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_Ork
   m_EditorClassIdentifier: 
   enemyName: Ork
-  maxHp: 50
-  moveSpeed: 1.4
-  attackDamage: 8
+  maxHp: 68
+  moveSpeed: 1.15
+  attackDamage: 9
   attackRange: 0.5
   attackSpeed: 1
-  goldReward: 5
-  expReward: 5
+  goldReward: 13
+  expReward: 14
   isFlying: 0
   spriteFacesRight: 0
   isRangedAttacker: 0

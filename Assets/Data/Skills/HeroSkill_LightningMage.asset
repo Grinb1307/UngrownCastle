@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: Thunderstorm
   description: Calls down lightning in a targeted area.
-  skillDamage: 40
-  cooldownTime: 6
+  skillDamage: 28
+  cooldownTime: 8
   skillRadius: 3
   maxTargets: 4
   effectDuration: 0

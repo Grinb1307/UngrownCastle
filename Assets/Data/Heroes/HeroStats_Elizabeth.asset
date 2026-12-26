@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Elizabeth
   elements: 2
-  damage: 10
-  attackSpeed: 1
-  critChance: 0.2
-  critMultiplier: 2
+  damage: 10.5
+  attackSpeed: 1.05
+  critChance: 0.25
+  critMultiplier: 2.1
   maxMana: 100
   manaRegen: 10
   attackRange: 8

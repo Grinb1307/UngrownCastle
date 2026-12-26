@@ -15,6 +15,8 @@ public sealed partial class CastleLobby : MonoBehaviour
     private Text waveLabel;
     private RectTransform waveClip, waveFill;
     private RectTransform waveBar, hpBar, mpBar;
+    private bool capturedActionButtonPositions;
+    private Vector2 replayLobbyPos, battleButtonPos;
     private int selectedSlot;
 
     private bool treasureOpen;
@@ -28,6 +30,7 @@ public sealed partial class CastleLobby : MonoBehaviour
             else ShowStep(step);
         }
         if (modal) refreshWindow?.Invoke();
+        if (skipPopup && skipPopupRemaining > 0f) OpenSkipWavePopup(skipPopupRemaining);
     }
     private readonly List<RectTransform> manaBarRoots = new();
     private readonly List<Image> manaBarFills = new();
@@ -129,7 +132,12 @@ public sealed partial class CastleLobby : MonoBehaviour
         var outline = waveLabel.gameObject.AddComponent<Outline>();
         outline.effectColor = Color.black;
         outline.effectDistance = new Vector2(1, -1);
-        if (waves) waves.WaveEnded += ShowWaveResult;
+        if (waves)
+        {
+            waves.WaveStarted += OnWaveStarted;
+            waves.WaveEnded += ShowWaveResult;
+            waves.SkipWaveStarted += ShowSkipWaveBanner;
+        }
 
     }
 
@@ -219,6 +227,22 @@ public sealed partial class CastleLobby : MonoBehaviour
             PositionGuide();
         }
         if (slots) slots.gameObject.SetActive(!battle);
+        bool hideBattleButton = battle || (waves && waves.IsAwaitingContinue);
+        if (castle && castle.BattleButton)
+        {
+            if (!capturedActionButtonPositions && castle.ReplayButton)
+            {
+                battleButtonPos = ((RectTransform)castle.BattleButton.transform).anchoredPosition;
+                replayLobbyPos = ((RectTransform)castle.ReplayButton.transform).anchoredPosition;
+                capturedActionButtonPositions = true;
+            }
+            castle.BattleButton.gameObject.SetActive(!hideBattleButton);
+            if (capturedActionButtonPositions && castle.ReplayButton)
+            {
+                ((RectTransform)castle.ReplayButton.transform).anchoredPosition =
+                    hideBattleButton ? battleButtonPos : replayLobbyPos;
+            }
+        }
         if (battle && modal) Close();
         waveBar.gameObject.SetActive(battle);
         if (battle)
@@ -227,7 +251,13 @@ public sealed partial class CastleLobby : MonoBehaviour
             float fraction = Mathf.Clamp01(waves.Progress);
             waveFill.sizeDelta = new Vector2(waveBar.rect.width, 0);
             waveClip.anchorMax = new Vector2(fraction, 1);
-            waveLabel.text = $"{GameLanguage.Pick("Đợt", "Wave")} {waves.CurrentWave}   {Mathf.RoundToInt(fraction * 100)}%";
+            string skipTag = waves.IsSkipWaveActive ? $"   +{waves.ActiveSkipWaves} SKIP" : "";
+            waveLabel.text = $"{GameLanguage.Pick("Đợt", "Wave")} {waves.CurrentWave}   {Mathf.RoundToInt(fraction * 100)}%{skipTag}";
+        }
+        else
+        {
+            if (skipPopup) CloseSkipWavePopup();
+            if (skipBanner) ClearSkipWaveBanner();
         }
         UpdateHeroManaBars(otherPanel);
         if (!slots || battle) return;
@@ -325,7 +355,17 @@ public sealed partial class CastleLobby : MonoBehaviour
     {
         GameLanguage.Changed -= RefreshLanguage;
         if (guideOverlay) ReleaseGuide();
-        if (waves) waves.WaveEnded -= ShowWaveResult;
+        CloseSkipWavePopup();
+        ClearSkipWaveBanner();
+        if (waves)
+        {
+            waves.WaveStarted -= OnWaveStarted;
+            waves.WaveEnded -= ShowWaveResult;
+            waves.SkipWaveStarted -= ShowSkipWaveBanner;
+        }
+        if (castle && castle.BattleButton) castle.BattleButton.gameObject.SetActive(true);
+        if (capturedActionButtonPositions && castle && castle.ReplayButton)
+            ((RectTransform)castle.ReplayButton.transform).anchoredPosition = replayLobbyPos;
         if (Instance == this) Instance = null;
         if (waveBar) Destroy(waveBar.gameObject);
     }

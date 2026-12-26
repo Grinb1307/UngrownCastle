@@ -20,8 +20,8 @@ public class AssassinLightningSkill : MonoBehaviour
     [Header("Target & Cooldown")]
     [SerializeField] protected float attackRange = 8f;
     [SerializeField] protected LayerMask enemyLayer;
-    [SerializeField] private float cooldownTime = 6f;
-    [SerializeField] private float skillDamage = 40f;
+    [SerializeField] private float cooldownTime = 8f;
+    [SerializeField] private float skillDamage = 28f;
     [SerializeField] private float skillRadius = 2.5f;
 
     protected Transform target;

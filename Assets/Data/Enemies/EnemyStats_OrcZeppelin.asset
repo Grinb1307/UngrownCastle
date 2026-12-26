@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_OrcZeppelin
   m_EditorClassIdentifier: 
   enemyName: OrcZeppelin
-  maxHp: 320
-  moveSpeed: 1.5
-  attackDamage: 5
+  maxHp: 580
+  moveSpeed: 1.15
+  attackDamage: 6
   attackRange: 0.85
   attackSpeed: 1.8
   goldReward: 100
-  expReward: 60
+  expReward: 110
   isFlying: 1
   flyY: 1.5
   spriteFacesRight: 0

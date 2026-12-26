@@ -14,9 +14,9 @@ public class Angel : SummonHeroes
     }
 
     [Header("Angel Skill - Summon Clones")]
-    [SerializeField] private int cloneCount = 5;
-    [SerializeField] private float cloneDamageMultiplier = 1.5f;
-    [SerializeField] private float cloneDuration = 15f;
+    [SerializeField] private int cloneCount = 3;
+    [SerializeField] private float cloneDamageMultiplier = 1.3f;
+    [SerializeField] private float cloneDuration = 12f;
     [SerializeField] private float cloneScaleMultiplier = 0.8f;
     [SerializeField] private float spawnHorizontalSpread = 0.35f;
     [SerializeField] private float spawnVerticalSpread = 0.35f;

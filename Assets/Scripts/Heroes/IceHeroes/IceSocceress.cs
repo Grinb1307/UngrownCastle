@@ -32,7 +32,7 @@ public class IceSocceress : IceHeroes
 
     [Header("Skill Stats")]
     [SerializeField] private float skillRadius = 3f;
-    [SerializeField] private float skillDamage = 30f;
+    [SerializeField] private float skillDamage = 24f;
     [SerializeField] private float freezeDuration = 3f;
 
     protected override float BasicAttackFreezeChance => basicAttackFreezeChance;

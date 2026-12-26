@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Golem Master
   elements: 16
-  damage: 10
-  attackSpeed: 1
+  damage: 9
+  attackSpeed: 0.9
   critChance: 0.2
   critMultiplier: 2
   maxMana: 100

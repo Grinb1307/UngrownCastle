@@ -68,10 +68,15 @@ namespace UngrownCastle.Wave
         private bool randomizeSpawnOrder = true;
         private float waveSpawnDuration = 20f;
         private bool useAutoRounds = true;
-        private int maxRounds = 100;
-        private bool loopAfterMaxRound = true;
-        private float enemyCountGrowthPerCycle = 0.25f;
-        private float enemyStatGrowthPerWave = 0.025f;
+        private int maxRounds = 1000;
+        private bool loopAfterMaxRound = false;
+        private float enemyCountGrowthPerCycle = 0.15f;
+        private float maxEnemyCountMultiplier = 2f;
+        private float enemyStatGrowthPerWave = 0.06f;
+        private int onboardingRounds = 5;
+        private float onboardingStartHpMultiplier = 0.50f;
+        private float onboardingStartDamageMultiplier = 0.55f;
+        private float onboardingStartRewardMultiplier = 1.35f;
 
         private GameObject slimePrefab;
         private GameObject zombiePrefab;
@@ -118,8 +123,42 @@ namespace UngrownCastle.Wave
         private BigInteger waveGold, totalWaveExperience;
         private BigInteger waveExperience;
         public bool IsWaveRunning => isWaveRunning;
+        public const int SkipWaveCostPerTen = 10;
+        public const float SkipEnemyHpBonusPerTen = 0.30f;
+        public const float SkipEnemyDamageBonusPerTen = 0.30f;
+        public const float SkipRewardBonusPerTen = 0.50f;
+
+        private int activeSkipWaves;
+        private float activeSkipHpBonus;
+        private float activeSkipDamageBonus;
+        private float activeSkipRewardBonus;
+
+        public int ActiveSkipWaves => activeSkipWaves;
+        public bool IsSkipWaveActive => activeSkipWaves > 0;
+        public bool IsAwaitingContinue => awaitingContinue;
+        public event Action<int> WaveStarted;
+        public event Action<int, float, float, float> SkipWaveStarted;
+
         public int MaxRounds => Mathf.Max(1, waveConfig != null ? waveConfig.maxRounds : maxRounds);
         public int NextRoundNumber => GetRoundNumberForIndex(currentWaveIndex);
+
+        private void ApplySkipWaveTier(int skipCount)
+        {
+            activeSkipWaves = skipCount;
+            int tier = Mathf.Max(1, skipCount / 10);
+            activeSkipHpBonus = SkipEnemyHpBonusPerTen * tier;
+            activeSkipDamageBonus = SkipEnemyDamageBonusPerTen * tier;
+            activeSkipRewardBonus = SkipRewardBonusPerTen * tier;
+        }
+
+        private void ResetSkipWaveState()
+        {
+            activeSkipWaves = 0;
+            activeSkipHpBonus = 0f;
+            activeSkipDamageBonus = 0f;
+            activeSkipRewardBonus = 0f;
+            pendingSkipWaves = 0;
+        }
 
         private void OnValidate()
         {
@@ -143,7 +182,12 @@ namespace UngrownCastle.Wave
             maxRounds = waveConfig.maxRounds;
             loopAfterMaxRound = waveConfig.loopAfterMaxRound;
             enemyCountGrowthPerCycle = waveConfig.enemyCountGrowthPerCycle;
+            maxEnemyCountMultiplier = waveConfig.maxEnemyCountMultiplier;
             enemyStatGrowthPerWave = waveConfig.enemyStatGrowthPerWave;
+            onboardingRounds = waveConfig.onboardingRounds;
+            onboardingStartHpMultiplier = waveConfig.onboardingStartHpMultiplier;
+            onboardingStartDamageMultiplier = waveConfig.onboardingStartDamageMultiplier;
+            onboardingStartRewardMultiplier = waveConfig.onboardingStartRewardMultiplier;
 
             slimePrefab = waveConfig.slimePrefab;
             zombiePrefab = waveConfig.zombiePrefab;
@@ -246,14 +290,20 @@ namespace UngrownCastle.Wave
         private bool changingMap;
         // A direct battle request (e.g. replay 14 from winter) must survive scene loading.
         private static int requestedWave;
+        private static int pendingSkipWaves;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetMapRequest() => requestedWave = 0;
+        private static void ResetMapRequest()
+        {
+            requestedWave = 0;
+            pendingSkipWaves = 0;
+        }
 
         public static string SceneForWave(int wave)
         {
-            if (wave < 15) return Forest;
-            if (wave < 30) return Winter;
+            int biome = (Mathf.Max(0, wave) / 15) % 3;
+            if (biome == 0) return Forest;
+            if (biome == 1) return Winter;
             return Desert;
         }
 
@@ -267,6 +317,7 @@ namespace UngrownCastle.Wave
 
             changingMap = true;
             requestedWave = startBattle ? wave : 0;
+            pendingSkipWaves = startBattle ? activeSkipWaves : 0;
             SceneManager.LoadScene(target, LoadSceneMode.Single);
             return true;
         }
@@ -292,6 +343,11 @@ namespace UngrownCastle.Wave
             {
                 int wave = requestedWave;
                 requestedWave = 0;
+                if (pendingSkipWaves > 0)
+                {
+                    ApplySkipWaveTier(pendingSkipWaves);
+                    pendingSkipWaves = 0;
+                }
                 BeginWave(wave - 1);
                 return;
             }
@@ -421,7 +477,8 @@ namespace UngrownCastle.Wave
             int cycleIndex = (roundNumber - 1) / templateCount;
             int templateIndex = (roundNumber - 1) % templateCount;
             WaveData template = waves[templateIndex];
-            float countMultiplier = 1f + cycleIndex * Mathf.Max(0f, enemyCountGrowthPerCycle);
+            float rawCountMultiplier = 1f + cycleIndex * Mathf.Max(0f, enemyCountGrowthPerCycle);
+            float countMultiplier = Mathf.Min(Mathf.Max(1f, maxEnemyCountMultiplier), rawCountMultiplier);
             bool isBossRound = (roundNumber % 5) == 0;
             List<GameObject> enabledBosses = isBossRound ? GetEnabledBossPrefabs() : null;
 
@@ -488,6 +545,23 @@ namespace UngrownCastle.Wave
                     count = 1,
                     spawnInterval = 1f
                 });
+            }
+
+            if (activeSkipWaves > 0)
+            {
+                if (enabledBosses == null) enabledBosses = GetEnabledBossPrefabs();
+                if (enabledBosses != null && enabledBosses.Count > 0)
+                {
+                    int bossIdx = isBossRound
+                        ? (roundNumber / 5) % enabledBosses.Count
+                        : (roundNumber - 1) % enabledBosses.Count;
+                    wave.spawnItems.Add(new WaveSpawnItem
+                    {
+                        enemyPrefab = enabledBosses[bossIdx],
+                        count = 1,
+                        spawnInterval = 1f
+                    });
+                }
             }
 
             return wave;
@@ -590,6 +664,50 @@ namespace UngrownCastle.Wave
             BeginWave(Mathf.Clamp(currentWaveIndex, 0, limit - 1));
         }
 
+        public bool StartSkipWave(int skipCount)
+        {
+            if (!isWaveRunning || awaitingContinue || activeSkipWaves > 0) return false;
+            if (skipCount <= 0 || skipCount % 10 != 0) return false;
+            if (castle == null || castle.Owner == null || !castle.Owner.IsReady) return false;
+            if (CurrentWave >= MaxRounds) return false;
+
+            int cost = (skipCount / 10) * SkipWaveCostPerTen;
+            if (!castle.Owner.TrySpendDiamonds(cost)) return false;
+
+            ApplySkipWaveTier(skipCount);
+
+            // Boost all currently alive enemies (preserving their remaining HP ratio)
+            activeEnemies.RemoveAll(e => e == null);
+            for (int i = 0; i < activeEnemies.Count; i++)
+            {
+                if (activeEnemies[i] != null && activeEnemies[i].TryGetComponent<Enemy>(out var liveEnemy))
+                {
+                    liveEnemy.ApplySkipWaveBoost(
+                        1f + activeSkipHpBonus,
+                        1f + activeSkipDamageBonus,
+                        1f + activeSkipRewardBonus);
+                }
+            }
+
+            // Spawn 1 extra rotating Mini-Boss immediately
+            var bosses = GetEnabledBossPrefabs();
+            if (bosses != null && bosses.Count > 0)
+            {
+                bool isBossRound = (CurrentWave % 5) == 0;
+                int bossIdx = isBossRound
+                    ? (CurrentWave / 5) % bosses.Count
+                    : (CurrentWave - 1) % bosses.Count;
+                waveSize++;
+                SpawnEnemy(bosses[bossIdx], 0f);
+            }
+
+            int rewardFactorPct = 100 + Mathf.RoundToInt(activeSkipRewardBonus * 100f);
+            totalWaveExperience = totalWaveExperience * rewardFactorPct / 100;
+
+            SkipWaveStarted?.Invoke(activeSkipWaves, activeSkipHpBonus, activeSkipDamageBonus, activeSkipRewardBonus);
+            return true;
+        }
+
         public void ReplayWave()
         {
             if (isWaveRunning || awaitingContinue) return;
@@ -630,6 +748,7 @@ namespace UngrownCastle.Wave
         public void ExitCombat()
         {
             StopCombat();
+            ResetSkipWaveState();
             AutoAdvancePending = false;
             awaitingContinue = false;
             spawned = 0;
@@ -708,11 +827,26 @@ namespace UngrownCastle.Wave
                 if (!group.enemyPrefab.TryGetComponent<Enemy>(out var enemy)) continue;
                 var opt = FindRosterOption(group.enemyPrefab);
                 int xp = enemy.StatsData ? enemy.StatsData.expReward : enemy.ExpReward;
-                if (xp > 0) xp = Mathf.Max(1, Mathf.RoundToInt(xp * (1f + index * enemyStatGrowthPerWave)));
+                if (xp > 0)
+                {
+                    float rewardMult = Enemy.ComputeWaveMultipliers(
+                        CurrentWave,
+                        enemyStatGrowthPerWave,
+                        onboardingRounds,
+                        onboardingStartHpMultiplier,
+                        onboardingStartDamageMultiplier,
+                        onboardingStartRewardMultiplier).Reward;
+                    if (activeSkipWaves > 0)
+                        rewardMult *= 1f + activeSkipRewardBonus;
+                    xp = Mathf.Max(1, Mathf.RoundToInt(xp * rewardMult));
+                }
                 if (opt != null && opt.overrideStats && opt.flatExpReward > 0) xp = opt.flatExpReward;
                 totalWaveExperience += (BigInteger)xp * group.count;
             }
             SetWaveRunning(true);
+            WaveStarted?.Invoke(CurrentWave);
+            if (activeSkipWaves > 0)
+                SkipWaveStarted?.Invoke(activeSkipWaves, activeSkipHpBonus, activeSkipDamageBonus, activeSkipRewardBonus);
             nextManaPulse = Time.time + 5f;
             frostEnd = Player.HasEffect("frost-seal") ? Time.time + 6f : 0f;
 
@@ -792,15 +926,21 @@ namespace UngrownCastle.Wave
             SetWaveRunning(false);
             ClearEnemyProjectiles();
             activeWaveCoroutine = null;
+            int skipped = activeSkipWaves;
+            ResetSkipWaveState();
+            int targetCleared = skipped > 0
+                ? (CurrentWave + skipped > MaxRounds ? MaxRounds : CurrentWave + skipped - 1)
+                : CurrentWave;
             WaveResult? result = null;
             if (castle != null && castle.Owner != null)
             {
                 result = castle.Owner.CompleteWave(CurrentWave, wave.spawnItems.Exists(group =>
-                    group.enemyPrefab != null && IsBossPrefab(group.enemyPrefab)), waveGold, waveExperience);
+                    group.enemyPrefab != null && IsBossPrefab(group.enemyPrefab)), waveGold, waveExperience,
+                    advanceClearedTo: targetCleared, skippedWaves: skipped);
                 castle.RestoreMana();
             }
 
-            currentWaveIndex = index + 1;
+            currentWaveIndex = skipped > 0 ? Mathf.Min(MaxRounds, targetCleared) : index + 1;
             LastLoot = result?.Loot;
             bool hasNext = useDynamicWaves ? loopAfterMaxRound || currentWaveIndex < MaxRounds : currentWaveIndex < waves.Count;
             AutoAdvancePending = result.HasValue && hasNext && !autoStartNextWave && Player.HasEffect(ItemCatalog.AutoBattle);
@@ -858,14 +998,12 @@ namespace UngrownCastle.Wave
         {
             if (!isWaveRunning) return;
             StopCombat();
+            ResetSkipWaveState();
             castle.RestoreMana();
             WaveResult? result = null;
             if (castle.Owner != null)
             {
-                int previousLevel = castle.Owner.PlayerLevel;
-                int earned = castle.Owner.AwardDefeatExperience(CurrentWave, totalWaveExperience);
-                result = new WaveResult(CurrentWave, 0, earned, previousLevel,
-                    castle.Owner.PlayerLevel, null, won: false);
+                result = castle.Owner.RecordDefeatWave(CurrentWave, waveGold, totalWaveExperience);
             }
             PresentResult(result);
         }
@@ -901,7 +1039,13 @@ namespace UngrownCastle.Wave
 
             if (enemy.TryGetComponent<Enemy>(out var combatant))
             {
-                combatant.ApplyWaveScaling(CurrentWave, enemyStatGrowthPerWave);
+                combatant.ApplyWaveScaling(
+                    CurrentWave,
+                    enemyStatGrowthPerWave,
+                    onboardingRounds,
+                    onboardingStartHpMultiplier,
+                    onboardingStartDamageMultiplier,
+                    onboardingStartRewardMultiplier);
 
                 EnemySpawnOption opt = FindRosterOption(prefab);
                 if (opt != null && opt.overrideStats)
@@ -917,6 +1061,15 @@ namespace UngrownCastle.Wave
                         opt.flatGoldReward,
                         opt.flatExpReward
                     );
+                }
+
+                if (activeSkipWaves > 0)
+                {
+                    combatant.ApplyRuntimeStatOverrides(
+                        1f + activeSkipHpBonus,
+                        1f + activeSkipDamageBonus,
+                        1f,
+                        1f + activeSkipRewardBonus);
                 }
 
                 if (castle) combatant.WaveKillReward = CountKillReward;

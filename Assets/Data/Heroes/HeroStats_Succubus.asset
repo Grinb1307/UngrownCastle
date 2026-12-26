@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Succubus
   elements: 8
-  damage: 12
-  attackSpeed: 0.67
+  damage: 10.5
+  attackSpeed: 0.8
   critChance: 0.25
   critMultiplier: 2
   maxMana: 100

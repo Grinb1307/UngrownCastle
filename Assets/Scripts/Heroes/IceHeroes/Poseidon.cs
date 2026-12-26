@@ -12,7 +12,7 @@ public class Poseidon : IceHeroes
     [Header("Water Slash")]
     [SerializeField] private GameObject waterSlashPrefab;
     [SerializeField] private float slashRange = 5f;
-    [SerializeField] private int maxTargets = 5;
+    [SerializeField] private int maxTargets = 4;
     [SerializeField] private float slashLifetime = 0.5f;
 
     // Đánh thường

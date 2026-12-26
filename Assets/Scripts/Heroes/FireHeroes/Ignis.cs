@@ -13,7 +13,7 @@ public class Ignis : FireHeroes
     [Header("Ignis Skill")]
     [SerializeField] private int volleyCount = 5;
     [SerializeField] private float volleyInterval = 0.12f;
-    [SerializeField] private float skillDamageMultiplier = 1.6f;
+    [SerializeField] private float skillDamageMultiplier = 1.4f;
 
     protected override void UpdateAim()
     {

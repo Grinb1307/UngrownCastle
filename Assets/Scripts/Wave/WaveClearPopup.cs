@@ -74,7 +74,9 @@ public sealed class WaveClearPopup : MonoBehaviour
             : GameLanguage.Pick("KINH NGHIỆM", "EXPERIENCE");
         continueLabel.text = GameLanguage.Pick("Tiếp tục", "Continue");
         title.text = result.Won
-            ? GameLanguage.Pick($"Đã vượt đợt {result.Wave}!", $"Wave {result.Wave} cleared!")
+            ? (result.SkippedWaves > 0
+                ? GameLanguage.Pick($"Đã vượt đợt {result.Wave}! (+{result.SkippedWaves} wave)", $"Wave {result.Wave} cleared! (+{result.SkippedWaves} waves)")
+                : GameLanguage.Pick($"Đã vượt đợt {result.Wave}!", $"Wave {result.Wave} cleared!"))
             : GameLanguage.Pick("Thua", "Lose");
         level.text = result.Level > result.PreviousLevel
             ? $"{GameLanguage.Pick("Lên cấp!", "Level up!")}   {result.PreviousLevel} > {result.Level}"

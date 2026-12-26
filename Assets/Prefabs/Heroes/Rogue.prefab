@@ -641,10 +641,10 @@ MonoBehaviour:
   slashEndZ: 41.67
   slashDuration: 0.15
   recoverDelay: 0.1
-  attackDamage: 12
-  attackInterval: 1.2
-  cooldownTime: 6
-  skillDamageMultiplier: 3
+  attackDamage: 11
+  attackInterval: 1
+  cooldownTime: 8
+  skillDamageMultiplier: 2.2
   skillRadius: 2.5
   knifeProjectilePrefab: {fileID: 8666304645566425324}
   knifeHorizontalSpeed: 8

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: Charm
   description: Charms enemies into fighting their allies.
-  skillDamage: 0
-  cooldownTime: 6
+  skillDamage: 18
+  cooldownTime: 8
   skillRadius: 0
-  maxTargets: 4
-  effectDuration: 3
+  maxTargets: 3
+  effectDuration: 2.5

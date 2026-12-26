@@ -52,6 +52,8 @@ public class CastleUpgrades : MonoBehaviour
     public float MaxMana => player != null ? DefenseProgression.CastleMaxMana(player.WonWaves) : DefenseProgression.StartingCastleMana;
     public float Mana => Mathf.Max(0f, MaxMana - missingMana);
     public CastleGarrison Garrison => garrison;
+    internal Button BattleButton => battleButton;
+    internal Button ReplayButton => replayButton;
 
     private void Awake()
     {

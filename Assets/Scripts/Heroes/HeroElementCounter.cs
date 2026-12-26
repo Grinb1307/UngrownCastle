@@ -102,48 +102,48 @@ public class HeroElementCounter : MonoBehaviour
             "Hỏa",
             "textures/icons/FireElement",
             new Color(1.00f, 0.45f, 0.22f, 1f),
-            "(3) +25% Sát thương, +25% Chí mạng, +50% ST chí mạng",
-            "(3) +25% DMG, +25% Crit Chance, +50% Crit DMG",
-            "(5) Thiêu đốt 10% Máu tối đa mỗi 0.5s (2.5s)",
-            "(5) Burn 10% Max HP every 0.5s (2.5s)"
+            "(3) +18% Sát thương, +12% Chí mạng, +25% ST chí mạng",
+            "(3) +18% DMG, +12% Crit Chance, +25% Crit DMG",
+            "(5) Thiêu đốt 3% Máu tối đa mỗi 0.5s (2.5s)",
+            "(5) Burn 3% Max HP every 0.5s (2.5s)"
         ),
         new ElementDisplayInfo(
             HeroElement.Ice,
             "Băng",
             "textures/icons/ColdElement",
             new Color(0.35f, 0.85f, 0.96f, 1f),
-            "(3) +30% Thời gian & +30% Sát thương kỹ năng",
-            "(3) +30% Skill Duration & +30% Skill DMG",
-            "(5) Kẻ địch giảm 50% Tốc chạy, -25% Sát thương",
-            "(5) Enemies -50% Move Speed, -25% DMG"
+            "(3) +25% Thời gian & +25% Sát thương kỹ năng",
+            "(3) +25% Skill Duration & +25% Skill DMG",
+            "(5) Kẻ địch giảm 35% Tốc chạy, -20% Sát thương",
+            "(5) Enemies -35% Move Speed, -20% DMG"
         ),
         new ElementDisplayInfo(
             HeroElement.Lightning,
             "Điện",
             "textures/icons/LightningElement",
             new Color(1.00f, 0.85f, 0.30f, 1f),
-            "(3) Tướng Điện +50% Tốc đánh, -15% Hồi chiêu",
-            "(3) Lightning +50% Attack Speed, -15% Cooldown",
-            "(5) Điện +100% Tốc đánh, -30% Hồi chiêu | Hệ khác +50% Tốc đánh",
-            "(5) Lightning +100% AS, -30% CD | Others +50% AS"
+            "(3) Tướng Điện +25% Tốc đánh, -12% Hồi chiêu",
+            "(3) Lightning +25% Attack Speed, -12% Cooldown",
+            "(5) Điện +45% Tốc đánh, -20% Hồi chiêu | Hệ khác +20% Tốc đánh",
+            "(5) Lightning +45% AS, -20% CD | Others +20% AS"
         ),
         new ElementDisplayInfo(
             HeroElement.Poison,
             "Độc",
             "textures/icons/PoisonElement",
             new Color(0.42f, 0.84f, 0.42f, 1f),
-            "(3) Tối đa 30 cộng dồn, 0.2% Máu tối đa / 2s",
-            "(3) Up to 30 stacks, 0.2% Max HP / 2s",
-            "(5) Tối đa 50 cộng dồn, 0.5% Máu tối đa / 4s",
-            "(5) Up to 50 stacks, 0.5% Max HP / 4s"
+            "(3) Tối đa 30 cộng dồn, 0.3% Máu tối đa / 2s",
+            "(3) Up to 30 stacks, 0.3% Max HP / 2s",
+            "(5) Tối đa 50 cộng dồn, 0.6% Máu tối đa / 4s",
+            "(5) Up to 50 stacks, 0.6% Max HP / 4s"
         ),
         new ElementDisplayInfo(
             HeroElement.Summon,
             "Triệu hồi",
             "textures/icons/SummonElement",
             new Color(0.78f, 0.48f, 0.92f, 1f),
-            "(3) Lính triệu hồi +20% Sát thương & +20% Thời gian",
-            "(3) Summons +20% DMG & +20% Duration",
+            "(3) Lính triệu hồi +25% Sát thương & +20% Thời gian",
+            "(3) Summons +25% DMG & +20% Duration",
             "(5) Nhân đôi số lượng lính triệu hồi",
             "(5) Double the number of summons"
         )

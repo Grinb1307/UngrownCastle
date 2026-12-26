@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_Harpy
   m_EditorClassIdentifier: 
   enemyName: Harpy
-  maxHp: 50
+  maxHp: 42
   moveSpeed: 1.25
-  attackDamage: 4
+  attackDamage: 5
   attackRange: 0.5
   attackSpeed: 1
-  goldReward: 3
-  expReward: 3
+  goldReward: 9
+  expReward: 9
   isFlying: 1
   flyY: 0
   spriteFacesRight: 0

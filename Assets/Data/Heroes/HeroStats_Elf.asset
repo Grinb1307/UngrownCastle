@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Elf
   elements: 0
-  damage: 20
-  attackSpeed: 4
+  damage: 8
+  attackSpeed: 1.6
   critChance: 0.2
   critMultiplier: 2
   maxMana: 100

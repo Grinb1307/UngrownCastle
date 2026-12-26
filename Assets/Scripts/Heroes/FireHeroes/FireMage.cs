@@ -10,7 +10,7 @@ public class FireMage : FireHeroes
     [Header("Meteor Skill")]
     [SerializeField] private GameObject meteorPrefab;
 
-    [SerializeField] private int meteorCount = 8;
+    [SerializeField] private int meteorCount = 6;
 
     [SerializeField] private float meteorSpacing = 1.5f;
 
@@ -18,7 +18,7 @@ public class FireMage : FireHeroes
 
     [SerializeField] private float meteorDelay = 0.3f;
 
-    [SerializeField] private float meteorDamageMultiplier = 3f;
+    [SerializeField] private float meteorDamageMultiplier = 2.2f;
 
     protected override void PerformAttack()
     {

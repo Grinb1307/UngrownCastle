@@ -129,7 +129,7 @@ MonoBehaviour:
   basicAttackFreezeChance: 0.2
   basicAttackFreezeDuration: 2
   skillRadius: 1
-  skillDamage: 50
+  skillDamage: 24
   freezeDuration: 3
   targetingCircleObject: {fileID: 6465620380004993059}
 --- !u!114 &7710000000019000057

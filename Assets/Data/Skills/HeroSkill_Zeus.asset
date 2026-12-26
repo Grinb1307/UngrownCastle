@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: Thunder Wrath
   description: Strikes multiple enemies with lightning.
-  skillDamage: 35
-  cooldownTime: 6
+  skillDamage: 26
+  cooldownTime: 8
   skillRadius: 0
   maxTargets: 4
   effectDuration: 0

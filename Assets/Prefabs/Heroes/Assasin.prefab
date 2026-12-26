@@ -105,8 +105,8 @@ MonoBehaviour:
   slashDuration: 0.15
   recoverDelay: 0.1
   throwForwardOffset: {x: 0.35, y: -0.15, z: 0}
-  attackInterval: 1.2
-  attackDamage: 15
+  attackInterval: 1.05
+  attackDamage: 11
   knifeProjectilePrefab: {fileID: 5887905166021512037}
   knifeHorizontalSpeed: 8
 --- !u!61 &7166418173551601555
@@ -177,8 +177,8 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
-  cooldownTime: 6
-  skillDamage: 40
+  cooldownTime: 8
+  skillDamage: 28
   skillRadius: 2.5
 --- !u!114 &7710000000006000018
 MonoBehaviour:

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Alchemist
   elements: 8
-  damage: 20
+  damage: 22
   attackSpeed: 0
   critChance: 0.25
   critMultiplier: 2
