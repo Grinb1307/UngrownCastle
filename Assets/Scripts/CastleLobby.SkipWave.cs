@@ -10,6 +10,7 @@ public sealed partial class CastleLobby
     private const float SkipPopupDuration = 8f;
 
     private TMP_FontAsset skipFont;
+    private Material skipOutlinedMaterial;
     private RectTransform skipPopup;
     private RectTransform skipTimerFill;
     private float skipPopupRemaining;
@@ -24,6 +25,34 @@ public sealed partial class CastleLobby
         if (!skipFont && TMP_Settings.instance != null)
             skipFont = TMP_Settings.defaultFontAsset;
         return skipFont;
+    }
+
+    private Material GetSkipOutlinedMaterial(TMP_FontAsset asset)
+    {
+        if (!skipOutlinedMaterial && asset && asset.material)
+        {
+            skipOutlinedMaterial = new Material(asset.material);
+            skipOutlinedMaterial.EnableKeyword("OUTLINE_ON");
+            skipOutlinedMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.10f);
+            skipOutlinedMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.28f);
+            skipOutlinedMaterial.SetColor(ShaderUtilities.ID_OutlineColor, Color.black);
+            skipOutlinedMaterial.EnableKeyword("UNDERLAY_ON");
+            skipOutlinedMaterial.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0f, 0f, 0f, 0.85f));
+            skipOutlinedMaterial.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f);
+            skipOutlinedMaterial.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.65f);
+            skipOutlinedMaterial.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.45f);
+            skipOutlinedMaterial.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.15f);
+        }
+        return skipOutlinedMaterial;
+    }
+
+    private void DisposeSkipResources()
+    {
+        if (skipOutlinedMaterial)
+        {
+            Destroy(skipOutlinedMaterial);
+            skipOutlinedMaterial = null;
+        }
     }
 
     private TextMeshProUGUI SkipTmpLabel(
@@ -48,17 +77,11 @@ public sealed partial class CastleLobby
         tmp.richText = true;
         tmp.textWrappingMode = TextWrappingModes.Normal;
         tmp.raycastTarget = false;
-        if (outlineWidth > 0f)
+        if (outlineWidth > 0f && asset)
         {
-            tmp.outlineWidth = outlineWidth;
-            tmp.outlineColor = new Color32(0, 0, 0, 255);
-            var mat = tmp.fontMaterial;
-            if (mat)
-            {
-                mat.EnableKeyword("OUTLINE_ON");
-                mat.SetFloat(ShaderUtilities.ID_OutlineWidth, outlineWidth);
-                mat.SetColor(ShaderUtilities.ID_OutlineColor, Color.black);
-            }
+            var mat = GetSkipOutlinedMaterial(asset);
+            if (mat) tmp.fontSharedMaterial = mat;
+            tmp.UpdateMeshPadding();
         }
         return tmp;
     }
@@ -219,14 +242,10 @@ public sealed partial class CastleLobby
         int rewPct = Mathf.RoundToInt(rewardBonus * 100f);
         int targetWave = waves ? Mathf.Min(waves.MaxRounds, waves.CurrentWave + skipWaves) : skipWaves;
 
-        skipBanner = Box("Skip wave banner", root, new Color(0.06f, 0.05f, 0.04f, 0.80f));
-        skipBanner.GetComponent<Image>().raycastTarget = false;
-        var border = skipBanner.gameObject.AddComponent<Outline>();
-        border.effectColor = new Color(0.96f, 0.78f, 0.37f, 0.75f);
-        border.effectDistance = new Vector2(2f, -2f);
+        skipBanner = Rect("Skip wave banner", root);
         skipBanner.anchorMin = skipBanner.anchorMax = skipBanner.pivot = new Vector2(0.5f, 0.5f);
-        skipBanner.anchoredPosition = new Vector2(0f, 10f);
-        skipBanner.sizeDelta = new Vector2(540f, 216f);
+        skipBanner.anchoredPosition = new Vector2(0f, 16f);
+        skipBanner.sizeDelta = new Vector2(560f, 206f);
 
         var group = skipBanner.gameObject.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
@@ -234,10 +253,10 @@ public sealed partial class CastleLobby
         group.alpha = 1f;
 
         var titleRect = Rect("BannerTitle", skipBanner);
-        Place(titleRect, 16f, 14f, 508f, 34f);
+        Place(titleRect, 0f, 0f, 560f, 36f);
         SkipTmpLabel(titleRect,
             GameLanguage.Pick($"BỎ QUA {skipWaves} WAVE", $"SKIP {skipWaves} WAVES"),
-            26f, new Color(0.49f, 1f, 0.48f), bold: true, outlineWidth: 0.16f);
+            28f, new Color(0.29f, 1f, 0.36f), bold: true, outlineWidth: 0.28f);
 
         string[] lines =
         {
@@ -250,19 +269,19 @@ public sealed partial class CastleLobby
         };
         Color[] colors =
         {
-            new Color(1f, 0.54f, 0.50f),
-            new Color(1f, 0.54f, 0.50f),
-            new Color(1f, 0.67f, 0.57f),
-            new Color(0.55f, 1f, 0.58f),
-            new Color(1f, 0.90f, 0.43f),
-            new Color(0.66f, 0.93f, 1f)
+            new Color(1f, 0.32f, 0.29f),
+            new Color(1f, 0.32f, 0.29f),
+            new Color(1f, 0.44f, 0.26f),
+            new Color(0.36f, 1f, 0.42f),
+            new Color(1f, 0.88f, 0.21f),
+            new Color(0.44f, 0.93f, 1f)
         };
 
         for (int i = 0; i < lines.Length; i++)
         {
             var lineRect = Rect($"Line{i}", skipBanner);
-            Place(lineRect, 16f, 54f + i * 25f, 508f, 25f);
-            SkipTmpLabel(lineRect, lines[i], 17.5f, colors[i], bold: true, outlineWidth: 0.12f);
+            Place(lineRect, 0f, 44f + i * 26f, 560f, 28f);
+            SkipTmpLabel(lineRect, lines[i], 18.5f, colors[i], bold: true, outlineWidth: 0.28f);
         }
 
         skipBannerRoutine = StartCoroutine(FadeSkipWaveBanner(group));
@@ -270,13 +289,18 @@ public sealed partial class CastleLobby
 
     private IEnumerator FadeSkipWaveBanner(CanvasGroup group)
     {
-        yield return new WaitForSecondsRealtime(4.6f);
+        yield return new WaitForSecondsRealtime(2.0f);
         float elapsed = 0f;
-        const float fadeDuration = 0.4f;
-        while (elapsed < fadeDuration && group != null)
+        const float exitDuration = 0.5f;
+        Vector2 startPos = skipBanner ? skipBanner.anchoredPosition : Vector2.zero;
+        Vector2 endPos = startPos + Vector2.down * 70f;
+        while (elapsed < exitDuration && group != null && skipBanner != null)
         {
             elapsed += Time.unscaledDeltaTime;
-            group.alpha = Mathf.Lerp(1f, 0f, elapsed / fadeDuration);
+            float t = Mathf.Clamp01(elapsed / exitDuration);
+            float ease = t * t;
+            skipBanner.anchoredPosition = Vector2.Lerp(startPos, endPos, ease);
+            group.alpha = 1f - t;
             yield return null;
         }
         ClearSkipWaveBanner();

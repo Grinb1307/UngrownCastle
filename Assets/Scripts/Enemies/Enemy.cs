@@ -684,8 +684,8 @@ namespace UngrownCastle.Enemies
             int waveNumber,
             float statGrowthPerWave = 0.06f,
             int onboardingRounds = 5,
-            float onboardingStartHp = 0.50f,
-            float onboardingStartDamage = 0.55f,
+            float onboardingStartHp = 0.65f,
+            float onboardingStartDamage = 0.70f,
             float onboardingStartReward = 1.35f)
         {
             int w = Mathf.Max(1, waveNumber);
@@ -699,10 +699,10 @@ namespace UngrownCastle.Enemies
             if (w <= w0)
             {
                 float t = w0 <= 1 ? 1f : (w - 1f) / (w0 - 1f);
-                float hp = startHp + (1f - startHp) * Mathf.Pow(t, 1.25f);
-                float dmg = startDmg + (1f - startDmg) * t;
+                float hp = startHp + (1.20f - startHp) * Mathf.Pow(t, 1.2f);
+                float dmg = startDmg + (1.20f - startDmg) * t;
                 float rew = startRew - (startRew - 1.20f) * t;
-                float spd = 0.90f + 0.10f * t;
+                float spd = 0.95f + 0.08f * t;
                 return new WaveScalingMultipliers(hp, dmg, rew, spd);
             }
 
@@ -711,41 +711,41 @@ namespace UngrownCastle.Enemies
             if (w <= 30)
             {
                 float d1 = w - w0;
-                float hp = 1f + s * (0.09f * d1 + 0.0020f * d1 * d1);
-                float dmg = 1f + s * 0.05f * d1;
-                float rew = 1.20f + s * 0.05f * d1;
-                float spd = 1f + 0.0012f * d1;
+                float hp = 1.20f + s * (0.18f * d1 + 0.0065f * d1 * d1);
+                float dmg = 1.20f + s * (0.11f * d1 + 0.0015f * d1 * d1);
+                float rew = 1.20f + s * 0.055f * d1;
+                float spd = Mathf.Min(1.14f, 1.03f + 0.0035f * d1);
                 return new WaveScalingMultipliers(hp, dmg, rew, spd);
             }
 
-            float hp30 = 1f + s * (0.09f * d1Max + 0.0020f * d1Max * d1Max);
-            float dmg30 = 1f + s * 0.05f * d1Max;
-            float rew30 = 1.20f + s * 0.05f * d1Max;
-            float spd30 = 1f + 0.0012f * d1Max;
+            float hp30 = 1.20f + s * (0.18f * d1Max + 0.0065f * d1Max * d1Max);
+            float dmg30 = 1.20f + s * (0.11f * d1Max + 0.0015f * d1Max * d1Max);
+            float rew30 = 1.20f + s * 0.055f * d1Max;
+            float spd30 = Mathf.Min(1.14f, 1.03f + 0.0035f * d1Max);
 
             // Phase 3: Mid-to-Late Progression (Rounds 31..100)
             if (w <= 100)
             {
                 float d2 = w - 30;
-                float hp = hp30 + s * (0.145f * d2 + 0.00068f * d2 * d2);
-                float dmg = dmg30 + s * 0.045f * d2;
-                float rew = rew30 + s * 0.040f * d2;
-                float spd = Mathf.Min(1.18f, spd30 + 0.0012f * d2);
+                float hp = hp30 + s * (0.36f * d2 + 0.0038f * d2 * d2);
+                float dmg = dmg30 + s * (0.14f * d2 + 0.0010f * d2 * d2);
+                float rew = rew30 + s * 0.045f * d2;
+                float spd = Mathf.Min(1.26f, spd30 + 0.0017f * d2);
                 return new WaveScalingMultipliers(hp, dmg, rew, spd);
             }
 
-            // Phase 4: Endgame Mastery (Rounds 101..200)
+            // Phase 4: Endgame Mastery (Rounds 101..1000)
             float d2Max = 70f;
-            float hp100 = hp30 + s * (0.145f * d2Max + 0.00068f * d2Max * d2Max);
-            float dmg100 = dmg30 + s * 0.045f * d2Max;
-            float rew100 = rew30 + s * 0.040f * d2Max;
-            float spd100 = Mathf.Min(1.18f, spd30 + 0.0012f * d2Max);
+            float hp100 = hp30 + s * (0.36f * d2Max + 0.0038f * d2Max * d2Max);
+            float dmg100 = dmg30 + s * (0.14f * d2Max + 0.0010f * d2Max * d2Max);
+            float rew100 = rew30 + s * 0.045f * d2Max;
+            float spd100 = Mathf.Min(1.26f, spd30 + 0.0017f * d2Max);
 
             float d3 = w - 100;
-            float hpEnd = hp100 + s * (0.155f * d3 + 0.00020f * d3 * d3);
-            float dmgEnd = dmg100 + s * 0.040f * d3;
-            float rewEnd = rew100 + s * 0.030f * d3;
-            float spdEnd = Mathf.Min(1.18f, spd100 + 0.0008f * d3);
+            float hpEnd = hp100 + s * (0.65f * d3 + 0.0012f * d3 * d3);
+            float dmgEnd = dmg100 + s * (0.22f * d3 + 0.0003f * d3 * d3);
+            float rewEnd = rew100 + s * 0.035f * d3;
+            float spdEnd = Mathf.Min(1.32f, spd100 + 0.0005f * d3);
             return new WaveScalingMultipliers(hpEnd, dmgEnd, rewEnd, spdEnd);
         }
 
@@ -753,8 +753,8 @@ namespace UngrownCastle.Enemies
             int waveNumber,
             float statGrowthPerWave = 0.06f,
             int onboardingRounds = 5,
-            float onboardingStartHp = 0.50f,
-            float onboardingStartDamage = 0.55f,
+            float onboardingStartHp = 0.65f,
+            float onboardingStartDamage = 0.70f,
             float onboardingStartReward = 1.35f)
         {
             if (waveScalingApplied || isTrainingDummy)

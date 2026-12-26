@@ -70,12 +70,12 @@ namespace UngrownCastle.Wave
         private bool useAutoRounds = true;
         private int maxRounds = 1000;
         private bool loopAfterMaxRound = false;
-        private float enemyCountGrowthPerCycle = 0.15f;
-        private float maxEnemyCountMultiplier = 2f;
+        private float enemyCountGrowthPerCycle = 0.25f;
+        private float maxEnemyCountMultiplier = 3.5f;
         private float enemyStatGrowthPerWave = 0.06f;
         private int onboardingRounds = 5;
-        private float onboardingStartHpMultiplier = 0.50f;
-        private float onboardingStartDamageMultiplier = 0.55f;
+        private float onboardingStartHpMultiplier = 0.65f;
+        private float onboardingStartDamageMultiplier = 0.70f;
         private float onboardingStartRewardMultiplier = 1.35f;
 
         private GameObject slimePrefab;
@@ -480,6 +480,7 @@ namespace UngrownCastle.Wave
             float rawCountMultiplier = 1f + cycleIndex * Mathf.Max(0f, enemyCountGrowthPerCycle);
             float countMultiplier = Mathf.Min(Mathf.Max(1f, maxEnemyCountMultiplier), rawCountMultiplier);
             bool isBossRound = (roundNumber % 5) == 0;
+            int bossCount = roundNumber >= 150 ? 4 : roundNumber >= 70 ? 3 : roundNumber >= 30 ? 2 : 1;
             List<GameObject> enabledBosses = isBossRound ? GetEnabledBossPrefabs() : null;
 
             string templateTitle = template != null && !string.IsNullOrEmpty(template.waveName)
@@ -511,7 +512,7 @@ namespace UngrownCastle.Wave
                         wave.spawnItems.Add(new WaveSpawnItem
                         {
                             enemyPrefab = rotatingBoss,
-                            count = 1,
+                            count = bossCount,
                             spawnInterval = bossInterval
                         });
                         addedBoss = true;
@@ -542,7 +543,7 @@ namespace UngrownCastle.Wave
                 wave.spawnItems.Add(new WaveSpawnItem
                 {
                     enemyPrefab = rotatingBoss,
-                    count = 1,
+                    count = bossCount,
                     spawnInterval = 1f
                 });
             }
@@ -844,6 +845,13 @@ namespace UngrownCastle.Wave
                 totalWaveExperience += (BigInteger)xp * group.count;
             }
             SetWaveRunning(true);
+            if (castle != null)
+            {
+                castle.RestoreHealth();
+                castle.RestoreMana();
+                if (castle.Garrison != null)
+                    castle.Garrison.ScheduleWaveStartAutoSkills();
+            }
             WaveStarted?.Invoke(CurrentWave);
             if (activeSkipWaves > 0)
                 SkipWaveStarted?.Invoke(activeSkipWaves, activeSkipHpBonus, activeSkipDamageBonus, activeSkipRewardBonus);

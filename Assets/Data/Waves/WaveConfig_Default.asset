@@ -16,67 +16,67 @@ MonoBehaviour:
   - waveName: Wave 1 - Vanguard Swarm
     spawnItems:
     - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 14
+      count: 18
       spawnInterval: 0.7
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 6
+      count: 8
       spawnInterval: 0.8
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.9
     delayBeforeNextWave: 5
   - waveName: Wave 2 - Sky Scout Push
     spawnItems:
     - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 12
+      count: 16
       spawnInterval: 0.6
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.7
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 6
+      count: 8
       spawnInterval: 0.75
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.85
     delayBeforeNextWave: 5
   - waveName: Wave 3 - Raider Pack
     spawnItems:
     - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 10
+      count: 12
       spawnInterval: 0.5
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 10
+      count: 12
       spawnInterval: 0.55
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.6
     - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-      count: 6
+      count: 8
       spawnInterval: 0.65
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.75
     delayBeforeNextWave: 5
   - waveName: Wave 4 - Iron Vanguard
     spawnItems:
     - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 8
-      spawnInterval: 0.5
-    - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
       count: 10
       spawnInterval: 0.5
+    - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
+      count: 12
+      spawnInterval: 0.5
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.55
     - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.55
     - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.65
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.65
     delayBeforeNextWave: 5
   - waveName: Wave 5 - First Mini Boss
@@ -85,109 +85,109 @@ MonoBehaviour:
       count: 1
       spawnInterval: 1
     - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 10
+      count: 14
       spawnInterval: 0.5
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 8
+      count: 12
       spawnInterval: 0.5
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.55
     - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-      count: 6
+      count: 8
       spawnInterval: 0.6
     - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.65
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.65
     delayBeforeNextWave: 5
   - waveName: Wave 6 - Troll & Air Blitz
     spawnItems:
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.45
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 10
+      count: 14
       spawnInterval: 0.45
     - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-      count: 10
+      count: 14
       spawnInterval: 0.5
     - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.5
     - enemyPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.65
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 6
+      count: 8
       spawnInterval: 0.55
     delayBeforeNextWave: 5
   - waveName: Wave 7 - Troll Vanguard
     spawnItems:
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.45
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.45
     - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-      count: 8
-      spawnInterval: 0.45
-    - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
       count: 12
       spawnInterval: 0.45
+    - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
+      count: 16
+      spawnInterval: 0.45
     - enemyPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-      count: 6
+      count: 8
       spawnInterval: 0.6
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.5
     delayBeforeNextWave: 5
   - waveName: Wave 8 - Crimson Horde
     spawnItems:
     - enemyPrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 8
+      count: 10
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-      count: 10
+      count: 13
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-      count: 10
+      count: 13
       spawnInterval: 0.45
     - enemyPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-      count: 6
+      count: 8
       spawnInterval: 0.55
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 4
+      count: 6
       spawnInterval: 0.55
     delayBeforeNextWave: 5
   - waveName: Wave 9 - Sky & Titan Assault
     spawnItems:
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 6
-      spawnInterval: 0.4
-    - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
       count: 8
       spawnInterval: 0.4
-    - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
+    - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
       count: 10
+      spawnInterval: 0.4
+    - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
+      count: 13
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-      count: 12
+      count: 16
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-      count: 10
+      count: 14
       spawnInterval: 0.5
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 10
+      count: 13
       spawnInterval: 0.4
     delayBeforeNextWave: 5
   - waveName: Wave 10 - Grand Boss Wave
@@ -196,22 +196,22 @@ MonoBehaviour:
       count: 1
       spawnInterval: 1.2
     - enemyPrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}
-      count: 8
+      count: 11
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 6919102271943246361, guid: be858c439f4046d49968a3f84db4d748, type: 3}
-      count: 8
+      count: 11
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 1035738691939699049, guid: d31aa4aa4391bb249bf9c5b78d7bcd72, type: 3}
-      count: 10
+      count: 14
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 8662914510053804018, guid: 22a41bb2be9ae1b448162dfbf7d91b96, type: 3}
-      count: 12
+      count: 16
       spawnInterval: 0.4
     - enemyPrefab: {fileID: 7246408724609991741, guid: 46e2327637f2a7c44b99e9b6f20edc71, type: 3}
-      count: 9
+      count: 13
       spawnInterval: 0.5
     - enemyPrefab: {fileID: 8550173274244006807, guid: cc77acc5fb715c6499bc4b3f105d68e7, type: 3}
-      count: 8
+      count: 11
       spawnInterval: 0.4
     delayBeforeNextWave: 5
   randomizeSpawnOrder: 1
@@ -219,12 +219,12 @@ MonoBehaviour:
   useAutoRounds: 1
   maxRounds: 1000
   loopAfterMaxRound: 0
-  enemyCountGrowthPerCycle: 0.15
-  maxEnemyCountMultiplier: 2
+  enemyCountGrowthPerCycle: 0.25
+  maxEnemyCountMultiplier: 3.5
   enemyStatGrowthPerWave: 0.06
   onboardingRounds: 5
-  onboardingStartHpMultiplier: 0.5
-  onboardingStartDamageMultiplier: 0.55
+  onboardingStartHpMultiplier: 0.65
+  onboardingStartDamageMultiplier: 0.7
   onboardingStartRewardMultiplier: 1.35
   slimePrefab: {fileID: 6950969363453588181, guid: a2135d93d70d4544485599ac21991914, type: 3}
   zombiePrefab: {fileID: 1959721039937167907, guid: b9dce3de3944c0a4a812525b257019cc, type: 3}

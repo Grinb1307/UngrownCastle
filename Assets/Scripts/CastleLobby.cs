@@ -357,6 +357,7 @@ public sealed partial class CastleLobby : MonoBehaviour
         if (guideOverlay) ReleaseGuide();
         CloseSkipWavePopup();
         ClearSkipWaveBanner();
+        DisposeSkipResources();
         if (waves)
         {
             waves.WaveStarted -= OnWaveStarted;

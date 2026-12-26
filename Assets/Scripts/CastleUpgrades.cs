@@ -49,7 +49,10 @@ public class CastleUpgrades : MonoBehaviour
     public float MaxHealth => player != null ? DefenseProgression.CastleHealth(player.CastlePurchases) : 100f;
     public float Health => Mathf.Max(0f, MaxHealth - missingHealth);
     public event System.Action Defeated;
-    public float MaxMana => player != null ? DefenseProgression.CastleMaxMana(player.WonWaves) : DefenseProgression.StartingCastleMana;
+    public float MaxMana => player != null
+        ? DefenseProgression.CastleMaxMana(player.CastlePurchases, player.WonWaves)
+        : DefenseProgression.StartingCastleMana;
+    public float EffectiveManaRegen => DefenseProgression.CastleManaRegen(MaxMana, manaRegenPerSecond);
     public float Mana => Mathf.Max(0f, MaxMana - missingMana);
     public CastleGarrison Garrison => garrison;
     internal Button BattleButton => battleButton;
@@ -79,6 +82,8 @@ public class CastleUpgrades : MonoBehaviour
         player.EconomyChanged += Refresh;
         GameLanguage.Changed += RefreshCaptions;
         Refresh();
+        RestoreHealth();
+        RestoreMana();
         lobby.InitializeGuide(battleButton, replayButton, castleButton, archerButton,
             skillsButton, inventoryGuideTarget, settingsGuideTarget, calendarGuideTarget);
     }
@@ -94,9 +99,14 @@ public class CastleUpgrades : MonoBehaviour
 
     private void Update()
     {
-        if (missingMana > 0f && manaRegenPerSecond > 0f)
+        if (missingMana > 0f && CastleLobby.IsLobbyModeActive)
         {
-            missingMana = Mathf.Max(0f, missingMana - manaRegenPerSecond * Time.deltaTime);
+            missingMana = 0f;
+            RefreshMana();
+        }
+        else if (missingMana > 0f && EffectiveManaRegen > 0f)
+        {
+            missingMana = Mathf.Max(0f, missingMana - EffectiveManaRegen * Time.deltaTime);
             RefreshMana();
         }
     }
@@ -190,6 +200,7 @@ public class CastleUpgrades : MonoBehaviour
     {
         missingMana = 0f;
         RefreshMana();
+        if (garrison != null) garrison.RestoreAllHeroManaFull();
     }
 
     private void BindStatusBars()
@@ -201,19 +212,17 @@ public class CastleUpgrades : MonoBehaviour
             if (child.name != "Status_bar") continue;
             healthBar = child.Find("Blackbar_HP/HP_bar").GetComponent<Image>();
             healthLabel = child.Find("Blackbar_HP/HP_value").GetComponent<TMP_Text>();
+            ConfigureStatusValueLabel(healthLabel, 190f);
             Transform mpBarTransform = child.Find("Blackbar_MP/MP_bar");
             if (mpBarTransform != null) manaBar = mpBarTransform.GetComponent<Image>();
             Transform mpValueTransform = child.Find("Blackbar_MP/MP_value");
             if (mpValueTransform != null)
             {
                 manaLabel = mpValueTransform.GetComponent<TMP_Text>();
-                if (manaLabel != null)
-                {
-                    manaLabel.textWrappingMode = TextWrappingModes.NoWrap;
-                    manaLabel.overflowMode = TextOverflowModes.Overflow;
-                }
+                ConfigureStatusValueLabel(manaLabel, 190f);
             }
             levelLabel = child.Find("Blackbar_Level/Level_value").GetComponent<TMP_Text>();
+            ConfigureStatusValueLabel(levelLabel, 120f);
             experienceBar = child.Find("Blackbar_Level/Level_bar").GetComponent<Image>();
             experienceBar.transform.parent.GetComponent<Image>().color = Color.black;
             break;
@@ -221,6 +230,33 @@ public class CastleUpgrades : MonoBehaviour
         SetHorizontalFill(healthBar);
         SetHorizontalFill(manaBar);
         SetHorizontalFill(experienceBar);
+    }
+
+    private static void ConfigureStatusValueLabel(TMP_Text label, float preferredWidth)
+    {
+        if (label == null) return;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.overflowMode = TextOverflowModes.Overflow;
+        label.alignment = TextAlignmentOptions.MidlineRight;
+        float maxSize = label.fontSize > 0f ? label.fontSize : 28f;
+        label.enableAutoSizing = true;
+        label.fontSizeMax = maxSize;
+        label.fontSizeMin = 16f;
+
+        RectTransform rt = label.rectTransform;
+        if (rt != null)
+        {
+            float oldWidth = rt.sizeDelta.x;
+            float newWidth = Mathf.Max(oldWidth, preferredWidth);
+            float newHeight = Mathf.Max(rt.sizeDelta.y, 38f);
+            float widthDelta = newWidth - oldWidth;
+            rt.sizeDelta = new Vector2(newWidth, newHeight);
+            if (widthDelta > 0.01f)
+            {
+                // Shift left so the right edge stays pinned regardless of pivot.
+                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x - widthDelta * (1f - rt.pivot.x), rt.anchoredPosition.y);
+            }
+        }
     }
 
     private static void SetHorizontalFill(Image bar)
