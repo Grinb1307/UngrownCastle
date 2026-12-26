@@ -74,8 +74,8 @@ namespace UngrownCastle.Wave
         private float maxEnemyCountMultiplier = 3.5f;
         private float enemyStatGrowthPerWave = 0.06f;
         private int onboardingRounds = 5;
-        private float onboardingStartHpMultiplier = 0.65f;
-        private float onboardingStartDamageMultiplier = 0.70f;
+        private float onboardingStartHpMultiplier = 0.60f;
+        private float onboardingStartDamageMultiplier = 0.65f;
         private float onboardingStartRewardMultiplier = 1.35f;
 
         private GameObject slimePrefab;
