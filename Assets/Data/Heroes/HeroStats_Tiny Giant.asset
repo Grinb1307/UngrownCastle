@@ -15,7 +15,7 @@ MonoBehaviour:
   heroName: Tiny Giant
   elements: 16
   damage: 10
-  attackSpeed: 1
+  attackSpeed: 0
   critChance: 0.2
   critMultiplier: 2
   maxMana: 100

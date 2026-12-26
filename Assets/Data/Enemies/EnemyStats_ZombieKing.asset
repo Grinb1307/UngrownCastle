@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_ZombieKing
   m_EditorClassIdentifier: 
   enemyName: ZombieKing
-  maxHp: 400
-  moveSpeed: 0.7
-  attackDamage: 20
+  maxHp: 700
+  moveSpeed: 0.72
+  attackDamage: 25
   attackRange: 0.75
   attackSpeed: 1
-  goldReward: 80
-  expReward: 120
+  goldReward: 90
+  expReward: 95
   isFlying: 0
   spriteFacesRight: 0
   isRangedAttacker: 0

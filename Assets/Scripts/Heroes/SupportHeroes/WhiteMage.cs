@@ -27,6 +27,18 @@ public class WhiteMage : Heroes
         // Support hero does not perform basic attacks
     }
 
+    protected override bool CanUseSkill()
+    {
+        Heroes[] allHeroes = FindObjectsByType<Heroes>(FindObjectsSortMode.None);
+        for (int i = 0; i < allHeroes.Length; i++)
+        {
+            Heroes hero = allHeroes[i];
+            if (hero == null || hero == this || !hero.gameObject.activeInHierarchy) continue;
+            if (hero.HasActiveSkill && !hero.IsManaFull()) return true;
+        }
+        return false;
+    }
+
     public override void UseSkill()
     {
         Heroes[] allHeroes = FindObjectsByType<Heroes>(FindObjectsSortMode.None);

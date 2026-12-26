@@ -115,11 +115,11 @@ MonoBehaviour:
   projectileSpeed: 10
   firePointOffset: 0.5
   meteorPrefab: {fileID: 2670196291056468698, guid: acf7df9bb5214b940bd4bd076cdc86b5, type: 3}
-  meteorCount: 8
+  meteorCount: 6
   meteorSpacing: 1.5
   meteorSpawnHeight: 8
   meteorDelay: 0.2
-  meteorDamageMultiplier: 3
+  meteorDamageMultiplier: 2.2
 --- !u!114 &7710000000007000021
 MonoBehaviour:
   m_ObjectHideFlags: 0

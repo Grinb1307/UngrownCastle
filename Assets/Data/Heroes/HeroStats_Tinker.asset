@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Tinker
   elements: 1
-  damage: 25
+  damage: 18
   attackSpeed: 0
   critChance: 0.25
   critMultiplier: 2

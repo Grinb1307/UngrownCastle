@@ -148,7 +148,7 @@ MonoBehaviour:
   spearPrefab: {fileID: 300000000000000001, guid: f66e0004000140018001000000000004, type: 3}
   spearSprite: {fileID: 81141373, guid: d208924b6a911a142846fadc82cd2ff7, type: 3}
   firePoint: {fileID: 7561906815222183772}
-  cloneCount: 5
+  cloneCount: 3
   cloneDuration: 15
   cloneDamageMultiplier: 2.5
   cloneScaleMultiplier: 0.8

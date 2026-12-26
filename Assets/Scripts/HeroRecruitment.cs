@@ -91,8 +91,9 @@ public readonly struct WaveResult
     public readonly int? Diamonds;
     public readonly string Loot;
     public readonly bool Won;
+    public readonly int SkippedWaves;
 
-    public WaveResult(int wave, int gold, int experience, int previousLevel, int level, string loot, bool won = true, int? diamonds = null)
+    public WaveResult(int wave, int gold, int experience, int previousLevel, int level, string loot, bool won = true, int? diamonds = null, int skippedWaves = 0)
     {
         Won = won;
         Wave = wave;
@@ -102,6 +103,7 @@ public readonly struct WaveResult
         PreviousLevel = previousLevel;
         Level = level;
         Loot = loot;
+        SkippedWaves = skippedWaves;
     }
 }
 
@@ -208,13 +210,14 @@ public partial class Player
     private const int ReplayDiamonds = 1;
     private static bool IsMilestone(int number) => number > 0 && number % 10 == 0;
 
-    public WaveResult? CompleteWave(int number, bool boss, BigInteger gold, BigInteger xp)
+    public WaveResult? CompleteWave(int number, bool boss, BigInteger gold, BigInteger xp, int advanceClearedTo = 0, int skippedWaves = 0)
     {
         if (!IsReady) return null;
         // Check saved progress before advancing it. A retry after defeat is still a first clear.
         bool milestoneReplay = IsMilestone(number) && number <= ClearedWaves;
+        int effectiveCleared = Math.Max(number, advanceClearedTo);
         data.wonWaves = Math.Max(data.wonWaves, data.clearedWaves) + 1;
-        data.clearedWaves = Math.Max(number, data.clearedWaves);
+        data.clearedWaves = Math.Max(effectiveCleared, data.clearedWaves);
         int previousLevel = PlayerLevel;
         BigInteger goldWithBonus = ApplyRewardBonus(PlayerSkill.Gold, WaveReward(gold));
         if (HasEffect("coin-boon")) goldWithBonus *= 2;
@@ -224,13 +227,13 @@ public partial class Player
         {
             int diamonds = CreditCurrency(RewardType.Diamond, ReplayDiamonds, today);
             RecordWave(number, true, earnedGold, 0, null, diamonds);
-            return new WaveResult(number, earnedGold, 0, previousLevel, PlayerLevel, null, diamonds: diamonds);
+            return new WaveResult(number, earnedGold, 0, previousLevel, PlayerLevel, null, diamonds: diamonds, skippedWaves: skippedWaves);
         }
         int earnedExperience = ApplyWaveExperience(xp, true);
         // Check after XP, since a level-up can open new slots.
         string loot = StoreWaveDrop(number, boss);
         RecordWave(number, true, earnedGold, earnedExperience, loot);
-        return new WaveResult(number, earnedGold, earnedExperience, previousLevel, PlayerLevel, loot);
+        return new WaveResult(number, earnedGold, earnedExperience, previousLevel, PlayerLevel, loot, skippedWaves: skippedWaves);
     }
 
     private string StoreWaveDrop(int number, bool boss)
@@ -257,6 +260,22 @@ public partial class Player
         int earned = xp > 0 ? ApplyWaveExperience(xp, false) : 0;
         RecordWave(number, false, 0, earned, null);
         return earned;
+    }
+
+    public WaveResult? RecordDefeatWave(int number, BigInteger gold, BigInteger xp)
+    {
+        if (!IsReady) return null;
+        int previousLevel = PlayerLevel;
+        int earnedGold = 0;
+        if (gold > 0)
+        {
+            BigInteger goldWithBonus = ApplyRewardBonus(PlayerSkill.Gold, WaveReward(gold));
+            if (HasEffect("coin-boon")) goldWithBonus *= 2;
+            earnedGold = CreditCurrency(RewardType.Coin, goldWithBonus, GetToday());
+        }
+        int earnedExperience = xp > 0 ? ApplyWaveExperience(xp, false) : 0;
+        RecordWave(number, false, earnedGold, earnedExperience, null);
+        return new WaveResult(number, earnedGold, earnedExperience, previousLevel, PlayerLevel, null, won: false);
     }
 
     private int ApplyWaveExperience(BigInteger xp, bool victory)

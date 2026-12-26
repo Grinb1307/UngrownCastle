@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Assasin
   elements: 4
-  damage: 15
-  attackSpeed: 0.83
+  damage: 11
+  attackSpeed: 0.95
   critChance: 0.3
-  critMultiplier: 2.2
+  critMultiplier: 2.1
   maxMana: 100
   manaRegen: 10
   attackRange: 8

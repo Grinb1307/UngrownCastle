@@ -373,8 +373,8 @@ MonoBehaviour:
   summonPrefab: {fileID: 200000000000000001, guid: e55e0008000140018001000000000008, type: 3}
   summonPoint: {fileID: 8139045655186399497}
   multiSummonSpacing: 0.6
-  giantDamageMultiplier: 6
-  giantDuration: 15
+  giantDamageMultiplier: 3.2
+  giantDuration: 12
 --- !u!114 &7710000000010000030
 MonoBehaviour:
   m_ObjectHideFlags: 0

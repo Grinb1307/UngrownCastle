@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Slinger
   elements: 24
-  damage: 15
+  damage: 9.5
   attackSpeed: 1
   critChance: 0.2
   critMultiplier: 2

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Goblin
   elements: 1
-  damage: 10
+  damage: 11
   attackSpeed: 1
   critChance: 0.2
   critMultiplier: 2

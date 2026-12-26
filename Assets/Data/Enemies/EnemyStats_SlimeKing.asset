@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_SlimeKing
   m_EditorClassIdentifier: 
   enemyName: SlimeKing
-  maxHp: 400
-  moveSpeed: 0.9
-  attackDamage: 20
+  maxHp: 650
+  moveSpeed: 0.8
+  attackDamage: 22
   attackRange: 0.7
   attackSpeed: 1
-  goldReward: 80
-  expReward: 100
+  goldReward: 85
+  expReward: 90
   isFlying: 0
   spriteFacesRight: 0
   isRangedAttacker: 0

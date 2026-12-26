@@ -46,8 +46,8 @@ public class AssassinKnifeAttack : Heroes
     [SerializeField] private Vector3 throwForwardOffset = new Vector3(0.35f, -0.15f, 0f);
 
     [Header("Combat")]
-    [SerializeField] private float attackInterval = 1.2f;
-    [SerializeField] private float attackDamage = 15f;
+    [SerializeField] private float attackInterval = 1.05f;
+    [SerializeField] private float attackDamage = 11f;
 
     [Header("Knife Throw")]
     [SerializeField] private GameObject knifeProjectilePrefab;

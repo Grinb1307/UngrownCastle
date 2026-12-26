@@ -20,7 +20,7 @@ public class Slinger : SummonHeroes
     [SerializeField] private Transform firePoint;
 
     [Header("Slinger Skill - Summon Clones")]
-    [SerializeField] private int cloneCount = 5;
+    [SerializeField] private int cloneCount = 3;
     [SerializeField] private float cloneDuration = 15f;
     [SerializeField] private float cloneDamageMultiplier = 2.5f;
     [SerializeField] private float cloneScaleMultiplier = 0.8f;

@@ -127,7 +127,7 @@ MonoBehaviour:
   randomRotation: 15
   sortingOrder: 1
   skillRadius: 1
-  skillDamage: 30
+  skillDamage: 24
   freezeDuration: 3
   skillLifetime: 2
   targetingCircleObject: {fileID: 2531600201070390449}

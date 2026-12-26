@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Rogue
   elements: 0
-  damage: 12
-  attackSpeed: 0.83
+  damage: 11
+  attackSpeed: 1
   critChance: 0.3
   critMultiplier: 2
   maxMana: 100

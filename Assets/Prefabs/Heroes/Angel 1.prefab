@@ -409,9 +409,9 @@ MonoBehaviour:
   summonPrefab: {fileID: 320000000000000001, guid: a77e0007000140018001000000000007, type: 3}
   summonPoint: {fileID: 0}
   multiSummonSpacing: 0.6
-  cloneCount: 5
-  cloneDamageMultiplier: 1.5
-  cloneDuration: 15
+  cloneCount: 3
+  cloneDamageMultiplier: 1.3
+  cloneDuration: 12
   cloneScaleMultiplier: 0.8
   spawnHorizontalSpread: 0.35
   spawnVerticalSpread: 0.35

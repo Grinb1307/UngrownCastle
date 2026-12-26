@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   heroName: Angel 1
   elements: 20
-  damage: 15
+  damage: 10
   attackSpeed: 0
   critChance: 0.2
   critMultiplier: 2

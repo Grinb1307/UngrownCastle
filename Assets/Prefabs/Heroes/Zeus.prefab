@@ -622,7 +622,7 @@ MonoBehaviour:
   recoverDelay: 0.1
   count_timer: 0
   targetAllEnemiesInWave: 0
-  autoAttackMaxTargets: 4
+  autoAttackMaxTargets: 3
 --- !u!114 &7710000000004000012
 MonoBehaviour:
   m_ObjectHideFlags: 0

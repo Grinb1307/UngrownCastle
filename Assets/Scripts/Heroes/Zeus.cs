@@ -46,7 +46,7 @@ public class Zeus : Heroes
     [SerializeField] private bool targetAllEnemiesInWave = false;
 
     [Header("Combat Options")]
-    [SerializeField] private int autoAttackMaxTargets = 4;
+    [SerializeField] private int autoAttackMaxTargets = 3;
 
     protected override void Awake()
     {

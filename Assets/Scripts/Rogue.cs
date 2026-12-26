@@ -40,12 +40,12 @@ public class Rogue : Heroes
     public float recoverDelay = 0.1f;
 
     [Header("Combat Stats")]
-    [SerializeField] private float attackDamage = 12f;
-    [SerializeField] private float attackInterval = 1.2f;
+    [SerializeField] private float attackDamage = 11f;
+    [SerializeField] private float attackInterval = 1f;
 
     [Header("Active Skill & Cooldown")]
-    [SerializeField] private float cooldownTime = 6f;
-    [SerializeField] private float skillDamageMultiplier = 3f;
+    [SerializeField] private float cooldownTime = 8f;
+    [SerializeField] private float skillDamageMultiplier = 2.2f;
     [SerializeField] private float skillRadius = 2.5f;
 
     [Header("Knife Throw")]

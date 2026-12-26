@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_GiantKing
   m_EditorClassIdentifier: 
   enemyName: GiantKing
-  maxHp: 400
-  moveSpeed: 0.7
-  attackDamage: 20
+  maxHp: 800
+  moveSpeed: 0.65
+  attackDamage: 28
   attackRange: 0.75
   attackSpeed: 1
   goldReward: 100
-  expReward: 130
+  expReward: 110
   isFlying: 0
   spriteFacesRight: 0
   isRangedAttacker: 0

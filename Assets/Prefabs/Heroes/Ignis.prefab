@@ -204,7 +204,7 @@ MonoBehaviour:
   bowTransform: {fileID: 0}
   volleyCount: 5
   volleyInterval: 0.12
-  skillDamageMultiplier: 1.6
+  skillDamageMultiplier: 1.4
 --- !u!114 &7710000000014000042
 MonoBehaviour:
   m_ObjectHideFlags: 0

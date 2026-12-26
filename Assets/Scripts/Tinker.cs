@@ -30,12 +30,12 @@ public class Tinker : Heroes
     public float groundLevelY = -1.5f;
 
     [Header("Hồi chiêu")]
-    public float cooldownTime = 6.0f;
+    public float cooldownTime = 8.0f;
 
     [Header("Damage & Bombs")]
-    [SerializeField] private float bombDamage = 25f;
+    [SerializeField] private float bombDamage = 18f;
     [SerializeField] private float bombExplosionRadius = 1.5f;
-    [SerializeField] private int maxBombs = 7;
+    [SerializeField] private int maxBombs = 6;
     [SerializeField] private float bombDropInterval = 0.08f;
 
     [Header("Bay trên không trung")]

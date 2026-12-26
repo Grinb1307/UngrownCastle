@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: Frog Alchemy
   description: Transforms enemies into frogs and triggers poison explosions.
-  skillDamage: 20
-  cooldownTime: 6
-  skillRadius: 4
+  skillDamage: 22
+  cooldownTime: 8
+  skillRadius: 3.5
   maxTargets: 2
-  effectDuration: 15
+  effectDuration: 6

@@ -26,6 +26,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
     private float attackTimer;
     private float targetTimer;
+    private float autoSkillReadyTime;
     private float tempDamageBonusMultiplier = 1f;
     private float tempSpeedBonusMultiplier = 1f;
     private float tempDamageBuffEndTime;
@@ -145,6 +146,18 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
         currentMana = Mathf.Clamp(currentMana + amount, 0f, maxMana);
     }
 
+    public void RestoreFullMana()
+    {
+        float full = Mathf.Max(maxMana, ManaCost);
+        if (full > maxMana) maxMana = full;
+        currentMana = maxMana;
+    }
+
+    public void SetAutoSkillDelay(float delaySeconds)
+    {
+        autoSkillReadyTime = Time.time + Mathf.Max(0f, delaySeconds);
+    }
+
     public virtual void ReduceCooldown(float seconds)
     {
         if (seconds <= 0f || maxMana <= 0f || manaRegen <= 0f) return;
@@ -220,7 +233,7 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
 
         // Có Enemy thì xoay hướng tấn công
         UpdateAim();
-        if (AutoSkill && IsManaFull() && CanUseSkill() && HasEnoughCastleMana()) TryActivateSkill();
+        if (AutoSkill && Time.time >= autoSkillReadyTime && IsManaFull() && CanUseSkill() && HasEnoughCastleMana()) TryActivateSkill();
 
         if (!ShouldAutoAttack || effectiveAttackSpeed <= 0f)
             return;
@@ -307,6 +320,12 @@ public abstract class Heroes : MonoBehaviour, IHeroElement
     // Hồi mana (tăng tốc hồi mana tương ứng giảm hồi chiêu từ hệ Điện)
     protected virtual void RegenerateMana()
     {
+        if (CastleLobby.IsLobbyModeActive)
+        {
+            RestoreFullMana();
+            return;
+        }
+
         float cdMultiplier = Mathf.Max(0.1f, GetEffectiveCooldownMultiplier());
         float effectiveManaRegen = manaRegen / cdMultiplier;
 

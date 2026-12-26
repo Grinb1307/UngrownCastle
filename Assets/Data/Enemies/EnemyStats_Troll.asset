@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_Troll
   m_EditorClassIdentifier: 
   enemyName: Troll
-  maxHp: 50
-  moveSpeed: 1.5
-  attackDamage: 9
+  maxHp: 115
+  moveSpeed: 0.85
+  attackDamage: 14
   attackRange: 0.5
   attackSpeed: 1
-  goldReward: 10
-  expReward: 5
+  goldReward: 18
+  expReward: 18
   isFlying: 0
   spriteFacesRight: 1
   isRangedAttacker: 0

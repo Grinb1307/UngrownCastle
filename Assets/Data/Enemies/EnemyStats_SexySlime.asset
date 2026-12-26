@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_SexySlime
   m_EditorClassIdentifier: 
   enemyName: SexySlime
-  maxHp: 450
-  moveSpeed: 1.2
+  maxHp: 620
+  moveSpeed: 1.05
   attackDamage: 20
   attackRange: 0.7
   attackSpeed: 1
-  goldReward: 100
-  expReward: 130
+  goldReward: 90
+  expReward: 95
   isFlying: 0
   spriteFacesRight: 0
   isRangedAttacker: 0

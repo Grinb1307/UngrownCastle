@@ -27,6 +27,14 @@ public class Smith : Heroes
         // Support hero does not perform basic attacks
     }
 
+    protected override bool CanUseSkill()
+    {
+        CastleUpgrades castle = CastleUpgrades.ActiveCastle != null
+            ? CastleUpgrades.ActiveCastle
+            : FindFirstObjectByType<CastleUpgrades>();
+        return castle != null && castle.Health < castle.MaxHealth * 0.999f;
+    }
+
     public override void UseSkill()
     {
         CastleUpgrades castle = CastleUpgrades.ActiveCastle != null

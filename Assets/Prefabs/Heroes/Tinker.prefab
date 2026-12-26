@@ -904,10 +904,10 @@ MonoBehaviour:
   spawnOffsetY: 3.5
   fallSpeed: 8
   groundLevelY: -1.5
-  cooldownTime: 6
-  bombDamage: 25
+  cooldownTime: 8
+  bombDamage: 18
   bombExplosionRadius: 1.5
-  maxBombs: 7
+  maxBombs: 6
   bombDropInterval: 0.08
   hoverDuration: 0.25
   rotateTowardTarget: 0

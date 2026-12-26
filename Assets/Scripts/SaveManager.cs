@@ -77,7 +77,7 @@ internal static class SaveManager
                 if (!string.IsNullOrEmpty(data.coinDigits))
                 {
                     BigInteger oldBalance = BigInteger.Parse(data.coinDigits, NumberStyles.None, CultureInfo.InvariantCulture);
-                    data.coin = (int)BigInteger.Min(Player.MaxCurrencyBalance, oldBalance);
+                    data.coin = (int)BigInteger.Min(int.MaxValue, oldBalance);
                     data.coinDigits = null;
                 }
             }

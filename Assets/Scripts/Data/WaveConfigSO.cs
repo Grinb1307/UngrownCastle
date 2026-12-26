@@ -14,12 +14,19 @@ namespace UngrownCastle.Wave
         public bool randomizeSpawnOrder = true;
         public float waveSpawnDuration = 20f;
 
-        [Header("Auto Round 1-100 Scaling")]
+        [Header("Auto Round 1-1000 Scaling")]
         public bool useAutoRounds = true;
-        public int maxRounds = 100;
-        public bool loopAfterMaxRound = true;
+        public int maxRounds = 1000;
+        public bool loopAfterMaxRound = false;
         [Min(0f)] public float enemyCountGrowthPerCycle = 0.25f;
-        [Min(0f)] public float enemyStatGrowthPerWave = 0.025f;
+        [Min(1f)] public float maxEnemyCountMultiplier = 3.5f;
+        [Min(0f)] public float enemyStatGrowthPerWave = 0.06f;
+
+        [Header("D1 Retention Onboarding (Easy Early Waves)")]
+        [Min(1)] public int onboardingRounds = 5;
+        [Range(0.25f, 1f)] public float onboardingStartHpMultiplier = 0.65f;
+        [Range(0.25f, 1f)] public float onboardingStartDamageMultiplier = 0.70f;
+        [Range(1f, 2f)] public float onboardingStartRewardMultiplier = 1.35f;
 
         [Header("Enemy Prefab Library")]
         public GameObject slimePrefab;

@@ -664,21 +664,120 @@ namespace UngrownCastle.Enemies
             spriteFacesRight = facesRight;
         }
 
-        public void ApplyWaveScaling(int waveNumber, float statGrowthPerWave = 0.025f)
+        public readonly struct WaveScalingMultipliers
         {
-            if (waveScalingApplied || isTrainingDummy || waveNumber <= 1 || statGrowthPerWave <= 0f)
+            public readonly float Hp;
+            public readonly float Damage;
+            public readonly float Reward;
+            public readonly float Speed;
+
+            public WaveScalingMultipliers(float hp, float damage, float reward, float speed)
+            {
+                Hp = hp;
+                Damage = damage;
+                Reward = reward;
+                Speed = speed;
+            }
+        }
+
+        public static WaveScalingMultipliers ComputeWaveMultipliers(
+            int waveNumber,
+            float statGrowthPerWave = 0.06f,
+            int onboardingRounds = 5,
+            float onboardingStartHp = 0.65f,
+            float onboardingStartDamage = 0.70f,
+            float onboardingStartReward = 1.35f)
+        {
+            int w = Mathf.Max(1, waveNumber);
+            int w0 = Mathf.Max(1, onboardingRounds);
+            float startHp = Mathf.Clamp(onboardingStartHp, 0.25f, 1f);
+            float startDmg = Mathf.Clamp(onboardingStartDamage, 0.25f, 1f);
+            float startRew = Mathf.Clamp(onboardingStartReward, 1f, 2f);
+            float s = statGrowthPerWave <= 0f ? 0f : statGrowthPerWave / 0.06f;
+
+            // Phase 1: D1 Onboarding (Rounds 1..w0) - easy, forgiving, generous rewards
+            if (w <= w0)
+            {
+                float t = w0 <= 1 ? 1f : (w - 1f) / (w0 - 1f);
+                float hp = startHp + (1.20f - startHp) * Mathf.Pow(t, 1.2f);
+                float dmg = startDmg + (1.20f - startDmg) * t;
+                float rew = startRew - (startRew - 1.20f) * t;
+                float spd = 0.95f + 0.08f * t;
+                return new WaveScalingMultipliers(hp, dmg, rew, spd);
+            }
+
+            // Phase 2: Economy Online (Rounds w0+1..30)
+            float d1Max = Mathf.Max(0, 30 - w0);
+            if (w <= 30)
+            {
+                float d1 = w - w0;
+                float hp = 1.20f + s * (0.18f * d1 + 0.0065f * d1 * d1);
+                float dmg = 1.20f + s * (0.11f * d1 + 0.0015f * d1 * d1);
+                float rew = 1.20f + s * 0.055f * d1;
+                float spd = Mathf.Min(1.14f, 1.03f + 0.0035f * d1);
+                return new WaveScalingMultipliers(hp, dmg, rew, spd);
+            }
+
+            float hp30 = 1.20f + s * (0.18f * d1Max + 0.0065f * d1Max * d1Max);
+            float dmg30 = 1.20f + s * (0.11f * d1Max + 0.0015f * d1Max * d1Max);
+            float rew30 = 1.20f + s * 0.055f * d1Max;
+            float spd30 = Mathf.Min(1.14f, 1.03f + 0.0035f * d1Max);
+
+            // Phase 3: Mid-to-Late Progression (Rounds 31..100)
+            if (w <= 100)
+            {
+                float d2 = w - 30;
+                float hp = hp30 + s * (0.36f * d2 + 0.0038f * d2 * d2);
+                float dmg = dmg30 + s * (0.14f * d2 + 0.0010f * d2 * d2);
+                float rew = rew30 + s * 0.045f * d2;
+                float spd = Mathf.Min(1.26f, spd30 + 0.0017f * d2);
+                return new WaveScalingMultipliers(hp, dmg, rew, spd);
+            }
+
+            // Phase 4: Endgame Mastery (Rounds 101..1000)
+            float d2Max = 70f;
+            float hp100 = hp30 + s * (0.36f * d2Max + 0.0038f * d2Max * d2Max);
+            float dmg100 = dmg30 + s * (0.14f * d2Max + 0.0010f * d2Max * d2Max);
+            float rew100 = rew30 + s * 0.045f * d2Max;
+            float spd100 = Mathf.Min(1.26f, spd30 + 0.0017f * d2Max);
+
+            float d3 = w - 100;
+            float hpEnd = hp100 + s * (0.65f * d3 + 0.0012f * d3 * d3);
+            float dmgEnd = dmg100 + s * (0.22f * d3 + 0.0003f * d3 * d3);
+            float rewEnd = rew100 + s * 0.035f * d3;
+            float spdEnd = Mathf.Min(1.32f, spd100 + 0.0005f * d3);
+            return new WaveScalingMultipliers(hpEnd, dmgEnd, rewEnd, spdEnd);
+        }
+
+        public void ApplyWaveScaling(
+            int waveNumber,
+            float statGrowthPerWave = 0.06f,
+            int onboardingRounds = 5,
+            float onboardingStartHp = 0.65f,
+            float onboardingStartDamage = 0.70f,
+            float onboardingStartReward = 1.35f)
+        {
+            if (waveScalingApplied || isTrainingDummy)
                 return;
 
             waveScalingApplied = true;
-            float multiplier = 1f + (waveNumber - 1) * statGrowthPerWave;
-            maxHp *= multiplier;
+            WaveScalingMultipliers m = ComputeWaveMultipliers(
+                waveNumber,
+                statGrowthPerWave,
+                onboardingRounds,
+                onboardingStartHp,
+                onboardingStartDamage,
+                onboardingStartReward);
+
+            maxHp *= m.Hp;
             currentHp = maxHp;
-            attackDamage *= multiplier;
+            attackDamage *= m.Damage;
+            moveSpeed *= m.Speed;
 
             if (goldReward > 0)
-                goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * multiplier));
+                goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * m.Reward));
             if (expReward > 0)
-                expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * multiplier));
+                expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * m.Reward));
         }
 
         public void ApplyRuntimeStatOverrides(
@@ -711,6 +810,25 @@ namespace UngrownCastle.Enemies
                 goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * clampedRewardMult));
             if (expReward > 0)
                 expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * clampedRewardMult));
+        }
+
+        public void ApplySkipWaveBoost(float hpMultiplier, float damageMultiplier, float rewardMultiplier)
+        {
+            if (isTrainingDummy)
+                return;
+
+            float hpMult = Mathf.Max(0.01f, hpMultiplier);
+            float dmgMult = Mathf.Max(0.01f, damageMultiplier);
+            float rewMult = Mathf.Max(0.01f, rewardMultiplier);
+
+            maxHp *= hpMult;
+            currentHp = Mathf.Min(maxHp, currentHp * hpMult);
+            attackDamage *= dmgMult;
+
+            if (goldReward > 0)
+                goldReward = Mathf.Max(1, Mathf.RoundToInt(goldReward * rewMult));
+            if (expReward > 0)
+                expReward = Mathf.Max(1, Mathf.RoundToInt(expReward * rewMult));
         }
         public void ApplyCharm(float duration, Sprite heartSprite, Quaternion heartRotation, Vector3 heartScale, Material heartMaterial = null, Color? heartColor = null)
         {

@@ -33,6 +33,22 @@ public class CastleGarrison : MonoBehaviour
         foreach (var hero in deployedHeroes)
             if (hero) hero.RestoreMana(5f);
     }
+    internal void RestoreAllHeroManaFull()
+    {
+        foreach (var hero in deployedHeroes)
+            if (hero) hero.RestoreFullMana();
+    }
+    internal void ScheduleWaveStartAutoSkills(float baseDelay = 1.5f, float staggerStep = 0.35f)
+    {
+        int casterIndex = 0;
+        for (int slot = 0; slot < occupants.Length; slot++)
+        {
+            Heroes hero = occupants[slot];
+            if (hero == null || !hero.HasActiveSkill) continue;
+            hero.SetAutoSkillDelay(baseDelay + casterIndex * staggerStep);
+            if (hero.AutoSkill) casterIndex++;
+        }
+    }
     public int ArcherCount => archers.Count;
     public IReadOnlyList<Archer> Archers => archers;
     public IReadOnlyList<Heroes> DeployedHeroes => deployedHeroes;

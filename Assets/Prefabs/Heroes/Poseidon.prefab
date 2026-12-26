@@ -583,7 +583,7 @@ MonoBehaviour:
   projectileSpeed: 10
   waterSlashPrefab: {fileID: 2705936465845935671, guid: 32230895ca246cb48bca16b40c58531c, type: 3}
   slashRange: 10
-  maxTargets: 5
+  maxTargets: 4
   slashLifetime: 0.5
 --- !u!114 &7710000000015000045
 MonoBehaviour:

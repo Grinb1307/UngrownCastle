@@ -9,48 +9,48 @@ public class ElementSynergyManager : MonoBehaviour
 
     [Header("Fire Synergy (Hỏa)")]
     [SerializeField] private int fireTier1Required = 3;
-    [SerializeField] private float fireTier1DamageBonus = 0.25f;          // +25% damage
-    [SerializeField] private float fireTier1CritChanceBonus = 0.25f;      // +25% crit chance
-    [SerializeField] private float fireTier1CritMultiplierBonus = 0.50f;  // +50% crit damage
+    [SerializeField] private float fireTier1DamageBonus = 0.18f;          // +18% damage
+    [SerializeField] private float fireTier1CritChanceBonus = 0.12f;      // +12% crit chance
+    [SerializeField] private float fireTier1CritMultiplierBonus = 0.25f;  // +25% crit damage
 
     [SerializeField] private int fireTier2Required = 5;
-    [SerializeField] private float fireTier2BurnMaxHpPercent = 0.10f;     // 10% max HP per tick
+    [SerializeField] private float fireTier2BurnMaxHpPercent = 0.03f;     // 3% max HP per tick
     [SerializeField] private float fireTier2BurnTickInterval = 0.5f;      // every 0.5s
     [SerializeField] private float fireTier2BurnDuration = 2.5f;          // for 2.5s
 
     [Header("Ice Synergy (Băng)")]
     [SerializeField] private int iceTier1Required = 3;
-    [SerializeField] private float iceTier1SkillDurationBonus = 0.30f;    // +30% skill duration
-    [SerializeField] private float iceTier1SkillDamageBonus = 0.30f;      // +30% skill damage
+    [SerializeField] private float iceTier1SkillDurationBonus = 0.25f;    // +25% skill duration
+    [SerializeField] private float iceTier1SkillDamageBonus = 0.25f;      // +25% skill damage
 
     [SerializeField] private int iceTier2Required = 5;
-    [SerializeField] private float iceTier2EnemySlowPercent = 0.50f;      // -50% enemy move speed (cyan)
-    [SerializeField] private float iceTier2EnemyDamageReduction = 0.25f;  // -25% enemy attack damage
+    [SerializeField] private float iceTier2EnemySlowPercent = 0.35f;      // -35% enemy move speed (cyan)
+    [SerializeField] private float iceTier2EnemyDamageReduction = 0.20f;  // -20% enemy attack damage
 
     [Header("Electric Synergy (Điện)")]
     [SerializeField] private int electricTier1Required = 3;
-    [SerializeField] private float electricTier1AttackSpeedBonus = 0.50f;     // +50% attack speed
-    [SerializeField] private float electricTier1CooldownReduction = 0.15f;    // -15% cooldown
+    [SerializeField] private float electricTier1AttackSpeedBonus = 0.25f;     // +25% attack speed
+    [SerializeField] private float electricTier1CooldownReduction = 0.12f;    // -12% cooldown
 
     [SerializeField] private int electricTier2Required = 5;
-    [SerializeField] private float electricTier2AttackSpeedBonus = 1.00f;     // +100% attack speed (Electric)
-    [SerializeField] private float electricTier2CooldownReduction = 0.30f;    // -30% cooldown (Electric)
-    [SerializeField] private float electricTier2OtherAttackSpeedBonus = 0.50f;// +50% attack speed (other heroes)
+    [SerializeField] private float electricTier2AttackSpeedBonus = 0.45f;     // +45% attack speed (Electric)
+    [SerializeField] private float electricTier2CooldownReduction = 0.20f;    // -20% cooldown (Electric)
+    [SerializeField] private float electricTier2OtherAttackSpeedBonus = 0.20f;// +20% attack speed (other heroes)
 
     [Header("Poison Synergy (Độc)")]
     [SerializeField] private int poisonTier1Required = 3;
     [SerializeField] private int poisonTier1MaxStacks = 30;
-    [SerializeField] private float poisonTier1MaxHpPercentPerStack = 0.002f;  // 0.2% max HP over 2s
+    [SerializeField] private float poisonTier1MaxHpPercentPerStack = 0.003f;  // 0.3% max HP over 2s
     [SerializeField] private float poisonTier1Duration = 2f;
 
     [SerializeField] private int poisonTier2Required = 5;
     [SerializeField] private int poisonTier2MaxStacks = 50;
-    [SerializeField] private float poisonTier2MaxHpPercentPerStack = 0.005f;  // 0.5% max HP over 4s
+    [SerializeField] private float poisonTier2MaxHpPercentPerStack = 0.006f;  // 0.6% max HP over 4s
     [SerializeField] private float poisonTier2Duration = 4f;
 
     [Header("Summon Synergy (Triệu hồi)")]
     [SerializeField] private int summonTier1Required = 3;
-    [SerializeField] private float summonTier1DamageBonus = 0.20f;        // +20% summon damage
+    [SerializeField] private float summonTier1DamageBonus = 0.25f;        // +25% summon damage
     [SerializeField] private float summonTier1DurationBonus = 0.20f;      // +20% summon lifetime
 
     [SerializeField] private int summonTier2Required = 5;
@@ -466,43 +466,43 @@ public class ElementSynergyManager : MonoBehaviour
 
         if (IsFireTier3Active)
         {
-            descriptions.Add(GameLanguage.Pick("Hỏa (3)  +25% sát thương, +25% chí mạng, +50% sát thương chí mạng", "Fire (3)  +25% damage, +25% critical chance, +50% critical damage"));
+            descriptions.Add(GameLanguage.Pick("Hỏa (3)  +18% sát thương, +12% chí mạng, +25% sát thương chí mạng", "Fire (3)  +18% damage, +12% critical chance, +25% critical damage"));
         }
         if (IsFireTier5Active)
         {
-            descriptions.Add(GameLanguage.Pick("Hỏa (5)  Thiêu đốt 10% máu tối đa mỗi 0,5 giây trong 2,5 giây", "Fire (5)  Burn 10% max HP every 0.5s for 2.5s"));
+            descriptions.Add(GameLanguage.Pick("Hỏa (5)  Thiêu đốt 3% máu tối đa mỗi 0,5 giây trong 2,5 giây", "Fire (5)  Burn 3% max HP every 0.5s for 2.5s"));
         }
 
         if (IsIceTier3Active)
         {
-            descriptions.Add(GameLanguage.Pick("Băng (3)  +30% thời gian và sát thương kỹ năng", "Ice (3)  +30% skill duration and damage"));
+            descriptions.Add(GameLanguage.Pick("Băng (3)  +25% thời gian và sát thương kỹ năng", "Ice (3)  +25% skill duration and damage"));
         }
         if (IsIceTier5Active)
         {
-            descriptions.Add(GameLanguage.Pick("Băng (5)  Địch giảm 50% tốc chạy và 25% sát thương", "Ice (5)  Enemies lose 50% movement speed and 25% damage"));
+            descriptions.Add(GameLanguage.Pick("Băng (5)  Địch giảm 35% tốc chạy và 20% sát thương", "Ice (5)  Enemies lose 35% movement speed and 20% damage"));
         }
 
         if (IsElectricTier5Active)
         {
-            descriptions.Add(GameLanguage.Pick("Điện (5)  +100% tốc đánh, −30% hồi chiêu. Hệ khác +50% tốc đánh", "Lightning (5)  +100% attack speed, −30% cooldown. Others gain 50% attack speed"));
+            descriptions.Add(GameLanguage.Pick("Điện (5)  +45% tốc đánh, −20% hồi chiêu. Hệ khác +20% tốc đánh", "Lightning (5)  +45% attack speed, −20% cooldown. Others gain 20% attack speed"));
         }
         else if (IsElectricTier3Active)
         {
-            descriptions.Add(GameLanguage.Pick("Điện (3)  +50% tốc đánh, −15% hồi chiêu", "Lightning (3)  +50% attack speed, −15% cooldown"));
+            descriptions.Add(GameLanguage.Pick("Điện (3)  +25% tốc đánh, −12% hồi chiêu", "Lightning (3)  +25% attack speed, −12% cooldown"));
         }
 
         if (IsPoisonTier5Active)
         {
-            descriptions.Add(GameLanguage.Pick("Độc (5)  Tối đa 50 cộng dồn, 0,5% máu tối đa / 4 giây", "Poison (5)  Up to 50 stacks, 0.5% max HP / 4s"));
+            descriptions.Add(GameLanguage.Pick("Độc (5)  Tối đa 50 cộng dồn, 0,6% máu tối đa / 4 giây", "Poison (5)  Up to 50 stacks, 0.6% max HP / 4s"));
         }
         else if (IsPoisonTier3Active)
         {
-            descriptions.Add(GameLanguage.Pick("Độc (3)  Tối đa 30 cộng dồn, 0,2% máu tối đa / 2 giây", "Poison (3)  Up to 30 stacks, 0.2% max HP / 2s"));
+            descriptions.Add(GameLanguage.Pick("Độc (3)  Tối đa 30 cộng dồn, 0,3% máu tối đa / 2 giây", "Poison (3)  Up to 30 stacks, 0.3% max HP / 2s"));
         }
 
         if (IsSummonTier3Active)
         {
-            descriptions.Add(GameLanguage.Pick("Triệu hồi (3)  +20% sát thương và thời gian tồn tại", "Summon (3)  +20% summon damage and duration"));
+            descriptions.Add(GameLanguage.Pick("Triệu hồi (3)  +25% sát thương và +20% thời gian tồn tại", "Summon (3)  +25% summon damage and +20% duration"));
         }
         if (IsSummonTier5Active)
         {

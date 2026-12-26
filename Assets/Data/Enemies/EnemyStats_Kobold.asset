@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: EnemyStats_Kobold
   m_EditorClassIdentifier: 
   enemyName: Kobold
-  maxHp: 50
-  moveSpeed: 1.2
-  attackDamage: 7
+  maxHp: 38
+  moveSpeed: 1.35
+  attackDamage: 6
   attackRange: 0.5
   attackSpeed: 1
-  goldReward: 12
-  expReward: 14
+  goldReward: 8
+  expReward: 9
   isFlying: 0
   spriteFacesRight: 1
   isRangedAttacker: 0

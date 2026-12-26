@@ -30,7 +30,7 @@ public class IceMage : IceHeroes
 
     [Header("Skill Stats")]
     [SerializeField] private float skillRadius = 3f;
-    [SerializeField] private float skillDamage = 30f;
+    [SerializeField] private float skillDamage = 24f;
     [FormerlySerializedAs("slowDuration")]
     [SerializeField] private float freezeDuration = 3f;
     [SerializeField] private float skillLifetime = 2f;
